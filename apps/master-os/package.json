@@ -1,0 +1,26 @@
+{
+  "name": "@gdi/master-os",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0 --port 3001",
+    "build": "next build",
+    "pages:build": "npx @cloudflare/next-on-pages@1",
+    "pages:deploy": "npx wrangler pages deploy .vercel/output/static --project-name=gdi-master-os",
+    "start": "next start --hostname 0.0.0.0 --port 3001",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@gdi/auth": "*",
+    "@gdi/feedback-wall": "*",
+    "@gdi/supabase": "*",
+    "@gdi/ui": "*",
+    "html5-qrcode": "^2.3.8",
+    "lucide-react": "^0.468.0",
+    "next": "^15.3.3",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

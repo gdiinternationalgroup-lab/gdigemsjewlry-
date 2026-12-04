@@ -1,0 +1,139 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { CheckCircle2, QrCode, XCircle } from "lucide-react";
+import type { Profile, Student, StudentStatus } from "@gdi/supabase";
+import { createBrowserSupabaseClient } from "@gdi/supabase/client";
+import { Badge, SectionHeader } from "@gdi/ui";
+
+interface StudentWithProfile extends Student {
+  profiles: Profile | null;
+}
+
+export default function MasterOsStudentsPage() {
+  const [students, setStudents] = useState<StudentWithProfile[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  async function loadStudents() {
+    const supabase = createBrowserSupabaseClient();
+    const { data } = await supabase
+      .from("students")
+      .select("*, profiles(*)")
+      .order("enrolled_at", { ascending: false });
+
+    setStudents((data as StudentWithProfile[]) ?? []);
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    void loadStudents();
+  }, []);
+
+  async function updateStatus(studentId: string, status: StudentStatus) {
+    const supabase = createBrowserSupabaseClient();
+    await supabase.from("students").update({ status }).eq("id", studentId);
+    await loadStudents();
+  }
+
+  async function regenerateQr(studentId: string) {
+    const supabase = createBrowserSupabaseClient();
+    await supabase.functions.invoke("generate-student-qr", {
+      body: { student_id: studentId },
+    });
+    await loadStudents();
+  }
+
+  return (
+    <div className="space-y-8">
+      <SectionHeader
+        eyebrow="Academy Management"
+        title="Students & Admission Approvals"
+        description="Inspect registered students, approve or reject admission status, and generate cloud QR passes."
+      />
+
+      {loading ? (
+        <div className="gem-card p-10 text-center font-body text-sm text-steel">
+          Loading student registry…
+        </div>
+      ) : students.length === 0 ? (
+        <div className="gem-card p-10 text-center font-body text-sm text-steel">
+          No students registered yet. Register via the Academy Website to see
+          new admissions appear here automatically.
+        </div>
+      ) : (
+        <div className="gem-card overflow-x-auto">
+          <table className="w-full text-left font-body text-sm">
+            <thead className="border-b border-ash-mid bg-ash-light text-xs font-semibold uppercase tracking-wider text-steel">
+              <tr>
+                <th className="px-5 py-3.5">Student</th>
+                <th className="px-5 py-3.5">Code / QR</th>
+                <th className="px-5 py-3.5">Phone</th>
+                <th className="px-5 py-3.5">Status</th>
+                <th className="px-5 py-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-ash-light">
+              {students.map((st) => (
+                <tr key={st.id} className="hover:bg-ash-light/50">
+                  <td className="px-5 py-4">
+                    <p className="font-semibold text-nearblack">
+                      {st.profiles?.full_name || "Unnamed Student"}
+                    </p>
+                    <p className="text-xs text-steel">
+                      Joined {new Date(st.enrolled_at).toLocaleDateString()}
+                    </p>
+                  </td>
+                  <td className="px-5 py-4 font-mono text-xs text-sapphire-deep">
+                    <div>{st.student_id_number}</div>
+                    <div className="text-steel">{st.qr_code || "—"}</div>
+                  </td>
+                  <td className="px-5 py-4 text-xs text-nearblack">
+                    {st.profiles?.phone || "—"}
+                  </td>
+                  <td className="px-5 py-4">
+                    <Badge
+                      tone={
+                        st.status === "active"
+                          ? "emerald"
+                          : st.status === "rejected"
+                            ? "cherry"
+                            : "sapphire"
+                      }
+                    >
+                      {st.status}
+                    </Badge>
+                  </td>
+                  <td className="px-5 py-4">
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => updateStatus(st.id, "active")}
+                        className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/20"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Approve
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => updateStatus(st.id, "rejected")}
+                        className="inline-flex items-center gap-1 rounded-lg border border-cherry/30 bg-cherry/10 px-2.5 py-1.5 text-xs font-semibold text-cherry hover:bg-cherry/20"
+                      >
+                        <XCircle className="h-3.5 w-3.5" /> Reject
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => regenerateQr(st.id)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-sapphire/30 bg-sapphire-crystal px-2.5 py-1.5 text-xs font-semibold text-sapphire-deep hover:bg-sapphire/15"
+                      >
+                        <QrCode className="h-3.5 w-3.5" /> Sync QR
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}

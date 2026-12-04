@@ -1,0 +1,41 @@
+{
+  "name": "gdi-gems-jewelry-ecosystem",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm@10.9.8",
+  "description": "GDI Gems & Jewelry Digital Ecosystem Monorepo — Academy, Service Hub, Online Shop & Master OS",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev --filter=@gdi/academy --filter=@gdi/master-os",
+    "dev:phase1": "turbo run dev --filter=@gdi/academy --filter=@gdi/master-os",
+    "dev:all": "turbo run dev",
+    "dev:academy": "turbo run dev --filter=@gdi/academy",
+    "dev:service-hub": "turbo run dev --filter=@gdi/service-hub",
+    "dev:shop": "turbo run dev --filter=@gdi/shop",
+    "dev:master-os": "turbo run dev --filter=@gdi/master-os",
+    "build": "turbo run build",
+    "build:academy": "turbo run build --filter=@gdi/academy",
+    "pages:build:academy": "npm run pages:build -w @gdi/academy",
+    "pages:deploy:academy": "npx wrangler pages deploy apps/academy/.vercel/output/static --project-name=gdi-academy",
+    "pages:build:master-os": "npm run pages:build -w @gdi/master-os",
+    "pages:deploy:master-os": "npx wrangler pages deploy apps/master-os/.vercel/output/static --project-name=gdi-master-os",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

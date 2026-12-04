@@ -1,0 +1,52 @@
+import type { Config } from "tailwindcss";
+
+export const gdiTailwindPreset: Partial<Config> = {
+  theme: {
+    extend: {
+      colors: {
+        sapphire: {
+          DEFAULT: "#1A6FD4",
+          deep: "#0D3E8A",
+          ice: "#5BB8FF",
+          crystal: "#E8F4FF",
+        },
+        cherry: {
+          DEFAULT: "#C8102E",
+          deep: "#8B0000",
+          glow: "#FF2A4A",
+        },
+        silver: "#A8B8CC",
+        steel: "#6E7E94",
+        ash: {
+          light: "#F0F4F8",
+          mid: "#D0D8E4",
+        },
+        navy: "#0A1428",
+        nearblack: "#1A1E2A",
+      },
+      fontFamily: {
+        display: ["Cinzel", "serif"],
+        body: ["Inter", "sans-serif"],
+      },
+      boxShadow: {
+        "gem-blue":
+          "0 0 20px rgba(26,111,212,0.5), 0 0 48px rgba(91,184,255,0.2)",
+        "gem-red":
+          "0 0 20px rgba(200,16,46,0.5), 0 0 48px rgba(255,42,74,0.2)",
+        card: "0 4px 24px rgba(13,62,138,0.08)",
+        "card-hover":
+          "0 20px 40px rgba(13,62,138,0.14), 0 0 24px rgba(91,184,255,0.12)",
+      },
+      backgroundImage: {
+        "gem-blue":
+          "linear-gradient(135deg, #5BB8FF 0%, #1A6FD4 35%, #0D3E8A 70%, #1A6FD4 100%)",
+        "gem-red":
+          "linear-gradient(135deg, #FF6B7A 0%, #C8102E 35%, #8B0000 70%, #C8102E 100%)",
+        hero: "linear-gradient(135deg, #F0F4F8 0%, #FFFFFF 50%, #E8F4FF 100%)",
+        "gem-text": "linear-gradient(135deg, #5BB8FF, #1A6FD4)",
+      },
+    },
+  },
+};
+
+export default gdiTailwindPreset;
