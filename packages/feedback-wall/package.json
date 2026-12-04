@@ -1,0 +1,20 @@
+{
+  "name": "@gdi/feedback-wall",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@gdi/auth": "*",
+    "@gdi/supabase": "*",
+    "@gdi/ui": "*"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0"
+  }
+}

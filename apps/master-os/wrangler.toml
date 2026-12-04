@@ -1,0 +1,32 @@
+# ==============================================================================
+# Platform 04 — GDI Master OS (`apps/master-os`)
+# Cloudflare Pages Configuration (protect custom domain with Cloudflare Zero Trust)
+# Build command (root dir = `apps/master-os`): npx @cloudflare/next-on-pages@1
+# ==============================================================================
+
+name = "gdi-master-os"
+account_id = "1063244ec1a28a62bb524257911cb65f"
+pages_build_output_dir = ".vercel/output/static"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+NODE_VERSION = "20"
+NEXT_PUBLIC_APP_NAME = "GDI Master OS"
+NEXT_PUBLIC_SUPABASE_URL = "https://arrfwadhuzzpqveuqyvw.supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFycmZ3YWRodXp6cHF2ZXVxeXZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzOTkxMTMsImV4cCI6MjExMTk3NTExM30.gYZWxuzcd9nQ4q99ctYIthekTGygjdT3FVIQoaLYnp0"
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_FvhIyeb4o2IAyL6-ygiuiQ_UdyNzbLK"
+
+[env.production.vars]
+NODE_VERSION = "20"
+NEXT_PUBLIC_APP_NAME = "GDI Master OS"
+NEXT_PUBLIC_SUPABASE_URL = "https://arrfwadhuzzpqveuqyvw.supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFycmZ3YWRodXp6cHF2ZXVxeXZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzOTkxMTMsImV4cCI6MjExMTk3NTExM30.gYZWxuzcd9nQ4q99ctYIthekTGygjdT3FVIQoaLYnp0"
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_FvhIyeb4o2IAyL6-ygiuiQ_UdyNzbLK"
+
+[env.preview.vars]
+NODE_VERSION = "20"
+NEXT_PUBLIC_APP_NAME = "GDI Master OS (Preview)"
+NEXT_PUBLIC_SUPABASE_URL = "https://arrfwadhuzzpqveuqyvw.supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFycmZ3YWRodXp6cHF2ZXVxeXZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzOTkxMTMsImV4cCI6MjExMTk3NTExM30.gYZWxuzcd9nQ4q99ctYIthekTGygjdT3FVIQoaLYnp0"
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_FvhIyeb4o2IAyL6-ygiuiQ_UdyNzbLK"

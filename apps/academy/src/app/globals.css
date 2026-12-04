@@ -1,0 +1,253 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* === BRAND COLORS === */
+  --color-sapphire: #1A6FD4;
+  --color-sapphire-deep: #0D3E8A;
+  --color-ice-blue: #5BB8FF;
+  --color-crystal: #E8F4FF;
+
+  --color-cherry: #C8102E;
+  --color-cherry-deep: #8B0000;
+  --color-cherry-glow: #FF2A4A;
+
+  --color-silver: #A8B8CC;
+  --color-steel: #6E7E94;
+  --color-ash-light: #F0F4F8;
+  --color-ash-mid: #D0D8E4;
+  --color-navy: #0A1428;
+  --color-near-black: #1A1E2A;
+
+  /* === SEMANTIC ROLES === */
+  --bg-page: #FFFFFF;
+  --bg-section-alt: var(--color-ash-light);
+  --bg-dark: var(--color-navy);
+  --text-primary: var(--color-near-black);
+  --text-secondary: var(--color-steel);
+  --text-on-dark: rgba(255, 255, 255, 0.9);
+  --text-on-dark-muted: rgba(255, 255, 255, 0.5);
+  --border-default: var(--color-ash-mid);
+  --border-gem: rgba(91, 184, 255, 0.3);
+
+  /* === TYPOGRAPHY === */
+  --font-display: "Cinzel", Georgia, serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+
+  /* === SHADOWS & GLOWS === */
+  --glow-blue: 0 0 20px rgba(26, 111, 212, 0.5), 0 0 48px rgba(91, 184, 255, 0.2);
+  --glow-red: 0 0 20px rgba(200, 16, 46, 0.5), 0 0 48px rgba(255, 42, 74, 0.2);
+  --shadow-card: 0 4px 24px rgba(13, 62, 138, 0.08);
+  --shadow-card-hover: 0 20px 40px rgba(13, 62, 138, 0.14), 0 0 24px rgba(91, 184, 255, 0.12);
+
+  /* === GRADIENTS === */
+  --gradient-gem-blue: linear-gradient(135deg, #5BB8FF 0%, #1A6FD4 35%, #0D3E8A 70%, #1A6FD4 100%);
+  --gradient-gem-red: linear-gradient(135deg, #FF6B7A 0%, #C8102E 35%, #8B0000 70%, #C8102E 100%);
+  --gradient-gem-text: linear-gradient(135deg, #5BB8FF, #1A6FD4);
+  --gradient-hero-bg: linear-gradient(135deg, #F0F4F8 0%, #FFFFFF 50%, #E8F4FF 100%);
+
+  /* === SPACING & RADIUS === */
+  --section-padding-y: 96px;
+  --section-padding-x: 80px;
+  --container-max: 1280px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--text-primary);
+    background: var(--bg-page);
+    -webkit-font-smoothing: antialiased;
+    @apply selection:bg-sapphire selection:text-white;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+}
+
+@layer components {
+  .btn-gem-blue {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 32px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #ffffff;
+    background: linear-gradient(
+      135deg,
+      #5BB8FF 0%,
+      #1A6FD4 35%,
+      #0D3E8A 70%,
+      #1A6FD4 100%
+    );
+    border: 1px solid rgba(91, 184, 255, 0.5);
+    border-radius: 8px;
+    box-shadow:
+      0 0 12px rgba(26, 111, 212, 0.5),
+      0 0 32px rgba(91, 184, 255, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-decoration: none;
+  }
+
+  .btn-gem-blue:hover:not(:disabled) {
+    background: linear-gradient(
+      135deg,
+      #80CCFF 0%,
+      #2A82E8 35%,
+      #1050A8 70%,
+      #2A82E8 100%
+    );
+    box-shadow:
+      0 0 20px rgba(26, 111, 212, 0.8),
+      0 0 48px rgba(91, 184, 255, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    transform: translateY(-2px);
+  }
+
+  .btn-gem-blue:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow:
+      0 0 8px rgba(26, 111, 212, 0.6),
+      inset 0 2px 4px rgba(0, 0, 0, 0.2);
+  }
+
+  .btn-gem-blue:disabled {
+    opacity: 0.4;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .btn-gem-red {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 32px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #ffffff;
+    background: linear-gradient(
+      135deg,
+      #FF6B7A 0%,
+      #C8102E 35%,
+      #8B0000 70%,
+      #C8102E 100%
+    );
+    border: 1px solid rgba(255, 107, 122, 0.5);
+    border-radius: 8px;
+    box-shadow:
+      0 0 12px rgba(200, 16, 46, 0.5),
+      0 0 32px rgba(255, 42, 74, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-decoration: none;
+  }
+
+  .btn-gem-red:hover:not(:disabled) {
+    box-shadow:
+      0 0 20px rgba(200, 16, 46, 0.8),
+      0 0 48px rgba(255, 42, 74, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    transform: translateY(-2px);
+  }
+
+  .btn-gem-red:disabled {
+    opacity: 0.4;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 28px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #1A6FD4;
+    background: rgba(26, 111, 212, 0.06);
+    border: 1.5px solid rgba(26, 111, 212, 0.4);
+    border-radius: 8px;
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-decoration: none;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: rgba(26, 111, 212, 0.12);
+    border-color: rgba(91, 184, 255, 0.7);
+    box-shadow: 0 0 16px rgba(91, 184, 255, 0.25);
+    color: #0D3E8A;
+  }
+
+  .btn-ghost:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .gem-card {
+    background: #FFFFFF;
+    border: 1px solid rgba(168, 184, 204, 0.45);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    position: relative;
+    box-shadow: var(--shadow-card);
+  }
+
+  .gem-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #0D3E8A, #5BB8FF, #1A6FD4);
+  }
+
+  .gem-card-interactive:hover {
+    transform: translateY(-6px);
+    border-color: rgba(91, 184, 255, 0.55);
+    box-shadow:
+      0 20px 40px rgba(13, 62, 138, 0.12),
+      0 0 24px rgba(91, 184, 255, 0.15);
+  }
+
+  .stat-number {
+    font-family: var(--font-display);
+    font-weight: 900;
+    background: linear-gradient(135deg, #5BB8FF, #1A6FD4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
