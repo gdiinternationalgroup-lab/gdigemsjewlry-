@@ -195,11 +195,11 @@ export default function EntranceHomePage() {
           {/* Flag composition stays in the ash background; the bright gems float separately in front. */}
           <div aria-hidden="true" className="hero-flag-backdrop pointer-events-none absolute inset-0 overflow-hidden">
             <img
-              src="/images/hero-flags-only.jpg"
+              src="/images/hero-sri-lanka-flag-banner.jpg"
               alt=""
               className="hero-flag-scene absolute inset-0 h-full w-full object-cover object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#F4F5F7]/10 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#F4F5F7]/34 via-[#F4F5F7]/12 to-transparent" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#F4F5F7]/30 via-transparent to-white/10" />
           </div>
           <img
