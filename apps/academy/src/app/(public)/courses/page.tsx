@@ -7,14 +7,14 @@ import { isSupabaseConfigured, type Course } from "@gdi/supabase";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { Badge, SectionHeader } from "@gdi/ui";
 import { CourseExplorer } from "@/components/CourseExplorer";
+import { SEED_COURSES } from "@/data/fallback-catalog";
 
 export default function CoursesPage() {
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [courses, setCourses] = useState<Course[]>(SEED_COURSES);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!isSupabaseConfigured()) {
-      setLoading(false);
       return;
     }
 
@@ -25,7 +25,9 @@ export default function CoursesPage() {
       .eq("is_active", true)
       .order("created_at", { ascending: true })
       .then(({ data }) => {
-        setCourses(data ?? []);
+        if (data && data.length > 0) {
+          setCourses(data);
+        }
         setLoading(false);
       });
   }, []);
