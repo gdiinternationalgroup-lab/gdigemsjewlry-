@@ -195,14 +195,9 @@ export default function EntranceHomePage() {
           {/* Full-bleed, naturally blended gemstone artwork (no display frame) */}
           <div aria-hidden="true" className="hero-gem-art pointer-events-none absolute inset-0 overflow-hidden">
             <img
-              src="/images/hero-natural-gemstones.png"
+              src="/images/hero-curated-global-gem-stage.jpg"
               alt=""
               className="h-full w-full object-cover object-right"
-            />
-            <img
-              src="/images/hero-global-flags-wave.jpg"
-              alt=""
-              className="hero-flag-photo absolute inset-0 h-full w-full object-cover object-center"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#F4F5F7]/90 via-[#F4F5F7]/65 to-transparent lg:from-[#F4F5F7]/80 lg:via-[#F4F5F7]/42" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#F4F5F7]/70 via-transparent to-white/20" />
@@ -278,23 +273,22 @@ export default function EntranceHomePage() {
             </div>
             <div className="lg:col-span-6">
               <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#687281]">Global gem markets in focus</p>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="flex flex-wrap gap-2">
                 {[
-                  { flag: "🇺🇸", country: "United States" },
-                  { flag: "🇹🇭", country: "Thailand" },
-                  { flag: "🇨🇳", country: "China" },
-                  { flag: "🇭🇰", country: "Hong Kong" },
-                  { flag: "🇮🇳", country: "India" },
-                  { flag: "🇨🇭", country: "Switzerland" },
-                  { flag: "🇦🇪", country: "United Arab Emirates" },
-                  { flag: "🇸🇬", country: "Singapore" },
-                  { flag: "🇫🇷", country: "France" },
-                  { flag: "🇬🇧", country: "United Kingdom" },
-                ].map((market) => (
-                  <div key={market.country} className="flex min-h-[86px] flex-col items-center justify-center gap-2 rounded-2xl border border-white bg-white/75 px-3 py-3 text-center shadow-[0_8px_22px_-18px_rgba(37,42,52,0.45)]">
-                    <span aria-hidden="true" className="text-2xl leading-none">{market.flag}</span>
-                    <span className="text-[11px] font-bold leading-tight text-[#424B59]">{market.country}</span>
-                  </div>
+                  "United States",
+                  "Thailand",
+                  "China",
+                  "Hong Kong",
+                  "India",
+                  "Switzerland",
+                  "United Arab Emirates",
+                  "Singapore",
+                  "France",
+                  "United Kingdom",
+                ].map((country) => (
+                  <span key={country} className="rounded-full border border-white bg-white/75 px-3 py-2 text-xs font-bold text-[#424B59] shadow-[0_8px_22px_-18px_rgba(37,42,52,0.45)]">
+                    {country}
+                  </span>
                 ))}
               </div>
               <p className="mt-3 text-[11px] leading-5 text-[#687281]">Ten selected gem destinations, informed by Sri Lanka NGJA 2023 export data and EDB-listed major markets. Market representation does not imply formal affiliation.</p>
