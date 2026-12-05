@@ -195,7 +195,7 @@ export default function EntranceHomePage() {
           {/* Show the uploaded flag photograph uncropped and at its natural proportions; gems remain separate. */}
           <div aria-hidden="true" className="hero-flag-backdrop pointer-events-none absolute inset-0 overflow-hidden">
             <img
-              src="/images/hero-global-flags-background.png"
+              src="/images/hero-flags-ground-cutout.png"
               alt=""
               className="hero-flag-scene absolute inset-0 h-full w-full object-contain object-center"
             />
