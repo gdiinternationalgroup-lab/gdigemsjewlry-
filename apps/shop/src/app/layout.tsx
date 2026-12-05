@@ -24,7 +24,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
           rel="stylesheet"
         />
       </head>
@@ -34,9 +34,9 @@ export default function RootLayout({
           supabaseConnected={isSupabaseConfigured()}
           projectName="GDI Gem and Jewelry Academy"
         />
-        <header className="border-b border-sapphire-ice/15 bg-navy py-4">
+        <header className="border-b border-sapphire/20 bg-gradient-to-b from-white via-[#F3F8FE] to-[#E7F1FC] py-4 shadow-sm">
           <div className="mx-auto max-w-7xl px-6 lg:px-12">
-            <GdiLogo lightText />
+            <GdiLogo lightText={false} />
           </div>
         </header>
         {children}

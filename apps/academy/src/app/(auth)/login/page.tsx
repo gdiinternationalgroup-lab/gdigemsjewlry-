@@ -41,9 +41,14 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="bg-hero py-20 sm:py-24">
+    <div className="surface-ash-blue py-16 sm:py-24">
       <div className="mx-auto max-w-md space-y-6 px-6">
-        <div className="space-y-2 text-center">
+        <div className="space-y-3 text-center">
+          <img
+            src="/images/gdi-logo.png"
+            alt="GDI — International Academy of Gem and Jewellery"
+            className="mx-auto h-36 w-auto object-contain drop-shadow-[0_12px_24px_rgba(13,62,138,0.2)]"
+          />
           <Badge tone="sapphire">Student &amp; Member Login</Badge>
           <h1 className="font-display text-3xl font-black text-nearblack">
             Sign In to GDI Academy
@@ -56,7 +61,7 @@ export default function LoginPage() {
 
         <form onSubmit={handleLogin} className="gem-card space-y-5 p-8">
           <div>
-            <label className="mb-1.5 block font-body text-xs font-semibold uppercase tracking-wider text-nearblack">
+            <label className="mb-1.5 block font-body text-xs font-bold uppercase tracking-wider text-nearblack">
               Email Address
             </label>
             <input
@@ -65,12 +70,12 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="student@example.com"
-              className="w-full rounded-lg border border-ash-mid bg-white px-3.5 py-2.5 font-body text-sm text-nearblack placeholder-steel/60 focus:border-sapphire focus:outline-none"
+              className="w-full rounded-xl border border-sapphire/20 bg-white px-3.5 py-2.5 font-body text-sm text-nearblack placeholder-steel/60 focus:border-sapphire focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block font-body text-xs font-semibold uppercase tracking-wider text-nearblack">
+            <label className="mb-1.5 block font-body text-xs font-bold uppercase tracking-wider text-nearblack">
               Password
             </label>
             <input
@@ -79,12 +84,12 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-lg border border-ash-mid bg-white px-3.5 py-2.5 font-body text-sm text-nearblack placeholder-steel/60 focus:border-sapphire focus:outline-none"
+              className="w-full rounded-xl border border-sapphire/20 bg-white px-3.5 py-2.5 font-body text-sm text-nearblack placeholder-steel/60 focus:border-sapphire focus:outline-none"
             />
           </div>
 
           {error ? (
-            <div className="rounded-xl border border-cherry/30 bg-cherry/10 p-3.5 font-body text-xs font-medium text-cherry">
+            <div className="rounded-xl border border-cherry/30 bg-cherry/10 p-3.5 font-body text-xs font-semibold text-cherry">
               {error}
             </div>
           ) : null}
@@ -102,7 +107,7 @@ export default function LoginPage() {
             New to GDI Academy?{" "}
             <Link
               href="/register"
-              className="font-semibold text-cherry hover:underline"
+              className="font-bold text-cherry hover:underline"
             >
               Create a Student Account →
             </Link>

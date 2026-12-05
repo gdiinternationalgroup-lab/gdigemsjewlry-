@@ -12,16 +12,18 @@ export type BadgeTone =
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
   sapphire:
-    "border-sapphire/30 bg-sapphire-crystal text-sapphire-deep font-semibold",
-  cherry: "border-cherry/25 bg-cherry/10 text-cherry font-semibold",
-  ice: "border-sapphire-ice/40 bg-sapphire-ice/15 text-sapphire-deep font-semibold",
-  silver: "border-ash-mid bg-ash-light text-steel font-medium",
+    "border-ash-mid bg-gradient-to-b from-white to-[#ECEFF4] text-sapphire-deep font-bold shadow-sm",
+  cherry:
+    "border-cherry/25 bg-gradient-to-b from-white to-[#FCEDEF] text-cherry font-bold shadow-sm",
+  ice: "border-ash-mid bg-[#ECEFF4] text-nearblack font-bold",
+  silver:
+    "border-ash-mid bg-gradient-to-b from-white to-ash-light text-steel font-semibold",
   emerald:
-    "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 font-semibold",
-  // Legacy aliases mapped cleanly onto the official GDI palette
-  gold: "border-cherry/25 bg-cherry/10 text-cherry font-semibold",
-  slate: "border-ash-mid bg-ash-light text-steel font-medium",
-  rose: "border-cherry/30 bg-cherry/10 text-cherry-deep font-semibold",
+    "border-emerald-500/35 bg-gradient-to-b from-white to-emerald-50 text-emerald-700 font-bold",
+  gold: "border-cherry/25 bg-gradient-to-b from-white to-[#FCEDEF] text-cherry font-bold",
+  slate:
+    "border-ash-mid bg-gradient-to-b from-white to-ash-light text-steel font-semibold",
+  rose: "border-cherry/35 bg-cherry/10 text-cherry-deep font-bold",
 };
 
 export function Badge({
@@ -33,7 +35,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-body text-[11px] uppercase tracking-[0.08em] ${TONE_CLASSES[tone]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 font-body text-[11px] uppercase tracking-[0.09em] ${TONE_CLASSES[tone]}`}
     >
       {children}
     </span>
@@ -42,90 +44,52 @@ export function Badge({
 
 export function GdiLogo({
   compact = false,
-  lightText = true,
+  lightText = false,
+  variant = "horizontal",
 }: {
   compact?: boolean;
   lightText?: boolean;
+  variant?: "horizontal" | "emblem";
 }) {
-  return (
-    <div className="inline-flex items-center gap-3 select-none">
-      {/* Faceted Sapphire Gem + Cherry Red Orbital Ring + Silver Laurel Crest */}
-      <svg
-        width={compact ? 38 : 44}
-        height={compact ? 38 : 44}
-        viewBox="0 0 48 48"
-        fill="none"
-        aria-hidden="true"
-        className="shrink-0 drop-shadow-[0_0_12px_rgba(91,184,255,0.35)]"
-      >
-        <defs>
-          <linearGradient id="gdiGemTop" x1="10" y1="6" x2="38" y2="42" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#5BB8FF" />
-            <stop offset="45%" stopColor="#1A6FD4" />
-            <stop offset="100%" stopColor="#0D3E8A" />
-          </linearGradient>
-          <linearGradient id="gdiOrbit" x1="4" y1="28" x2="44" y2="18" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FF2A4A" />
-            <stop offset="55%" stopColor="#C8102E" />
-            <stop offset="100%" stopColor="#8B0000" />
-          </linearGradient>
-        </defs>
-        {/* Silver outer globe arc */}
-        <circle
-          cx="24"
-          cy="24"
-          r="20"
-          stroke="#A8B8CC"
-          strokeOpacity="0.45"
-          strokeWidth="1.2"
+  if (variant === "emblem") {
+    return (
+      <div className="inline-flex flex-col items-center select-none">
+        <img
+          src="/images/gdi-logo.png"
+          alt="GDI — International Academy of Gem and Jewellery"
+          className={`${
+            compact ? "h-28" : "h-40 sm:h-48"
+          } w-auto object-contain drop-shadow-[0_12px_24px_rgba(13,62,138,0.22)]`}
         />
-        {/* Faceted Sapphire Gem */}
-        <polygon
-          points="24,7 36,16 32,35 24,41 16,35 12,16"
-          fill="url(#gdiGemTop)"
-          stroke="#5BB8FF"
-          strokeOpacity="0.7"
-          strokeWidth="1"
-        />
-        {/* Inner crown facets */}
-        <polygon
-          points="24,12 31,18 28,31 24,35 20,31 17,18"
-          fill="#5BB8FF"
-          fillOpacity="0.24"
-        />
-        <line x1="12" y1="16" x2="36" y2="16" stroke="#E8F4FF" strokeOpacity="0.45" strokeWidth="0.9" />
-        <line x1="24" y1="7" x2="24" y2="41" stroke="#E8F4FF" strokeOpacity="0.35" strokeWidth="0.9" />
-        {/* Cherry Red Orbital Ring */}
-        <ellipse
-          cx="24"
-          cy="25"
-          rx="21"
-          ry="7.2"
-          transform="rotate(-16 24 25)"
-          stroke="url(#gdiOrbit)"
-          strokeWidth="2.2"
-        />
-      </svg>
+      </div>
+    );
+  }
 
-      <div>
-        <div className="flex items-baseline gap-1.5">
-          <span className="font-display text-lg font-black tracking-[0.12em] text-cherry sm:text-xl">
-            GDI
-          </span>
-          <span
-            className={`font-display text-sm font-bold tracking-[0.06em] sm:text-base ${
-              lightText ? "text-white" : "text-nearblack"
-            }`}
-          >
-            ACADEMY
-          </span>
-        </div>
+  return (
+    <div className="inline-flex items-center gap-3.5 select-none">
+      {/* Full Authentic Transparent GDI Emblem */}
+      <img
+        src="/images/gdi-logo.png"
+        alt="GDI — International Academy of Gem and Jewellery"
+        className={`${
+          compact ? "h-12" : "h-16 sm:h-[68px]"
+        } w-auto shrink-0 object-contain drop-shadow-[0_6px_14px_rgba(21,25,34,0.2)]`}
+      />
+
+      <div className="flex flex-col items-center text-center leading-tight">
         <span
-          className={`block font-body text-[10px] font-medium uppercase tracking-[0.18em] ${
-            lightText ? "text-silver" : "text-steel"
+          className={`block font-display text-[9.5px] font-semibold uppercase tracking-[0.19em] sm:text-[10.5px] ${
+            lightText ? "text-white/80" : "text-steel"
           }`}
         >
-          Gem &amp; Jewellery · Sri Lanka
+          International Academy of
+        </span>
+        <span
+          className={`mt-0.5 block font-display text-[15px] font-extrabold tracking-[0.04em] sm:text-[17.5px] ${
+            lightText ? "text-white" : "text-nearblack"
+          }`}
+        >
+          GEM &amp; JEWELLERY
         </span>
       </div>
     </div>
@@ -169,14 +133,14 @@ export function SectionHeader({
     return (
       <div className="mx-auto max-w-3xl space-y-3 text-center">
         <p
-          className={`font-body text-xs font-bold uppercase tracking-[0.2em] ${
+          className={`font-display text-[11px] font-bold uppercase tracking-[0.18em] ${
             dark ? "text-sapphire-ice" : "text-sapphire"
           }`}
         >
           {eyebrow}
         </p>
         <h2
-          className={`font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl ${
+          className={`font-display text-3xl font-bold leading-[1.16] tracking-[-0.02em] sm:text-[40px] ${
             dark ? "text-white" : "text-nearblack"
           }`}
         >
@@ -184,8 +148,8 @@ export function SectionHeader({
         </h2>
         {description ? (
           <p
-            className={`font-body text-sm leading-relaxed sm:text-base ${
-              dark ? "text-white/65" : "text-steel"
+            className={`font-body text-sm leading-relaxed sm:text-[16px] ${
+              dark ? "text-white/85" : "text-steel"
             }`}
           >
             {description}
@@ -199,19 +163,19 @@ export function SectionHeader({
   return (
     <div
       className={`flex flex-col justify-between gap-4 border-b pb-6 md:flex-row md:items-end ${
-        dark ? "border-sapphire-ice/15" : "border-ash-mid"
+        dark ? "border-white/20" : "border-sapphire/15"
       }`}
     >
       <div className="max-w-2xl space-y-2">
         <p
-          className={`font-body text-xs font-bold uppercase tracking-[0.2em] ${
+          className={`font-display text-[11px] font-bold uppercase tracking-[0.18em] ${
             dark ? "text-sapphire-ice" : "text-sapphire"
           }`}
         >
           {eyebrow}
         </p>
         <h2
-          className={`font-display text-2xl font-bold leading-tight tracking-tight sm:text-4xl ${
+          className={`font-display text-2xl font-bold leading-[1.16] tracking-[-0.02em] sm:text-[36px] ${
             dark ? "text-white" : "text-nearblack"
           }`}
         >
@@ -219,8 +183,8 @@ export function SectionHeader({
         </h2>
         {description ? (
           <p
-            className={`font-body text-sm leading-relaxed sm:text-base ${
-              dark ? "text-white/65" : "text-steel"
+            className={`font-body text-sm leading-relaxed sm:text-[15.5px] ${
+              dark ? "text-white/85" : "text-steel"
             }`}
           >
             {description}
@@ -242,11 +206,11 @@ export function StatCard({
   sublabel?: string;
 }) {
   return (
-    <div className="gem-card p-5">
-      <p className="font-body text-xs font-semibold uppercase tracking-[0.12em] text-steel">
+    <div className="gem-card p-6">
+      <p className="font-body text-xs font-bold uppercase tracking-[0.12em] text-steel">
         {label}
       </p>
-      <p className="mt-2 font-display text-2xl font-black tracking-tight bg-gem-text bg-clip-text text-transparent sm:text-3xl">
+      <p className="mt-2 font-display text-2xl font-black tracking-tight text-sapphire-deep sm:text-3xl">
         {value}
       </p>
       {sublabel ? (
@@ -289,13 +253,13 @@ export function EcosystemBanner({
   ];
 
   return (
-    <div className="border-b border-sapphire-ice/15 bg-navy font-body text-xs text-white/75">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
+    <div className="border-b border-sapphire/15 bg-gradient-to-r from-[#E6F0FD] via-[#F2F7FD] to-[#E6F0FD] font-body text-xs text-nearblack">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-1.5 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-bold uppercase tracking-[0.18em] text-cherry-glow">
+          <span className="font-extrabold uppercase tracking-[0.16em] text-cherry">
             GDI Ecosystem
           </span>
-          <span className="hidden text-white/20 sm:inline">|</span>
+          <span className="hidden text-sapphire/30 sm:inline">|</span>
           <div className="flex flex-wrap items-center gap-1.5">
             {platforms.map((item) => {
               const isActive = item.id === activePlatform;
@@ -303,10 +267,10 @@ export function EcosystemBanner({
                 <span
                   key={item.id}
                   title={item.role}
-                  className={`rounded-md px-2.5 py-0.5 transition ${
+                  className={`rounded-full px-2.5 py-0.5 transition ${
                     isActive
-                      ? "bg-sapphire/25 font-semibold text-sapphire-ice ring-1 ring-sapphire-ice/40"
-                      : "text-white/55"
+                      ? "bg-sapphire text-white font-semibold shadow-sm"
+                      : "text-steel"
                   }`}
                 >
                   {item.label}
@@ -319,14 +283,14 @@ export function EcosystemBanner({
         <div className="flex items-center gap-2">
           <span
             className={`h-2 w-2 rounded-full ${
-              supabaseConnected
-                ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"
-                : "bg-sapphire-ice"
+              supabaseConnected ? "bg-emerald-500" : "bg-sapphire"
             }`}
           />
-          <span className="text-white/70">
-            Supabase:{" "}
-            <strong className="font-semibold text-white">{projectName}</strong>
+          <span className="text-steel">
+            Live Cloud:{" "}
+            <strong className="font-semibold text-sapphire-deep">
+              {projectName}
+            </strong>
           </span>
         </div>
       </div>

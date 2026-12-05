@@ -3,13 +3,18 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowRight,
   Award,
   BookOpen,
   Briefcase,
   CheckCircle2,
-  Database as DatabaseIcon,
   Globe2,
+  GraduationCap,
+  Landmark,
+  Microscope,
   QrCode,
+  ShieldCheck,
+  Sparkles,
   TrendingUp,
 } from "lucide-react";
 import {
@@ -33,41 +38,72 @@ export interface AcademyHomeInitialData {
   dbConnected: boolean;
 }
 
-const GEM_SHOWCASE = [
+const ACADEMIC_DEPARTMENTS = [
+  {
+    code: "01 · Gemmology",
+    title: "Gemmological Science & Microscopy",
+    desc: "Practical identification of natural, treated, and synthetic gemstones using binocular microscopes, refractometers, polariscopes, and spectroscopy.",
+    image: "/images/academy-lab.jpg",
+    href: "/courses",
+  },
+  {
+    code: "02 · Lapidary",
+    title: "Precision Sapphire Cutting & Faceting",
+    desc: "Master international optical proportions, rough crystal orientation, preforming, and mirror polishing on modern faceting wheels.",
+    image: "/images/gem-cutting-lapidary.jpg",
+    href: "/courses",
+  },
+  {
+    code: "03 · Jewellery Arts",
+    title: "3D Jewellery CAD & Fine Setting",
+    desc: "Digital 3D CAD modelling, rapid prototyping, precious-metal bench craft, and precision gemstone setting for luxury houses.",
+    image: "/images/jewellery-design-cad.jpg",
+    href: "/courses",
+  },
+  {
+    code: "04 · Field Study",
+    title: "Ratnapura Mine-to-Market Expeditions",
+    desc: "Supervised field study in Sri Lanka's alluvial gem deposits, rough parcel grading, and international export standards.",
+    image: "/images/course-field-mining.jpg",
+    href: "/academic",
+  },
+];
+
+const REFERENCE_COLLECTION = [
   {
     name: "Royal Blue Sapphire",
-    variety: "Natural Corundum · Ratnapura",
-    note: "Sri Lanka's signature deep velvety sapphire prized by global auction houses.",
+    classification: "Natural Corundum · Ratnapura",
+    note: "Studied for velvety colour zoning, rutile silk inclusions, and unheated vs. heat-treated diagnostic features.",
     image: "/images/gem-blue-sapphire.jpg",
   },
   {
     name: "Padparadscha Sapphire",
-    variety: "Lotus Pink-Orange Corundum",
-    note: "Named after the sacred lotus blossom — the rarest and most coveted Ceylon variety.",
+    classification: "Pink-Orange Corundum · Ceylon",
+    note: "Examined for delicate lotus pink-orange saturation, colour stability tests, and international lab grading criteria.",
     image: "/images/gem-padparadscha.jpg",
   },
   {
-    name: "Ceylon Ruby",
-    variety: "Vivid Crimson Corundum",
-    note: "Luminous raspberry-to-cherry red crystals formed in Sri Lanka's highland marbles.",
+    name: "Natural Ceylon Ruby",
+    classification: "Chromium Corundum · Highland",
+    note: "Analysed under UV fluorescence, inclusion photomicrography, and trace-element origin determination.",
     image: "/images/gem-ruby.jpg",
   },
   {
     name: "Ceylon Star Sapphire",
-    variety: "Six-Rayed Asterism",
-    note: "Intersecting rutile silk needles create a sharp silver-blue star across the cabochon dome.",
+    classification: "Asteriated Corundum",
+    note: "Used in lapidary classes to master cabochon dome orientation over intersecting rutile needle networks.",
     image: "/images/gem-star-sapphire.jpg",
   },
   {
     name: "Cat's Eye Chrysoberyl",
-    variety: "Chatoyant Cymophane",
-    note: "Honey-golden dome bisected by a razor-sharp luminescent eye — a Sri Lankan specialty.",
+    classification: "Chatoyant Cymophane",
+    note: "Evaluated for sharp milk-and-honey chatoyancy, crystal symmetry, and precision cabochon cutting.",
     image: "/images/gem-cats-eye.jpg",
   },
   {
     name: "Natural Alexandrite",
-    variety: "Color-Change Chrysoberyl",
-    note: "Emerald by day, ruby by incandescent light — sought by elite collectors worldwide.",
+    classification: "Colour-Change Chrysoberyl",
+    note: "Tested across daylight and incandescent spectra to quantify pleochroism and physiological colour shift.",
     image: "/images/gem-alexandrite.jpg",
   },
 ];
@@ -85,9 +121,6 @@ export function AcademyHomeClient({
     initialData.feedbackPosts
   );
   const [events, setEvents] = useState<GemEvent[]>(initialData.events);
-  const [dbConnected, setDbConnected] = useState<boolean>(
-    initialData.dbConnected
-  );
 
   useEffect(() => {
     if (initialData.dbConnected || !isSupabaseConfigured()) {
@@ -125,7 +158,6 @@ export function AcademyHomeClient({
       if (!mounted) return;
 
       if (!coursesRes.error) {
-        setDbConnected(true);
         setCourses(coursesRes.data ?? []);
         setLibraryItems(libraryRes.data ?? []);
         setFeedbackPosts(feedbackRes.data ?? []);
@@ -141,220 +173,408 @@ export function AcademyHomeClient({
   }, [initialData.dbConnected]);
 
   return (
-    <div>
-      {/* 1. HERO — Light Ash-to-Crystal Gradient, Text Left, Gem Photography Right */}
-      <section className="relative overflow-hidden bg-hero py-16 lg:min-h-[85vh] lg:py-24">
-        {/* Radial Sapphire Glow Orb */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-[4%] top-[8%] h-[560px] w-[560px] rounded-full bg-[radial-gradient(circle,rgba(26,111,212,0.14)_0%,transparent_70%)]"
-        />
-
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-12 lg:gap-16 lg:px-12">
+    <div className="bg-[#F5F7FA]">
+      {/* =====================================================================
+          1. HERO — Clean Uniform Light Surface + Full GDI Emblem + Lab Stage
+         ===================================================================== */}
+      <section className="border-b border-ash-mid/70 bg-gradient-to-b from-white via-[#F7F8FB] to-[#F1F3F7] py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-12 lg:gap-10 lg:px-12">
+          {/* Left Column: Full Original GDI Logo + Headline + CTAs + Uniform Light Stat Cards */}
           <div className="space-y-6 lg:col-span-6">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Badge tone="sapphire">Sri Lanka · Global Accreditation</Badge>
-              <Badge tone={dbConnected ? "emerald" : "ice"}>
-                <DatabaseIcon className="h-3 w-3" />
-                <span>
-                  {dbConnected
-                    ? "Supabase Live Connected"
-                    : "Syncing Ecosystem…"}
+            {/* Uniform Light Showcase Card with Full Original GDI Emblem */}
+            <div className="inline-flex flex-wrap items-center gap-4 rounded-2xl border border-ash-mid/80 bg-white p-3.5 pr-5 shadow-sm">
+              <img
+                src="/images/gdi-logo.png"
+                alt="GDI — International Academy of Gem and Jewellery"
+                className="h-24 w-auto object-contain sm:h-28"
+              />
+              <div className="space-y-1 border-l border-ash-mid/70 pl-4">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-50 px-3 py-0.5 font-display text-[11px] font-bold text-emerald-700">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  2026 Intake Open
                 </span>
-              </Badge>
+                <p className="font-display text-sm font-bold text-nearblack">
+                  Sri Lanka&apos;s Premier Gem &amp; Jewellery Institute
+                </p>
+                <p className="font-body text-xs text-steel">
+                  Colombo &amp; Ratnapura · TVEC / NVQ Level 3–5 Accredited
+                </p>
+              </div>
             </div>
 
-            <div>
-              <p className="font-display text-base font-semibold uppercase tracking-[0.18em] text-steel sm:text-lg">
-                International Academy of
-              </p>
-              <h1 className="mt-2 font-display text-[36px] font-black leading-[1.08] tracking-tight text-nearblack sm:text-[54px] xl:text-[64px]">
-                GEM AND{" "}
-                <span className="bg-gem-text bg-clip-text text-transparent">
-                  JEWELLERY
-                </span>
-              </h1>
-            </div>
+            <h1 className="font-display text-[34px] font-extrabold leading-[1.12] tracking-[-0.025em] text-nearblack sm:text-[46px] xl:text-[52px]">
+              World-Class Education in Gemmology, Lapidary &amp; Fine Jewellery
+            </h1>
 
-            <p className="max-w-xl font-body text-[15px] leading-[1.65] text-steel sm:text-[17px]">
-              Master scientific gem identification, NVQ Level 3–5 diplomas,
-              precision lapidary, and international gemstone trade in the
-              world&apos;s premier sapphire island — connected by a unified QR
-              student ecosystem.
+            <p className="max-w-xl font-body text-[16px] leading-[1.72] text-steel sm:text-[17px]">
+              Train directly at the source of natural Ceylon sapphires. Master{" "}
+              <strong className="font-semibold text-nearblack">
+                laboratory microscopy, precision stone faceting, and 3D
+                jewellery CAD
+              </strong>{" "}
+              under senior gemmologists with internationally recognized diplomas.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <Link href="/courses" className="btn-gem-blue">
-                <span>Enroll Now</span>
-              </Link>
+            {/* Primary & Secondary Highlighted 3D Buttons */}
+            <div className="flex flex-wrap items-center gap-3.5 pt-1">
               <Link href="/register" className="btn-gem-red">
-                <QrCode className="h-4 w-4" />
-                <span>Apply &amp; Get QR ID</span>
+                <Sparkles className="h-4 w-4" />
+                <span>Register Now</span>
+                <ArrowRight className="h-4 w-4" />
               </Link>
+              <Link href="/courses" className="btn-gem-blue">
+                <GraduationCap className="h-4 w-4" />
+                <span>Explore Courses</span>
+              </Link>
+            </div>
+
+            {/* 3 IDENTICAL UNIFORM LIGHT METRIC CARDS (No multi-colored / dark boxes!) */}
+            <div className="grid grid-cols-3 gap-3 pt-2">
+              {[
+                { value: "NVQ 3–5", label: "Accredited Pathways" },
+                { value: "100% Lab", label: "Real Gem Specimens" },
+                { value: "6 Tracks", label: "Campus · Field · Online" },
+              ].map((stat) => (
+                <div
+                  key={stat.value}
+                  className="rounded-xl border border-ash-mid/80 bg-white px-4 py-3.5 shadow-sm"
+                >
+                  <p className="font-display text-lg font-extrabold text-nearblack">
+                    {stat.value}
+                  </p>
+                  <p className="mt-0.5 font-body text-xs font-medium text-steel">
+                    {stat.label}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
 
-          <div className="relative lg:col-span-6">
-            <div className="overflow-hidden rounded-2xl border border-silver/40 bg-white shadow-[0_24px_60px_rgba(13,62,138,0.16)]">
-              <img
-                src="/images/hero-gems.jpg"
-                alt="Faceted Ceylon Royal Blue Sapphire, Ruby, Padparadscha and Golden Chrysoberyl on white marble"
-                className="aspect-[16/10] w-full object-cover"
-              />
-            </div>
+          {/* Right Column: Clean White-Framed Bento Visual Showcase */}
+          <div className="space-y-4 lg:col-span-6">
+            <div className="group overflow-hidden rounded-3xl border border-ash-mid/80 bg-white p-2.5 shadow-card">
+              <div className="relative aspect-[16/10] overflow-hidden rounded-2xl">
+                <img
+                  src="/images/hero-students-lab.jpg"
+                  alt="Students examining natural gemstones under microscopes in the GDI laboratory"
+                  className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ash-mid bg-white/95 px-5 py-3.5 shadow-card backdrop-blur sm:mt-5">
-              <div className="flex items-center gap-2.5 text-xs font-semibold text-nearblack">
-                <CheckCircle2 className="h-4 w-4 text-sapphire" />
-                <span>
-                  {courses.length || 6} Accredited Tracks ·{" "}
-                  {libraryItems.length || 4} Library Monographs Live
-                </span>
+                <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full border border-white/80 bg-white/95 px-3.5 py-1.5 text-[11px] font-semibold text-nearblack shadow-sm backdrop-blur">
+                  <Microscope className="h-3.5 w-3.5 text-sapphire" />
+                  <span>Practical Gemmology Laboratory · Colombo</span>
+                </div>
+
+                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-4 rounded-xl border border-white/80 bg-white/95 p-3.5 shadow-md backdrop-blur">
+                  <div>
+                    <p className="font-display text-[11px] font-bold uppercase tracking-[0.12em] text-sapphire">
+                      Hands-On Bench Training
+                    </p>
+                    <p className="mt-0.5 font-display text-sm font-bold text-nearblack sm:text-base">
+                      Microscopy, Origin Grading &amp; Spectroscopy
+                    </p>
+                  </div>
+                  <Link
+                    href="/courses"
+                    className="hidden shrink-0 rounded-lg border border-ash-mid bg-[#F5F7FA] px-3.5 py-2 font-display text-xs font-bold text-nearblack transition hover:bg-sapphire hover:text-white sm:inline-flex"
+                  >
+                    View Labs →
+                  </Link>
+                </div>
               </div>
-              <Link
-                href="/academic"
-                className="font-body text-xs font-bold uppercase tracking-wider text-cherry hover:underline"
-              >
-                NVQ 3–5 Pathway →
-              </Link>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3.5">
+              {[
+                {
+                  img: "/images/gem-cutting-lapidary.jpg",
+                  tag: "Lapidary",
+                  title: "Sapphire Cutting",
+                },
+                {
+                  img: "/images/jewellery-design-cad.jpg",
+                  tag: "CAD & Craft",
+                  title: "Jewellery Design",
+                },
+                {
+                  img: "/images/course-field-mining.jpg",
+                  tag: "Field Study",
+                  title: "Ratnapura Mines",
+                },
+              ].map((card) => (
+                <Link
+                  key={card.title}
+                  href="/courses"
+                  className="group overflow-hidden rounded-2xl border border-ash-mid/80 bg-white p-1.5 shadow-sm transition hover:-translate-y-1 hover:border-sapphire/40"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
+                    <img
+                      src={card.img}
+                      alt={card.title}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
+                    />
+                  </div>
+                  <div className="px-2 pt-2 pb-1">
+                    <span className="block font-display text-[10px] font-bold uppercase tracking-wider text-sapphire">
+                      {card.tag}
+                    </span>
+                    <span className="block truncate font-display text-xs font-bold text-nearblack sm:text-[13px]">
+                      {card.title}
+                    </span>
+                  </div>
+                </Link>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. STATS STRIP — Dark Navy (#0A1428), 4 Gem-Gradient Numbers */}
-      <section className="border-y border-sapphire-ice/20 bg-navy py-12">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-y-8 px-6 md:grid-cols-4 lg:px-12">
+      {/* =====================================================================
+          2. UNIFORM LIGHT INSTITUTIONAL CREDENTIALS STRIP
+         ===================================================================== */}
+      <section className="border-b border-ash-mid/70 bg-[#F5F7FA] py-10">
+        <div className="mx-auto grid max-w-7xl gap-5 px-6 sm:grid-cols-2 lg:grid-cols-4 lg:px-12">
           {[
-            { number: "1,250+", label: "Certified Alumni" },
-            { number: `${courses.length || 6}`, label: "Course Pathways" },
-            { number: "18+", label: "Global Trade Hubs" },
-            { number: "NVQ 5", label: "Diploma & Masters Track" },
-          ].map((stat, idx) => (
-            <div
-              key={stat.label}
-              className={`px-4 text-center ${
-                idx < 3 ? "md:border-r md:border-white/10" : ""
-              }`}
-            >
-              <p className="stat-number text-3xl sm:text-5xl">{stat.number}</p>
-              <p className="mt-2 font-body text-[12px] font-medium uppercase tracking-[0.08em] text-white/55 sm:text-[13px]">
-                {stat.label}
-              </p>
-            </div>
-          ))}
+            {
+              icon: ShieldCheck,
+              title: "Government & NVQ Aligned",
+              desc: "Structured under TVEC & NGJA national competency standards",
+            },
+            {
+              icon: Microscope,
+              title: "Research-Grade Instruments",
+              desc: "Binocular microscopes, refractometers, polariscopes & FTIR",
+            },
+            {
+              icon: Globe2,
+              title: "International Standards",
+              desc: "Curriculum aligned with Swiss, European & Asian gem hubs",
+            },
+            {
+              icon: Award,
+              title: "Global Career Placement",
+              desc: "Direct pathways to gem labs, auction houses & export desks",
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="flex items-start gap-3.5 rounded-2xl border border-ash-mid/80 bg-white p-5 shadow-sm"
+              >
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F1F4F9] text-sapphire">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="font-display text-sm font-bold text-nearblack">
+                    {item.title}
+                  </h2>
+                  <p className="mt-1 font-body text-xs leading-relaxed text-steel">
+                    {item.desc}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
-      {/* 3. COURSES — White Background, Centered Cinzel H2, 3-Column Gem Cards */}
-      <section id="courses" className="bg-white py-20 sm:py-24">
+      {/* =====================================================================
+          3. FOUR CORE ACADEMIC SCHOOLS (Uniform Light Surface)
+         ===================================================================== */}
+      <section className="border-b border-ash-mid/70 bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-7xl space-y-12 px-6 lg:px-12">
           <SectionHeader
-            align="center"
-            eyebrow="Platform 01 · Accredited Curriculum"
-            title="Gemological & Jewellery Courses"
-            description="Choose from Online cohorts, 20-Day laboratory intensives, Full-Time NVQ Diplomas, Weekend executive tracks, Ratnapura Residential field camps, and VIP 1-on-1 mentorship."
+            eyebrow="Academic Schools & Studios"
+            title="Four Specialized Faculties Under One International Roof"
+            description="Every GDI student trains directly with natural gemstone parcels, modern optical instruments, precision faceting machines, and 3D CAD workstations."
+            action={
+              <Link href="/academic" className="btn-ghost">
+                <span>Academic &amp; NVQ</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            }
+          />
+
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {ACADEMIC_DEPARTMENTS.map((dept) => (
+              <Link
+                key={dept.title}
+                href={dept.href}
+                className="gem-card gem-card-interactive group flex flex-col overflow-hidden"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden">
+                  <img
+                    src={dept.image}
+                    alt={dept.title}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute bottom-3 left-3.5 rounded-md border border-white/80 bg-white/95 px-2.5 py-1 font-display text-[10.5px] font-bold uppercase tracking-wider text-sapphire-deep shadow-sm">
+                    {dept.code}
+                  </span>
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between p-5">
+                  <div>
+                    <h3 className="font-display text-[17px] font-bold leading-snug tracking-[-0.01em] text-nearblack group-hover:text-sapphire">
+                      {dept.title}
+                    </h3>
+                    <p className="mt-2 font-body text-[13.5px] leading-relaxed text-steel">
+                      {dept.desc}
+                    </p>
+                  </div>
+                  <span className="mt-4 inline-flex items-center gap-1.5 font-display text-xs font-bold text-sapphire group-hover:text-cherry">
+                    <span>Explore Faculty</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          4. COURSES & DIPLOMAS (Exact 6 Course Categories · No Prices)
+         ===================================================================== */}
+      <section className="border-b border-ash-mid/70 bg-[#F5F7FA] py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl space-y-10 px-6 lg:px-12">
+          <SectionHeader
+            eyebrow="Courses & Study Formats"
+            title="Structured Study Tracks for Beginners & Professionals"
+            description="Choose from Online Courses, 20-Day Courses, Full-Time Courses, Weekend Courses, Residential (Boarding) Courses, or Individual / VIP 1-on-1 Courses."
+            action={
+              <Link href="/courses" className="btn-gem-blue">
+                <span>View All Courses</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            }
           />
 
           <CourseExplorer courses={courses} />
         </div>
       </section>
 
-      {/* 4. ABOUT / ACADEMY LAB — Ash Light (#F0F4F8), Image Left, Text Right */}
-      <section className="border-y border-ash-mid/70 bg-ash-light py-20 sm:py-24">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-12 lg:gap-16 lg:px-12">
+      {/* =====================================================================
+          5. DIPLOMA GRADUATION, FULL LOGO SEAL & DIGITAL CAMPUS (Uniform Light)
+         ===================================================================== */}
+      <section className="border-b border-ash-mid/70 bg-white py-20 sm:py-24">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-12 lg:px-12">
           <div className="lg:col-span-6">
-            <div className="overflow-hidden rounded-2xl border border-silver/40 bg-white shadow-card">
-              <img
-                src="/images/academy-lab.jpg"
-                alt="GDI gemology instructor and students inspecting a sapphire at a binocular microscope"
-                className="aspect-[16/11] w-full object-cover"
-              />
+            <div className="overflow-hidden rounded-3xl border border-ash-mid/80 bg-[#F5F7FA] p-3 shadow-card">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
+                <img
+                  src="/images/graduation-diploma.jpg"
+                  alt="GDI Academy graduates holding accredited gemmology diplomas"
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute bottom-4 left-4 right-4 flex items-center gap-4 rounded-2xl border border-white/90 bg-white/95 p-3.5 shadow-lg backdrop-blur">
+                  <img
+                    src="/images/gdi-logo.png"
+                    alt="GDI Official Seal"
+                    className="h-16 w-auto shrink-0 object-contain"
+                  />
+                  <div>
+                    <p className="font-display text-[11px] font-bold uppercase tracking-wider text-cherry">
+                      Official GDI Credential
+                    </p>
+                    <p className="mt-0.5 font-display text-sm font-bold text-nearblack">
+                      Recognized by international gem laboratories, export desks
+                      &amp; luxury jewellers
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
           <div className="space-y-6 lg:col-span-6">
-            <p className="font-body text-xs font-bold uppercase tracking-[0.2em] text-cherry">
-              Scientific Rigor &amp; Digital Attendance
-            </p>
-            <h2 className="font-display text-3xl font-bold leading-tight text-nearblack sm:text-[40px]">
-              Hands-On Laboratory Mastery Meets Connected Campus Tech
-            </h2>
-            <p className="font-body text-base leading-[1.65] text-steel">
-              Every GDI student works directly on natural Ceylon rough and cut
-              specimens using polariscopes, calcite dichroscopes, refractometers,
-              and FTIR/UV-Vis reference spectra — backed by our digital Student
-              QR ecosystem.
-            </p>
+            <SectionHeader
+              eyebrow="Modern Campus & Digital Ecosystem"
+              title="From Practical Bench Mastery to Your Verified QR Student ID"
+              description="Every admitted student receives supervised laboratory bench hours paired with GDI's digital student credential and online library."
+            />
 
-            <ul className="space-y-3 font-body text-[15px] text-nearblack">
-              <li className="flex items-start gap-3">
-                <Award className="mt-0.5 h-5 w-5 shrink-0 text-sapphire" />
-                <span>
-                  <strong>NVQ Level 3 to Level 5 Diploma</strong> with direct
-                  postgraduate articulation.
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <QrCode className="mt-0.5 h-5 w-5 shrink-0 text-cherry" />
-                <span>
-                  <strong>Personal QR Student ID &amp; Mobile APK</strong> —
-                  daily classroom scans automatically unlock tuition &amp; tool
-                  vouchers.
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <BookOpen className="mt-0.5 h-5 w-5 shrink-0 text-sapphire" />
-                <span>
-                  <strong>Dual-Tier Online Gem Library</strong> — open public
-                  guides plus subscriber laboratory monographs.
-                </span>
-              </li>
-            </ul>
-
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Link href="/academic" className="btn-gem-blue">
-                Explore NVQ Pathway
-              </Link>
-              <Link href="/library" className="btn-ghost">
-                Visit Online Library
-              </Link>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {[
+                {
+                  icon: Award,
+                  title: "NVQ Level 3–5 Progression",
+                  desc: "Competency-based progression from foundation identification to advanced origin grading.",
+                },
+                {
+                  icon: QrCode,
+                  title: "Verified QR Student Pass",
+                  desc: "Instant digital classroom check-in, bench allocation, and verified student status.",
+                },
+                {
+                  icon: BookOpen,
+                  title: "Online Library Access",
+                  desc: "24/7 access to inclusion atlases, spectroscopy monographs, and recorded masterclasses.",
+                },
+                {
+                  icon: Briefcase,
+                  title: "Global Jobs Desk",
+                  desc: "Direct introductions to partner laboratories, trading houses, and CAD studios.",
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="rounded-2xl border border-ash-mid/80 bg-[#F7F8FB] p-5 shadow-sm"
+                  >
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-sapphire shadow-sm">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <h3 className="mt-3 font-display text-[15px] font-bold text-nearblack">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 font-body text-xs leading-relaxed text-steel">
+                      {item.desc}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5. GEM SHOWCASE GALLERY — White Background, Luxury Macro Gem Grid */}
-      <section className="bg-white py-20 sm:py-24">
+      {/* =====================================================================
+          6. NATURAL CEYLON GEMSTONE TEACHING COLLECTION (Uniform Light)
+         ===================================================================== */}
+      <section className="border-b border-ash-mid/70 bg-[#F5F7FA] py-20 sm:py-24">
         <div className="mx-auto max-w-7xl space-y-12 px-6 lg:px-12">
           <SectionHeader
             align="center"
-            eyebrow="Island of Gems · Macro Reference Vault"
-            title="Iconic Gemstones of Sri Lanka"
-            description="Over 70 gem varieties crystallize in Sri Lanka's ancient metamorphic highlands. Study authentic specimens across every GDI laboratory module."
+            eyebrow="Laboratory Reference Specimens"
+            title="Natural Ceylon Gemstones Examined in Our Classrooms"
+            description="Students gain hands-on diagnostic experience on Sri Lanka's celebrated corundum and chrysoberyl varieties."
           />
 
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {GEM_SHOWCASE.map((gem) => (
+            {REFERENCE_COLLECTION.map((gem) => (
               <article
                 key={gem.name}
-                className="gem-card gem-card-interactive flex flex-col overflow-hidden"
+                className="gem-card gem-card-interactive group overflow-hidden"
               >
-                <div className="aspect-square w-full overflow-hidden bg-white p-4">
+                <div className="relative aspect-[4/3] overflow-hidden bg-white p-3">
                   <img
                     src={gem.image}
                     alt={gem.name}
-                    className="h-full w-full rounded-xl object-cover"
+                    className="h-full w-full rounded-xl object-cover transition duration-500 group-hover:scale-105"
                   />
+                  <span className="absolute left-6 top-6 rounded-md border border-white/80 bg-white/95 px-2.5 py-1 font-display text-[10.5px] font-bold text-sapphire-deep shadow-sm">
+                    {gem.classification}
+                  </span>
                 </div>
-                <div className="border-t border-ash-light p-6">
-                  <p className="font-body text-[11px] font-bold uppercase tracking-[0.1em] text-sapphire">
-                    {gem.variety}
-                  </p>
-                  <h3 className="mt-1 font-display text-xl font-bold text-nearblack">
+                <div className="border-t border-ash-mid/60 bg-white p-6">
+                  <h3 className="font-display text-lg font-bold tracking-[-0.01em] text-nearblack">
                     {gem.name}
                   </h3>
-                  <p className="mt-2 font-body text-sm leading-relaxed text-steel">
+                  <p className="mt-2 font-body text-[13.5px] leading-relaxed text-steel">
                     {gem.note}
                   </p>
                 </div>
@@ -364,84 +584,106 @@ export function AcademyHomeClient({
         </div>
       </section>
 
-      {/* 6. GLOBAL MARKET, CAREERS & LIBRARY — Dark Navy (#0A1428) Section */}
-      <section className="border-y border-sapphire-ice/20 bg-navy py-20 sm:py-24">
+      {/* =====================================================================
+          7. JOBS, INTERNATIONAL MARKET, GOVERNMENT, FUTURE & ONLINE LIBRARY
+         ===================================================================== */}
+      <section className="border-b border-ash-mid/70 bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-7xl space-y-12 px-6 lg:px-12">
           <SectionHeader
-            dark
-            eyebrow="Global Ecosystem · Careers · Research"
-            title="Beyond the Classroom: Global Trade & Career Pathways"
-            description="GDI connects Sri Lankan graduates directly with international laboratories, overseas gem pavilions, and our shared Online Library."
+            eyebrow="Industry, Policy & Global Outlook"
+            title="Explore Every Pillar of the GDI Academy Ecosystem"
+            description="Direct access to global gemmology jobs, international market insights, government industry guidance, and future outlook."
           />
 
-          <div className="grid gap-6 md:grid-cols-3">
-            <Link
-              href="/jobs"
-              className="group rounded-2xl border border-sapphire-ice/20 bg-white/[0.04] p-7 transition hover:-translate-y-1 hover:border-sapphire-ice/50 hover:shadow-[0_0_32px_rgba(91,184,255,0.18)]"
-            >
-              <Briefcase className="h-7 w-7 text-sapphire-ice" />
-              <h3 className="mt-4 font-display text-xl font-semibold text-white">
-                Global Career Board
-              </h3>
-              <p className="mt-2 font-body text-sm leading-relaxed text-white/65">
-                Verified gemologist, rough valuer, and jewelry CAD openings in
-                Geneva, Hong Kong, Bangkok, Dubai, and Colombo.
-              </p>
-              <span className="mt-5 inline-block font-body text-xs font-bold uppercase tracking-widest text-sapphire-ice group-hover:underline">
-                View Salaries &amp; Roles →
-              </span>
-            </Link>
-
-            <Link
-              href="/international-market"
-              className="group rounded-2xl border border-sapphire-ice/20 bg-white/[0.04] p-7 transition hover:-translate-y-1 hover:border-sapphire-ice/50 hover:shadow-[0_0_32px_rgba(91,184,255,0.18)]"
-            >
-              <Globe2 className="h-7 w-7 text-cherry-glow" />
-              <h3 className="mt-4 font-display text-xl font-semibold text-white">
-                International Gem Market
-              </h3>
-              <p className="mt-2 font-body text-sm leading-relaxed text-white/65">
-                {events.length > 0
-                  ? `${events.length} upcoming international delegations including ${events[0].title}.`
-                  : "Export valuation protocols, Swiss lab dossiers, and overseas trade pavilions."}
-              </p>
-              <span className="mt-5 inline-block font-body text-xs font-bold uppercase tracking-widest text-sapphire-ice group-hover:underline">
-                Explore Trade Corridors →
-              </span>
-            </Link>
-
-            <Link
-              href="/future"
-              className="group rounded-2xl border border-sapphire-ice/20 bg-white/[0.04] p-7 transition hover:-translate-y-1 hover:border-sapphire-ice/50 hover:shadow-[0_0_32px_rgba(91,184,255,0.18)]"
-            >
-              <TrendingUp className="h-7 w-7 text-sapphire-ice" />
-              <h3 className="mt-4 font-display text-xl font-semibold text-white">
-                2027–2035 Industry Outlook
-              </h3>
-              <p className="mt-2 font-body text-sm leading-relaxed text-white/65">
-                Ethical Ratnapura mine-to-market provenance, precision domestic
-                lapidary, and 360° VR buyer inspection.
-              </p>
-              <span className="mt-5 inline-block font-body text-xs font-bold uppercase tracking-widest text-sapphire-ice group-hover:underline">
-                Read Vision Report →
-              </span>
-            </Link>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                href: "/jobs",
+                icon: Briefcase,
+                image: "/images/hero-students-lab.jpg",
+                title: "Jobs",
+                desc: "Open gemmologist, rough valuer, and jewellery CAD roles across Geneva, Hong Kong, Bangkok, Dubai, and Colombo.",
+                cta: "Explore Jobs →",
+              },
+              {
+                href: "/international-market",
+                icon: Globe2,
+                image: "/images/global-gem-trade.jpg",
+                title: "International Market",
+                desc:
+                  events.length > 0
+                    ? `${events.length} upcoming international trade delegations including ${events[0].title}.`
+                    : "Global gem trading corridors, export procedures, and international buyer insights.",
+                cta: "Explore Market →",
+              },
+              {
+                href: "/government",
+                icon: Landmark,
+                image: "/images/course-field-mining.jpg",
+                title: "Government",
+                desc: "National Gem & Jewellery Authority (NGJA), TVEC NVQ framework, and Sri Lankan regulatory standards.",
+                cta: "View Government Info →",
+              },
+              {
+                href: "/future",
+                icon: TrendingUp,
+                image: "/images/gem-spectroscopy-tech.jpg",
+                title: "Future",
+                desc: "Outlook on the Sri Lankan and global gem industry, spectroscopy innovation, and 360° digital provenance.",
+                cta: "Read Future Outlook →",
+              },
+            ].map((card) => {
+              const Icon = card.icon;
+              return (
+                <Link
+                  key={card.href}
+                  href={card.href}
+                  className="gem-card gem-card-interactive group flex flex-col justify-between overflow-hidden"
+                >
+                  <div>
+                    <div className="relative aspect-[16/10] overflow-hidden">
+                      <img
+                        src={card.image}
+                        alt={card.title}
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute bottom-3 left-3.5 flex h-9 w-9 items-center justify-center rounded-lg border border-white/80 bg-white/95 text-sapphire shadow">
+                        <Icon className="h-4 w-4" />
+                      </div>
+                    </div>
+                    <div className="p-5 pb-3">
+                      <h3 className="font-display text-lg font-bold text-nearblack group-hover:text-sapphire">
+                        {card.title}
+                      </h3>
+                      <p className="mt-2 font-body text-[13.5px] leading-relaxed text-steel">
+                        {card.desc}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="px-5 pb-5">
+                    <span className="inline-block font-display text-xs font-bold text-sapphire group-hover:text-cherry">
+                      {card.cta}
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
 
           {libraryItems.length > 0 ? (
             <div className="space-y-6 pt-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-display text-xl font-semibold text-white">
-                  Featured Online Library Monographs
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="font-display text-xl font-bold text-nearblack">
+                  Online Library Highlights
                 </h3>
                 <Link
                   href="/library"
-                  className="font-body text-xs font-bold uppercase tracking-widest text-sapphire-ice hover:underline"
+                  className="btn-ghost !py-2.5 !px-5 !text-xs"
                 >
-                  Open Full Archive →
+                  Open Online Library →
                 </Link>
               </div>
-              <div className="grid gap-6 md:grid-cols-2">
+              <div className="grid gap-6 lg:grid-cols-2">
                 {libraryItems.slice(0, 2).map((item) => (
                   <LibraryItem key={item.id} item={item} />
                 ))}
@@ -451,36 +693,55 @@ export function AcademyHomeClient({
         </div>
       </section>
 
-      {/* 7. TESTIMONIALS & LIVE FEEDBACK WALL — Ash Light (#F0F4F8) */}
-      <section className="bg-ash-light py-20 sm:py-24">
+      {/* =====================================================================
+          8. LIVE FEEDBACK WALL (Uniform Light Surface)
+         ===================================================================== */}
+      <section className="border-b border-ash-mid/70 bg-[#F5F7FA] py-20">
         <div className="mx-auto max-w-7xl px-6 lg:px-12">
           <FeedbackWall initialPosts={feedbackPosts} platformOrigin="academy" />
         </div>
       </section>
 
-      {/* 8. REGISTER CTA — Full-Width Radial Blue Glow on Ash/Crystal */}
-      <section className="relative overflow-hidden border-t border-ash-mid bg-hero py-20 sm:py-24">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[480px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(26,111,212,0.14)_0%,transparent_70%)]"
-        />
-        <div className="relative mx-auto max-w-3xl space-y-6 px-6 text-center">
-          <Badge tone="cherry">Admissions Open · 2026–2027 Cohorts</Badge>
-          <h2 className="font-display text-3xl font-black leading-tight text-nearblack sm:text-[42px]">
-            Begin Your Accredited Journey in Gem &amp; Jewellery Science
-          </h2>
-          <p className="font-body text-base leading-relaxed text-steel">
-            Create your student account in under a minute to receive your{" "}
-            <strong className="text-nearblack">GDI-2026-XXXX</strong> Student
-            ID, downloadable QR classroom pass, and Mobile Companion APK.
-          </p>
-          <div className="flex flex-wrap justify-center gap-4 pt-2">
-            <Link href="/register" className="btn-gem-blue">
-              Register Student Account
-            </Link>
-            <Link href="/courses" className="btn-gem-red">
-              Compare All 6 Programs
-            </Link>
+      {/* =====================================================================
+          9. ADMISSIONS CALL TO ACTION — Clean Uniform Light Card + Full GDI Logo
+         ===================================================================== */}
+      <section className="bg-white py-20 sm:py-24">
+        <div className="mx-auto max-w-6xl px-6 lg:px-12">
+          <div className="gem-card overflow-hidden p-8 sm:p-12">
+            <div className="grid items-center gap-8 lg:grid-cols-12">
+              <div className="flex justify-center lg:col-span-4">
+                <img
+                  src="/images/gdi-logo.png"
+                  alt="GDI — International Academy of Gem and Jewellery"
+                  className="h-48 w-auto object-contain sm:h-52"
+                />
+              </div>
+
+              <div className="space-y-4 text-center lg:col-span-8 lg:text-left">
+                <Badge tone="sapphire">Admissions Open · 2026–2027</Badge>
+                <h2 className="font-display text-2xl font-extrabold leading-tight tracking-[-0.02em] text-nearblack sm:text-[34px]">
+                  Begin Your Academic Journey at GDI International Academy
+                </h2>
+                <p className="font-body text-[15.5px] leading-relaxed text-steel">
+                  Register online to connect with our admissions faculty,
+                  receive your official{" "}
+                  <strong className="font-semibold text-nearblack">
+                    GDI Student ID &amp; QR Attendance Pass
+                  </strong>
+                  , and unlock foundation gemmology study materials.
+                </p>
+
+                <div className="flex flex-wrap justify-center gap-4 pt-2 lg:justify-start">
+                  <Link href="/register" className="btn-gem-red">
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span>Register Student Account</span>
+                  </Link>
+                  <Link href="/courses" className="btn-gem-blue">
+                    <span>Explore All Courses</span>
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>

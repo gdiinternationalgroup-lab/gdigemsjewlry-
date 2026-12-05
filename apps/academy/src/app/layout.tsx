@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EcosystemBanner, GdiLogo } from "@gdi/ui";
-import { isSupabaseConfigured } from "@gdi/supabase";
+import { MapPin, Phone } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/inter";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title:
-    "GDI Academy | International Academy of Gem and Jewellery — Sri Lanka",
+    "GDI — International Academy of Gem and Jewellery | Sri Lanka",
   description:
-    "Accredited Sri Lankan gemological education — Online, 20-Day Intensive, NVQ Diploma & VIP Mentorship powered by the GDI Digital Ecosystem.",
+    "World-class Gemmology, Precision Gem Cutting, Jewellery CAD & NVQ Level 3–5 Accredited Education in Sri Lanka — GDI International Group.",
 };
 
 export default function RootLayout({
@@ -17,8 +18,6 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const configured = isSupabaseConfigured();
-
   return (
     <html lang="en">
       <head>
@@ -29,141 +28,145 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="flex min-h-screen flex-col bg-white font-body text-nearblack">
-        <EcosystemBanner
-          activePlatform="academy"
-          supabaseConnected={configured}
-          projectName="GDI Gem and Jewelry Academy"
-        />
+      <body className="flex min-h-screen flex-col bg-[#F5F7FA] font-body text-nearblack">
         <Navbar />
         <main className="flex-1">{children}</main>
 
-        {/* Section 4.6: Dark Navy 4-Column Footer */}
-        <footer className="border-t border-sapphire-ice/15 bg-navy pt-16 pb-8 font-body">
-          <div className="mx-auto grid max-w-7xl gap-10 px-6 sm:grid-cols-2 lg:grid-cols-4 lg:px-12">
-            <div className="space-y-4">
-              <GdiLogo lightText />
-              <p className="text-sm leading-relaxed text-white/50">
-                International Academy of Gem and Jewellery — uniting Sri
-                Lankan gemological science, NVQ accreditation, and global luxury
-                trade.
+        {/* Clean Uniform Light-Ash Footer with Original GDI Emblem */}
+        <footer className="border-t border-ash-mid/80 bg-[#F1F3F7] pt-16 font-body">
+          <div className="mx-auto grid max-w-7xl gap-10 px-6 pb-12 sm:grid-cols-2 lg:grid-cols-12 lg:px-12">
+            <div className="space-y-4 lg:col-span-4">
+              <Link href="/" className="inline-block">
+                <img
+                  src="/images/gdi-logo.png"
+                  alt="GDI — International Academy of Gem and Jewellery"
+                  className="h-40 w-auto object-contain drop-shadow-[0_8px_18px_rgba(21,25,34,0.12)]"
+                />
+              </Link>
+              <p className="max-w-sm text-sm leading-relaxed text-steel">
+                International gemmological science, precision Ceylon sapphire
+                lapidary, 3D jewellery CAD, and NVQ-accredited diploma pathways
+                in Sri Lanka.
               </p>
             </div>
 
-            <div>
-              <h3 className="font-display text-sm font-bold uppercase tracking-[0.14em] text-white">
-                Explore Academy
+            <div className="lg:col-span-2">
+              <h3 className="font-display text-xs font-bold uppercase tracking-[0.14em] text-nearblack">
+                Academy
               </h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-white/50">
+              <ul className="mt-4 space-y-2.5 text-sm font-medium text-steel">
                 <li>
                   <Link
                     href="/courses"
-                    className="transition hover:text-sapphire-ice"
+                    className="transition hover:text-sapphire"
                   >
-                    Course Catalog
+                    Courses
                   </Link>
                 </li>
                 <li>
                   <Link
                     href="/academic"
-                    className="transition hover:text-sapphire-ice"
+                    className="transition hover:text-sapphire"
                   >
-                    Certifications &amp; NVQ
+                    Academic
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/jobs" className="transition hover:text-sapphire">
+                    Jobs
                   </Link>
                 </li>
                 <li>
                   <Link
                     href="/library"
-                    className="transition hover:text-sapphire-ice"
+                    className="transition hover:text-sapphire"
                   >
-                    Online Gem Library
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/jobs"
-                    className="transition hover:text-sapphire-ice"
-                  >
-                    Global Career Board
+                    Online Library
                   </Link>
                 </li>
               </ul>
             </div>
 
-            <div>
-              <h3 className="font-display text-sm font-bold uppercase tracking-[0.14em] text-white">
-                GDI Platforms
+            <div className="lg:col-span-3">
+              <h3 className="font-display text-xs font-bold uppercase tracking-[0.14em] text-nearblack">
+                Industry &amp; Outlook
               </h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-white/50">
+              <ul className="mt-4 space-y-2.5 text-sm font-medium text-steel">
                 <li>
                   <Link
                     href="/international-market"
-                    className="transition hover:text-sapphire-ice"
+                    className="transition hover:text-sapphire"
                   >
                     International Market
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/future"
-                    className="transition hover:text-sapphire-ice"
+                    href="/government"
+                    className="transition hover:text-sapphire"
                   >
-                    Future of Ceylon Gems
+                    Government
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/government"
-                    className="transition hover:text-sapphire-ice"
+                    href="/future"
+                    className="transition hover:text-sapphire"
                   >
-                    Regulatory &amp; NGJA Desk
+                    Future
                   </Link>
                 </li>
                 <li>
                   <Link
                     href="/student"
-                    className="transition hover:text-sapphire-ice"
+                    className="transition hover:text-sapphire"
                   >
-                    Student QR Portal
+                    Student QR Pass
                   </Link>
                 </li>
               </ul>
             </div>
 
-            <div>
-              <h3 className="font-display text-sm font-bold uppercase tracking-[0.14em] text-white">
-                Colombo &amp; Ratnapura
+            <div className="space-y-4 lg:col-span-3">
+              <h3 className="font-display text-xs font-bold uppercase tracking-[0.14em] text-nearblack">
+                Admissions Office
               </h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-white/50">
-                <li>GDI International Group · Sri Lanka</li>
-                <li>admissions@gdigems.lk</li>
-                <li>
-                  <Link
-                    href="/register"
-                    className="font-semibold text-sapphire-ice hover:underline"
-                  >
-                    Apply for Admission →
-                  </Link>
+              <ul className="space-y-2.5 text-sm text-steel">
+                <li className="flex items-start gap-2">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-cherry" />
+                  <span>GDI International Group · Colombo &amp; Ratnapura, Sri Lanka</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Phone className="h-4 w-4 shrink-0 text-sapphire" />
+                  <span>admissions@gdigems.lk</span>
                 </li>
               </ul>
+              <Link
+                href="/register"
+                className="btn-gem-red !px-5 !py-3 !text-xs"
+              >
+                Register Now →
+              </Link>
             </div>
           </div>
 
-          <div className="mx-auto mt-12 flex max-w-7xl flex-col items-center justify-between gap-4 border-t border-white/10 px-6 pt-6 text-[13px] text-white/30 sm:flex-row lg:px-12">
-            <p>
-              © {new Date().getFullYear()} GDI Gems &amp; Jewellery Academy. All
-              rights reserved.
-            </p>
-            <Link
-              href="/api/health/supabase"
-              className="transition hover:text-sapphire-ice"
-            >
-              Ecosystem Telemetry
-            </Link>
+          <div className="border-t border-ash-mid/70 bg-[#ECEFF4] py-5 text-[13px] text-steel">
+            <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 sm:flex-row lg:px-12">
+              <p>
+                © {new Date().getFullYear()} GDI — International Academy of Gem
+                and Jewellery. All rights reserved.
+              </p>
+              <Link
+                href="/api/health/supabase"
+                className="font-medium text-sapphire-deep transition hover:text-cherry"
+              >
+                Cloud Ecosystem Status
+              </Link>
+            </div>
           </div>
         </footer>
       </body>

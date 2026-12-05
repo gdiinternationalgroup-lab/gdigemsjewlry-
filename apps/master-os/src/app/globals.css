@@ -16,8 +16,8 @@
   --color-ash-mid: #D0D8E4;
   --color-navy: #0A1428;
   --color-near-black: #1A1E2A;
-  --font-display: "Cinzel", Georgia, serif;
-  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter Variable", system-ui, sans-serif;
+  --font-body: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
   --shadow-card: 0 4px 24px rgba(13, 62, 138, 0.08);
 }
 

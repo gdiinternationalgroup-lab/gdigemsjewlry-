@@ -6,6 +6,7 @@ const PATHWAYS = [
   {
     level: "Stage 01 · Certificate & NVQ Level 3",
     title: "Foundational Gem Identification & Rough Sorting",
+    image: "/images/academy-lab.jpg",
     points: [
       "10x triplet loupe, polariscope, refractometer, and hydrostatic SG testing",
       "Crystal habits of Ceylon sapphire, ruby, spinel, chrysoberyl, and garnet",
@@ -15,6 +16,7 @@ const PATHWAYS = [
   {
     level: "Stage 02 · NVQ Level 4",
     title: "Applied Gemology, Lapidary & Fine Jewellery Valuation",
+    image: "/images/gem-cutting-lapidary.jpg",
     points: [
       "Precision faceting angles, pavilion optics, and window/extinction correction",
       "Precious metal assaying and mounted gemstone weight/grade appraisal",
@@ -24,6 +26,7 @@ const PATHWAYS = [
   {
     level: "Stage 03 · NVQ Level 5 Diploma → Masters Pathway",
     title: "Advanced Spectroscopy, Treatment Detection & Global Trade",
+    image: "/images/graduation-diploma.jpg",
     points: [
       "FTIR, UV-Vis-NIR, and photomicrography of low-heat & beryllium diffusion",
       "Geographic origin determination (Sri Lanka, Madagascar, Myanmar, Kashmir)",
@@ -34,13 +37,19 @@ const PATHWAYS = [
 
 export default function AcademicPage() {
   return (
-    <div className="space-y-20 pb-20">
-      <section className="bg-hero py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl space-y-10 px-6 lg:px-12">
-          <Badge tone="sapphire">Academic Framework</Badge>
+    <div className="surface-ash-blue space-y-16 pb-20">
+      <section className="relative overflow-hidden border-b border-sapphire/15 py-16">
+        <img
+          src="/images/graduation-diploma.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.10]"
+        />
+        <div className="relative mx-auto max-w-7xl space-y-10 px-6 lg:px-12">
+          <Badge tone="sapphire">International Academic Framework</Badge>
           <SectionHeader
             eyebrow="Certifications · NVQ Levels · Masters Pathway"
-            title="Accredited Gemological Progression"
+            title="Accredited Gemological & Jewellery Progression"
             description="GDI Gems & Jewellery Academy aligns Sri Lankan vocational standards with international gemological laboratory rigor."
             action={
               <Link href="/register" className="btn-gem-red">
@@ -49,20 +58,27 @@ export default function AcademicPage() {
             }
           />
 
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid gap-7 lg:grid-cols-3">
             {PATHWAYS.map((stage) => (
               <div
                 key={stage.level}
-                className="gem-card gem-card-interactive flex flex-col justify-between p-7"
+                className="gem-card gem-card-interactive flex flex-col overflow-hidden"
               >
-                <div>
-                  <p className="font-body text-xs font-bold uppercase tracking-widest text-cherry">
+                <div className="aspect-[16/10] overflow-hidden">
+                  <img
+                    src={stage.image}
+                    alt={stage.title}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="p-7">
+                  <p className="font-body text-xs font-extrabold uppercase tracking-widest text-cherry">
                     {stage.level}
                   </p>
-                  <h3 className="mt-3 font-display text-xl font-bold text-nearblack">
+                  <h3 className="mt-2.5 font-display text-xl font-bold text-nearblack">
                     {stage.title}
                   </h3>
-                  <ul className="mt-5 space-y-3 font-body text-sm text-steel">
+                  <ul className="mt-4 space-y-3 font-body text-sm text-steel">
                     {stage.points.map((pt) => (
                       <li key={pt} className="flex items-start gap-2.5">
                         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-sapphire" />
@@ -78,26 +94,26 @@ export default function AcademicPage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-6 lg:px-12">
-        <div className="grid gap-6 rounded-2xl border border-sapphire-ice/20 bg-navy p-8 text-white md:grid-cols-2 sm:p-10">
+        <div className="gem-card grid gap-6 p-8 md:grid-cols-2 sm:p-10">
           <div className="flex items-start gap-4">
-            <Award className="h-7 w-7 shrink-0 text-sapphire-ice" />
+            <Award className="h-8 w-8 shrink-0 text-sapphire" />
             <div>
-              <h3 className="font-display text-lg font-semibold text-white">
-                Industry-Recognized Laboratory Credentials
+              <h3 className="font-display text-lg font-bold text-nearblack">
+                Verified Microscope &amp; Lapidary Lab Hours
               </h3>
-              <p className="mt-2 font-body text-sm leading-relaxed text-white/65">
-                Every diploma candidate logs verified microscope hours tracked
+              <p className="mt-2 font-body text-sm leading-relaxed text-steel">
+                Every diploma candidate logs verified practical hours tracked
                 via daily QR classroom attendance in GDI Master OS.
               </p>
             </div>
           </div>
           <div className="flex items-start gap-4">
-            <ShieldCheck className="h-7 w-7 shrink-0 text-cherry-glow" />
+            <ShieldCheck className="h-8 w-8 shrink-0 text-cherry" />
             <div>
-              <h3 className="font-display text-lg font-semibold text-white">
+              <h3 className="font-display text-lg font-bold text-nearblack">
                 Direct Articulation to Service Hub &amp; Global Labs
               </h3>
-              <p className="mt-2 font-body text-sm leading-relaxed text-white/65">
+              <p className="mt-2 font-body text-sm leading-relaxed text-steel">
                 Top graduates transition directly into GDI certification labs,
                 international export desks, and global auction houses.
               </p>

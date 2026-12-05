@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { QrCode } from "lucide-react";
+import { QrCode, UserPlus } from "lucide-react";
 import { useSupabaseAuth } from "@gdi/auth";
 import { GdiLogo } from "@gdi/ui";
 
@@ -11,8 +11,8 @@ const NAV_ITEMS = [
   { href: "/academic", label: "Academic" },
   { href: "/jobs", label: "Jobs" },
   { href: "/international-market", label: "International Market" },
-  { href: "/future", label: "Future" },
   { href: "/government", label: "Government" },
+  { href: "/future", label: "Future" },
   { href: "/library", label: "Online Library" },
 ];
 
@@ -21,13 +21,13 @@ export function Navbar() {
   const { user, profile } = useSupabaseAuth();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-sapphire-ice/15 bg-navy/[0.92] backdrop-blur-md">
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-12">
+    <header className="sticky top-0 z-50 border-b border-ash-mid/80 bg-white/95 shadow-[0_6px_22px_-10px_rgba(21,25,34,0.1)] backdrop-blur-xl">
+      <div className="mx-auto flex h-[82px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-12">
         <Link href="/" className="shrink-0">
-          <GdiLogo lightText />
+          <GdiLogo lightText={false} />
         </Link>
 
-        <nav className="hidden items-center gap-6 xl:flex">
+        <nav className="hidden items-center gap-1 xl:flex">
           {NAV_ITEMS.map((item) => {
             const active =
               pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -35,10 +35,10 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative py-2 font-body text-[14px] font-medium transition ${
+                className={`rounded-lg px-3 py-2 font-display text-[13.5px] font-semibold transition ${
                   active
-                    ? "text-sapphire-ice after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:rounded-full after:bg-sapphire"
-                    : "text-white/80 hover:text-sapphire-ice"
+                    ? "border border-sapphire/25 bg-[#F1F4F9] text-sapphire-deep"
+                    : "text-nearblack/80 hover:bg-[#F3F5F8] hover:text-sapphire-deep"
                 }`}
               >
                 {item.label}
@@ -47,7 +47,7 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           {user ? (
             <Link
               href="/student"
@@ -60,15 +60,16 @@ export function Navbar() {
             <>
               <Link
                 href="/login"
-                className="hidden font-body text-sm font-medium text-white/80 transition hover:text-sapphire-ice sm:inline-block"
+                className="btn-ghost hidden !px-4 !py-2.5 !text-xs sm:inline-flex"
               >
-                Sign In
+                Login
               </Link>
               <Link
                 href="/register"
-                className="btn-gem-blue !px-5 !py-2.5 !text-xs"
+                className="btn-gem-red !px-5 !py-2.5 !text-xs"
               >
-                Register
+                <UserPlus className="h-3.5 w-3.5" />
+                <span>Register</span>
               </Link>
             </>
           )}
@@ -76,7 +77,7 @@ export function Navbar() {
       </div>
 
       {/* Mobile / Tablet Navigation Strip */}
-      <div className="flex gap-5 overflow-x-auto border-t border-white/10 px-4 py-2.5 text-xs xl:hidden">
+      <div className="flex gap-2 overflow-x-auto border-t border-ash-mid/60 bg-[#F5F7FA] px-4 py-2 text-xs xl:hidden">
         {NAV_ITEMS.map((item) => {
           const active =
             pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -84,10 +85,10 @@ export function Navbar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`shrink-0 font-body font-medium ${
+              className={`shrink-0 rounded-lg px-3 py-1.5 font-display font-semibold ${
                 active
-                  ? "text-sapphire-ice underline underline-offset-4"
-                  : "text-white/75 hover:text-sapphire-ice"
+                  ? "border border-sapphire/25 bg-white text-sapphire-deep shadow-sm"
+                  : "bg-white/80 text-nearblack/80"
               }`}
             >
               {item.label}
