@@ -10,8 +10,8 @@ const NAV_LINKS = [
   { label: "Academy", href: "/academy" },
   { label: "Service Hub", href: "/service-hub" },
   { label: "Online Shop", href: "/shop" },
-  { label: "About", href: "#about" },
-  { label: "Contact", href: "#contact" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 const PLATFORM_CARDS = [
@@ -87,7 +87,7 @@ export default function EntranceHomePage() {
       {/* ━━━ 1. STICKY DARK NAVY GLASS NAV ━━━ */}
       <header
         className="sticky top-0 z-50 ice-glow-bottom backdrop-blur-xl transition-all"
-        style={{ backgroundColor: "rgba(10, 20, 40, 0.92)" }}
+        style={{ backgroundColor: "rgba(37, 42, 52, 0.94)" }}
       >
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
           {/* Left: GDI Logo (height 48px) */}
@@ -98,10 +98,10 @@ export default function EntranceHomePage() {
               className="h-12 w-auto object-contain drop-shadow-[0_2px_10px_rgba(91,184,255,0.4)] transition-transform duration-300 group-hover:scale-105"
             />
             <div className="hidden sm:block leading-tight">
-              <span className="block font-cinzel text-[10px] font-semibold uppercase tracking-[0.24em] text-[#5BB8FF]">
+              <span className="block font-display text-[10px] font-semibold uppercase tracking-[0.24em] text-[#5BB8FF]">
                 International Academy of
               </span>
-              <span className="block font-cinzel text-sm lg:text-[15px] font-bold tracking-[0.12em] text-white">
+              <span className="block font-display text-sm lg:text-[15px] font-bold tracking-[0.12em] text-white">
                 GEM &amp; JEWELLERY
               </span>
             </div>
@@ -169,7 +169,7 @@ export default function EntranceHomePage() {
 
         {/* Mobile Menu Drawer */}
         {mobileOpen && (
-          <div className="lg:hidden border-t border-white/10 bg-[#0A1428]/98 px-6 py-5 space-y-2.5">
+          <div className="lg:hidden border-t border-white/10 bg-[#252A34]/98 px-6 py-5 space-y-2.5">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.label}
@@ -193,32 +193,26 @@ export default function EntranceHomePage() {
               "linear-gradient(135deg, #EFF4FA 0%, #FFFFFF 50%, #E7F3FF 100%)",
           }}
         >
-          {/* Blue Radial Glow Orbs Behind Content */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -left-24 top-1/2 -translate-y-1/2 h-[540px] w-[540px] rounded-full blur-3xl"
-            style={{
-              background:
-                "radial-gradient(circle, rgba(26,111,212,0.18) 0%, rgba(91,184,255,0.09) 45%, rgba(255,255,255,0) 72%)",
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 h-[620px] w-[620px] rounded-full blur-3xl"
-            style={{
-              background:
-                "radial-gradient(circle, rgba(91,184,255,0.26) 0%, rgba(26,111,212,0.12) 45%, rgba(255,255,255,0) 72%)",
-            }}
-          />
+          {/* Full-bleed, naturally blended gemstone artwork (no display frame) */}
+          <div aria-hidden="true" className="hero-gem-art pointer-events-none absolute inset-0 overflow-hidden">
+            <img
+              src="/images/hero-natural-gemstones.png"
+              alt=""
+              className="h-full w-full object-cover object-right"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#F4F5F7] via-[#F4F5F7]/75 to-transparent lg:via-[#F4F5F7]/50" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#F4F5F7]/70 via-transparent to-white/20" />
+          </div>
+          <div aria-hidden="true" className="pointer-events-none absolute -left-28 top-1/3 h-[520px] w-[520px] rounded-full blur-3xl" style={{ background: "radial-gradient(circle, rgba(26,111,212,0.12) 0%, rgba(255,255,255,0) 72%)" }} />
 
-          <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-12">
+          <div className="relative z-10 mx-auto grid min-h-[calc(100vh-80px)] w-full max-w-7xl grid-cols-1 items-center px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
             {/* LEFT SIDE */}
-            <div className="lg:col-span-7 space-y-6">
-              <p className="font-cinzel text-xs sm:text-sm font-bold uppercase tracking-[0.26em] text-[#5B6472]">
+            <div className="hero-copy lg:col-span-7 space-y-6">
+              <p className="font-display text-xs sm:text-sm font-bold uppercase tracking-[0.26em] text-[#5B6472]">
                 International Academy of Gem &amp; Jewellery
               </p>
 
-              <h1 className="font-cinzel text-4xl sm:text-5xl md:text-6xl xl:text-[68px] font-black tracking-[-0.01em] text-[#0A1428] leading-[1.08]">
+              <h1 className="font-display text-4xl sm:text-5xl md:text-6xl xl:text-[68px] font-black tracking-[-0.01em] text-[#0A1428] leading-[1.08]">
                 Sri Lanka&apos;s Finest{" "}
                 <span className="bg-gradient-to-r from-[#0D3E8A] via-[#1A6FD4] to-[#3B9EFF] bg-clip-text text-transparent">
                   Gem Education
@@ -263,42 +257,6 @@ export default function EntranceHomePage() {
               </div>
             </div>
 
-            {/* RIGHT SIDE: Luxury Blue Sapphire Arrangement + Subtle Floating Animation */}
-            <div className="lg:col-span-5">
-              <div className="animate-gem-float relative mx-auto max-w-lg">
-                {/* Luminous Ice-Blue Halo */}
-                <div
-                  aria-hidden="true"
-                  className="absolute -inset-3 rounded-[28px] opacity-75 blur-xl"
-                  style={{
-                    background:
-                      "linear-gradient(135deg, rgba(91,184,255,0.42) 0%, rgba(26,111,212,0.22) 55%, rgba(13,62,138,0.12) 100%)",
-                  }}
-                />
-                <div className="relative overflow-hidden rounded-[24px] border border-[#5BB8FF]/45 bg-white/95 p-3 shadow-[0_28px_64px_-16px_rgba(13,62,138,0.28)] backdrop-blur-md">
-                  <div className="overflow-hidden rounded-[18px] aspect-[16/11] bg-[#F0F4F8]">
-                    <img
-                      src="/images/hero-sapphire-arrangement.jpg"
-                      alt="Luxury Sri Lankan Royal Blue Sapphire arrangement"
-                      className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
-                    />
-                  </div>
-                  <div className="mt-3 flex items-center justify-between gap-3 px-2.5 py-1.5">
-                    <div>
-                      <p className="font-cinzel text-xs sm:text-sm font-bold text-[#0A1428]">
-                        Royal Ceylon Blue Sapphire Suite
-                      </p>
-                      <p className="text-[11px] sm:text-xs text-[#5B6472]">
-                        Natural Corundum · Ratnapura, Sri Lanka
-                      </p>
-                    </div>
-                    <span className="shrink-0 rounded-full border border-[#1A6FD4]/25 bg-[#E8F4FF] px-3 py-1 text-[11px] font-semibold text-[#0D3E8A]">
-                      GDI Certified
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -306,10 +264,10 @@ export default function EntranceHomePage() {
         <section id="platforms" className="bg-white py-20 sm:py-28">
           <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
             <div className="mx-auto mb-16 max-w-2xl text-center">
-              <p className="font-cinzel text-xs font-bold uppercase tracking-[0.26em] text-[#1A6FD4] mb-3">
+              <p className="font-display text-xs font-bold uppercase tracking-[0.26em] text-[#1A6FD4] mb-3">
                 GDI International Group Ecosystem
               </p>
-              <h2 className="font-cinzel text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#0A1428]">
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#0A1428]">
                 Our Platforms
               </h2>
               <div className="mx-auto mt-4 h-1 w-20 rounded-full bg-gradient-to-r from-[#0D3E8A] via-[#1A6FD4] to-[#5BB8FF]" />
@@ -343,7 +301,7 @@ export default function EntranceHomePage() {
                       </span>
                     </div>
 
-                    <h3 className="font-cinzel text-xl sm:text-[22px] font-bold text-[#0A1428] leading-snug mb-3.5">
+                    <h3 className="font-display text-xl sm:text-[22px] font-bold text-[#0A1428] leading-snug mb-3.5">
                       {card.title}
                     </h3>
 
@@ -370,7 +328,7 @@ export default function EntranceHomePage() {
         {/* ━━━ 4. STATS STRIP (Dark Navy Background + Cinzel Gradient Numbers) ━━━ */}
         <section
           aria-label="GDI Global Impact"
-          className="relative overflow-hidden bg-[#0A1428] py-16 sm:py-20 ice-glow-top ice-glow-bottom"
+          className="relative overflow-hidden bg-[#252A34] py-16 sm:py-20 ice-glow-top ice-glow-bottom"
         >
           <div
             aria-hidden="true"
@@ -384,7 +342,7 @@ export default function EntranceHomePage() {
             <div className="grid grid-cols-2 gap-8 lg:grid-cols-4 lg:divide-x lg:divide-white/10">
               {STATS.map((stat) => (
                 <div key={stat.label} className="text-center px-4">
-                  <p className="font-cinzel text-3xl sm:text-5xl font-black tracking-tight bg-gradient-to-b from-white via-[#9AD4FF] to-[#5BB8FF] bg-clip-text text-transparent drop-shadow-[0_2px_14px_rgba(91,184,255,0.28)]">
+                  <p className="font-display text-3xl sm:text-5xl font-black tracking-tight bg-gradient-to-b from-white via-[#9AD4FF] to-[#5BB8FF] bg-clip-text text-transparent drop-shadow-[0_2px_14px_rgba(91,184,255,0.28)]">
                     {stat.number}
                   </p>
                   <p className="mt-2 font-body text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-slate-300">
@@ -400,10 +358,10 @@ export default function EntranceHomePage() {
         <section className="bg-[#F0F4F8] py-20 sm:py-28">
           <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
             <div className="mx-auto mb-16 max-w-2xl text-center">
-              <p className="font-cinzel text-xs font-bold uppercase tracking-[0.26em] text-[#1A6FD4] mb-3">
+              <p className="font-display text-xs font-bold uppercase tracking-[0.26em] text-[#1A6FD4] mb-3">
                 Natural Certified Specimens
               </p>
-              <h2 className="font-cinzel text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#0A1428]">
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#0A1428]">
                 Sri Lanka&apos;s Finest Gems
               </h2>
               <div className="mx-auto mt-4 h-1 w-20 rounded-full bg-gradient-to-r from-[#0D3E8A] via-[#1A6FD4] to-[#5BB8FF]" />
@@ -427,7 +385,7 @@ export default function EntranceHomePage() {
                   </div>
                   <div className="flex flex-1 flex-col justify-between px-5 pb-6 pt-3">
                     <div>
-                      <h3 className="font-cinzel text-lg font-bold text-[#0A1428] group-hover:text-[#0D3E8A] transition-colors">
+                      <h3 className="font-display text-lg font-bold text-[#0A1428] group-hover:text-[#0D3E8A] transition-colors">
                         {gem.name}
                       </h3>
                       <p className="mt-1 text-xs text-[#5B6472]">{gem.variety}</p>
@@ -465,11 +423,11 @@ export default function EntranceHomePage() {
 
               {/* Text Right */}
               <div className="lg:col-span-6 space-y-6">
-                <p className="font-cinzel text-xs font-bold uppercase tracking-[0.26em] text-[#1A6FD4]">
+                <p className="font-display text-xs font-bold uppercase tracking-[0.26em] text-[#1A6FD4]">
                   Heritage &amp; Accreditation
                 </p>
 
-                <h2 className="font-cinzel text-3xl sm:text-4xl lg:text-[40px] font-bold leading-[1.18] text-[#0A1428]">
+                <h2 className="font-display text-3xl sm:text-4xl lg:text-[40px] font-bold leading-[1.18] text-[#0A1428]">
                   The World&apos;s Premier Gem Academy
                 </h2>
 
@@ -481,7 +439,7 @@ export default function EntranceHomePage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                   <div className="rounded-xl border border-[#E5E8EE] bg-[#F8FAFC] p-4">
-                    <p className="font-cinzel text-xs font-bold uppercase tracking-wider text-[#0A1428]">
+                    <p className="font-display text-xs font-bold uppercase tracking-wider text-[#0A1428]">
                       Scientific Laboratories
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-[#5B6472]">
@@ -490,7 +448,7 @@ export default function EntranceHomePage() {
                     </p>
                   </div>
                   <div className="rounded-xl border border-[#E5E8EE] bg-[#F8FAFC] p-4">
-                    <p className="font-cinzel text-xs font-bold uppercase tracking-wider text-[#0A1428]">
+                    <p className="font-display text-xs font-bold uppercase tracking-wider text-[#0A1428]">
                       Global Recognition
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-[#5B6472]">
@@ -501,7 +459,7 @@ export default function EntranceHomePage() {
                 </div>
 
                 <div className="pt-2">
-                  <Link href="/academic" className="btn-ghost">
+                  <Link href="/about" className="btn-ghost">
                     About GDI →
                   </Link>
                 </div>
@@ -514,7 +472,7 @@ export default function EntranceHomePage() {
       {/* ━━━ 7. DARK NAVY FOOTER (Ice-Blue Glow Line Top) ━━━ */}
       <footer
         id="contact"
-        className="bg-[#0A1428] text-slate-300 ice-glow-top pt-16 pb-10"
+        className="bg-[#252A34] text-slate-100 ice-glow-top pt-16 pb-10"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           {/* Row 1: Logo + Tagline */}
@@ -526,15 +484,15 @@ export default function EntranceHomePage() {
                 className="h-14 w-auto object-contain drop-shadow-[0_2px_10px_rgba(91,184,255,0.35)]"
               />
               <div>
-                <span className="block font-cinzel text-xs font-semibold uppercase tracking-[0.22em] text-[#5BB8FF]">
+                <span className="block font-display text-xs font-semibold uppercase tracking-[0.22em] text-[#5BB8FF]">
                   GDI International Group
                 </span>
-                <span className="block font-cinzel text-base sm:text-lg font-bold text-white">
+                <span className="block font-display text-base sm:text-lg font-bold text-white">
                   International Academy of Gem &amp; Jewellery
                 </span>
               </div>
             </Link>
-            <p className="font-cinzel text-sm sm:text-base font-semibold tracking-wide text-[#9AD4FF]">
+            <p className="font-display text-sm sm:text-base font-semibold tracking-wide text-[#9AD4FF]">
               Empowering Gem Excellence Worldwide
             </p>
           </div>
@@ -543,7 +501,7 @@ export default function EntranceHomePage() {
           <div className="grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 lg:grid-cols-3">
             {/* Column 1: Academy Links */}
             <div>
-              <h3 className="font-cinzel text-xs font-bold uppercase tracking-[0.22em] text-white mb-5">
+              <h3 className="font-display text-xs font-bold uppercase tracking-[0.22em] text-white mb-5">
                 Academy
               </h3>
               <ul className="space-y-3 text-sm text-slate-300">
@@ -592,7 +550,7 @@ export default function EntranceHomePage() {
 
             {/* Column 2: Service Hub Links */}
             <div>
-              <h3 className="font-cinzel text-xs font-bold uppercase tracking-[0.22em] text-white mb-5">
+              <h3 className="font-display text-xs font-bold uppercase tracking-[0.22em] text-white mb-5">
                 Service Hub &amp; Shop
               </h3>
               <ul className="space-y-3 text-sm text-slate-300">
@@ -641,7 +599,7 @@ export default function EntranceHomePage() {
 
             {/* Column 3: Contact */}
             <div>
-              <h3 className="font-cinzel text-xs font-bold uppercase tracking-[0.22em] text-white mb-5">
+              <h3 className="font-display text-xs font-bold uppercase tracking-[0.22em] text-white mb-5">
                 Contact
               </h3>
               <ul className="space-y-3 text-sm text-slate-300">
