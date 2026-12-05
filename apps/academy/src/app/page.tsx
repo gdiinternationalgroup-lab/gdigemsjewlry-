@@ -192,16 +192,22 @@ export default function EntranceHomePage() {
               "linear-gradient(135deg, #EFF4FA 0%, #FFFFFF 50%, #E7F3FF 100%)",
           }}
         >
-          {/* Full-bleed, naturally blended gemstone artwork (no display frame) */}
-          <div aria-hidden="true" className="hero-gem-art pointer-events-none absolute inset-0 overflow-hidden">
+          {/* Flag composition stays in the ash background; the bright gems float separately in front. */}
+          <div aria-hidden="true" className="hero-flag-backdrop pointer-events-none absolute inset-0 overflow-hidden">
             <img
-              src="/images/hero-curated-global-gem-stage.jpg"
+              src="/images/hero-flags-only.jpg"
               alt=""
-              className="h-full w-full object-cover object-right"
+              className="hero-flag-scene absolute inset-0 h-full w-full object-cover object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#F4F5F7]/90 via-[#F4F5F7]/65 to-transparent lg:from-[#F4F5F7]/80 lg:via-[#F4F5F7]/42" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#F4F5F7]/70 via-transparent to-white/20" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#F4F5F7]/10 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#F4F5F7]/30 via-transparent to-white/10" />
           </div>
+          <img
+            aria-hidden="true"
+            src="/images/hero-foreground-gems.png"
+            alt=""
+            className="hero-foreground-gems pointer-events-none absolute"
+          />
           <div aria-hidden="true" className="pointer-events-none absolute -left-28 top-1/3 h-[520px] w-[520px] rounded-full blur-3xl" style={{ background: "radial-gradient(circle, rgba(26,111,212,0.12) 0%, rgba(255,255,255,0) 72%)" }} />
 
           <div className="relative z-10 mx-auto grid min-h-[calc(100vh-80px)] w-full max-w-7xl grid-cols-1 items-center px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
