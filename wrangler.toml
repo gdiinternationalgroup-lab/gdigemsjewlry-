@@ -1,40 +1,27 @@
 #:schema node_modules/wrangler/config-schema.json
 # ==============================================================================
-# GDI Gems & Jewellery Ecosystem — Root Cloudflare Pages Configuration
-# Deploys Platform 01 (GDI Academy Website) when Cloudflare Pages root directory
-# is set to `/` (repository root). Each app under `apps/*` also includes its own
-# standalone `wrangler.toml` for multi-project monorepo deployments.
+# GDI Gems & Jewellery Ecosystem — Root Cloudflare Workers Build Configuration
+# Connected Cloudflare Worker Service: `gdigemsjewlry`
+# Deploys Platform 01 (`@gdi/academy`) via `@opennextjs/cloudflare` when
+# Cloudflare Workers Builds runs from `/` (repository root).
 # ==============================================================================
 
-name = "gdi-academy"
+name = "gdigemsjewlry"
 account_id = "1063244ec1a28a62bb524257911cb65f"
-pages_build_output_dir = "apps/academy/.vercel/output/static"
-compatibility_date = "2026-12-01"
-compatibility_flags = ["nodejs_compat"]
+main = "apps/academy/.open-next/worker.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+
+[assets]
+directory = "apps/academy/.open-next/assets"
+binding = "ASSETS"
+
+[build]
+command = "npm run cf:build"
 
 [vars]
-NODE_VERSION = "20"
 NEXT_PUBLIC_APP_NAME = "GDI Gems & Jewellery Academy"
 NEXT_PUBLIC_SUPABASE_URL = "https://arrfwadhuzzpqveuqyvw.supabase.co"
 NEXT_PUBLIC_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFycmZ3YWRodXp6cHF2ZXVxeXZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzOTkxMTMsImV4cCI6MjExMTk3NTExM30.gYZWxuzcd9nQ4q99ctYIthekTGygjdT3FVIQoaLYnp0"
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_FvhIyeb4o2IAyL6-ygiuiQ_UdyNzbLK"
 NEXT_PUBLIC_COMPANION_APK_URL = "https://arrfwadhuzzpqveuqyvw.supabase.co/storage/v1/object/public/library-content/gdi-companion-latest.apk"
-
-[env.production.vars]
-NODE_VERSION = "20"
-NEXT_PUBLIC_APP_NAME = "GDI Gems & Jewellery Academy"
-NEXT_PUBLIC_SUPABASE_URL = "https://arrfwadhuzzpqveuqyvw.supabase.co"
-NEXT_PUBLIC_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFycmZ3YWRodXp6cHF2ZXVxeXZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzOTkxMTMsImV4cCI6MjExMTk3NTExM30.gYZWxuzcd9nQ4q99ctYIthekTGygjdT3FVIQoaLYnp0"
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_FvhIyeb4o2IAyL6-ygiuiQ_UdyNzbLK"
-NEXT_PUBLIC_COMPANION_APK_URL = "https://arrfwadhuzzpqveuqyvw.supabase.co/storage/v1/object/public/library-content/gdi-companion-latest.apk"
-
-[env.preview.vars]
-NODE_VERSION = "20"
-NEXT_PUBLIC_APP_NAME = "GDI Gems & Jewellery Academy (Preview)"
-NEXT_PUBLIC_SUPABASE_URL = "https://arrfwadhuzzpqveuqyvw.supabase.co"
-NEXT_PUBLIC_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFycmZ3YWRodXp6cHF2ZXVxeXZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzOTkxMTMsImV4cCI6MjExMTk3NTExM30.gYZWxuzcd9nQ4q99ctYIthekTGygjdT3FVIQoaLYnp0"
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_FvhIyeb4o2IAyL6-ygiuiQ_UdyNzbLK"
-NEXT_PUBLIC_COMPANION_APK_URL = "https://arrfwadhuzzpqveuqyvw.supabase.co/storage/v1/object/public/library-content/gdi-companion-latest.apk"
-
-# Sensitive server-only secrets (set via CLI, never commit):
-#   npx wrangler pages secret put SUPABASE_SERVICE_ROLE_KEY --project-name=gdi-academy
