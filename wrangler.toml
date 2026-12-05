@@ -1,20 +1,3 @@
-#:schema node_modules/wrangler/config-schema.json
-# ==============================================================================
-# GDI Gems & Jewelry Academy — Live Cloudflare Deployment Configuration
-# Live URL   : https://gdigemsjewlry.gdiinternationalgroup.workers.dev
-# Service    : gdigemsjewlry
-# Account ID : 1063244ec1a28a62bb524257911cb65f
-# ==============================================================================
-
 name = "gdigemsjewlry"
-account_id = "1063244ec1a28a62bb524257911cb65f"
-main = "worker.mjs"
-compatibility_date = "2025-09-01"
-
-[assets]
-directory = "./out"
-binding = "ASSETS"
-not_found_handling = "404-page"
-
-[build]
-command = "npm run cf:build"
+compatibility_date = "2026-12-04"
+pages_build_output_dir = "out"
