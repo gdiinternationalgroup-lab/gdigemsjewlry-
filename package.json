@@ -9,24 +9,9 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "next dev --hostname 0.0.0.0 --port 3000",
-    "dev:phase1": "turbo run dev --filter=@gdi/academy --filter=@gdi/master-os",
-    "dev:all": "turbo run dev",
-    "dev:academy": "turbo run dev --filter=@gdi/academy",
-    "dev:service-hub": "turbo run dev --filter=@gdi/service-hub",
-    "dev:shop": "turbo run dev --filter=@gdi/shop",
-    "dev:master-os": "turbo run dev --filter=@gdi/master-os",
     "build": "next build",
-    "build:all": "turbo run build",
-    "build:academy": "npm run build",
-    "cf:build": "node scripts/build-cf-worker.mjs",
-    "cf:deploy": "npx wrangler deploy",
-    "pages:build:academy": "npm run build",
-    "pages:deploy:academy": "npx wrangler pages deploy out --project-name=gdigemsjewlry",
-    "pages:build:master-os": "npm run build -w @gdi/master-os",
-    "pages:deploy:master-os": "npx wrangler pages deploy apps/master-os/out --project-name=gdi-master-os",
-    "lint": "next lint",
-    "typecheck": "tsc --noEmit && turbo run typecheck"
+    "dev": "next dev",
+    "start": "next start"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
@@ -44,7 +29,6 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.20.20",
     "@types/node": "^22.10.2",
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",
@@ -52,10 +36,9 @@
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "turbo": "^2.3.3",
-    "typescript": "^5.7.2",
-    "wrangler": "^4.171.0"
+    "typescript": "^5.7.2"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=20.0.0"
   }
 }
