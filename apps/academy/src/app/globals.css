@@ -398,47 +398,40 @@
   }
 }
 
-/* Flag watermarks stay atmospheric: the hero message and gems remain primary. */
-.hero-flag-wash {
-  opacity: 0.17;
-  filter: grayscale(0.28) saturate(0.8);
+/* Real fabric flag artwork is blended as a faint hero backdrop, not scattered emojis. */
+.hero-flag-photo {
+  opacity: 0.32;
+  mix-blend-mode: multiply;
+  filter: saturate(0.8) contrast(0.94);
+  animation: flagDrift 13s ease-in-out infinite;
 }
 
 @keyframes flagDrift {
   0%,
   100% {
-    transform: translate3d(0, 0, 0) rotate(-2deg);
+    transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(4px, -8px, 0) rotate(2deg);
+    transform: translate3d(3px, -3px, 0);
   }
 }
 
-.hero-flag {
-  position: absolute;
-  font-size: 4rem;
-  line-height: 1;
-  filter: blur(0.5px);
-  animation: flagDrift 10s ease-in-out infinite;
-}
-
-.hero-flag-lk {
-  font-size: clamp(5rem, 10vw, 9rem);
+@media (max-width: 1023px) {
+  .hero-flag-photo {
+    opacity: 0.2;
+    object-position: 58% center;
+  }
 }
 
 @media (max-width: 767px) {
-  .hero-flag-wash {
-    opacity: 0.11;
-  }
-
-  .hero-flag:nth-child(3),
-  .hero-flag:nth-child(5) {
-    display: none;
+  .hero-flag-photo {
+    opacity: 0.14;
+    object-position: 56% center;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-flag {
+  .hero-flag-photo {
     animation: none !important;
   }
 }
