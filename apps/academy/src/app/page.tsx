@@ -184,7 +184,7 @@ export default function EntranceHomePage() {
       </header>
 
       <main className="flex-1">
-        {/* ━━━ 2. HERO (Full-height, uncropped flag photo, right-aligned copy, subtle gem accent) ━━━ */}
+        {/* ━━━ 2. HERO (Full-height, centered copy on a soft ash gradient) ━━━ */}
         <section
           className="relative flex min-h-[calc(100vh-80px)] items-center overflow-hidden py-14 sm:py-20"
           style={{
@@ -192,27 +192,8 @@ export default function EntranceHomePage() {
               "linear-gradient(135deg, #EFF4FA 0%, #FFFFFF 50%, #E7F3FF 100%)",
           }}
         >
-          {/* Show the uploaded flag photograph uncropped and at its natural proportions; gems remain separate. */}
-          <div aria-hidden="true" className="hero-flag-backdrop pointer-events-none absolute inset-0 overflow-hidden">
-            <img
-              src="/images/hero-international-flags-cutout.png"
-              alt=""
-              className="hero-flag-scene absolute inset-0 h-full w-full object-contain object-center"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-white/42" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#F4F5F7]/14 via-transparent to-white/6" />
-          </div>
-          <img
-            aria-hidden="true"
-            src="/images/hero-natural-loose-gems.png"
-            alt=""
-            className="hero-gem-cluster pointer-events-none absolute"
-          />
-          <div aria-hidden="true" className="pointer-events-none absolute -left-28 top-1/3 h-[520px] w-[520px] rounded-full blur-3xl" style={{ background: "radial-gradient(circle, rgba(26,111,212,0.12) 0%, rgba(255,255,255,0) 72%)" }} />
-
           <div className="relative z-10 mx-auto grid min-h-[calc(100vh-80px)] w-full max-w-7xl grid-cols-1 items-center px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
-            {/* RIGHT SIDE */}
-            <div className="hero-copy space-y-6 lg:col-span-5 lg:col-start-8 lg:text-right">
+            <div className="hero-copy space-y-6 text-center lg:col-span-8 lg:col-start-3">
               <p className="font-display text-xs sm:text-sm font-bold uppercase tracking-[0.26em] text-[#111318]">
                 Bringing Sri Lankan Gems to the World
               </p>
@@ -224,12 +205,12 @@ export default function EntranceHomePage() {
                 </span>
               </h1>
 
-              <p className="max-w-xl font-body text-base sm:text-lg lg:text-[19px] font-normal leading-relaxed text-[#20242B] lg:ml-auto">
+              <p className="mx-auto max-w-xl font-body text-base sm:text-lg lg:text-[19px] font-normal leading-relaxed text-[#20242B]">
                 From certification to mastery — connecting Sri Lanka’s gem heritage with learners and gem professionals around the world.
               </p>
 
               {/* Two Primary CTA Buttons */}
-              <div className="flex flex-wrap items-center gap-4 pt-3 lg:justify-end">
+              <div className="flex flex-wrap items-center justify-center gap-4 pt-3">
                 <Link
                   href="/academy"
                   className="btn-gem-blue !px-8 !py-4 !text-sm sm:!text-[15px]"

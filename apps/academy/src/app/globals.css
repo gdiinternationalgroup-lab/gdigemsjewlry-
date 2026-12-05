@@ -362,35 +362,7 @@
   pointer-events: none;
 }
 
-/* Keep the uploaded photograph uncropped and unzoomed; soften it behind the darker copy. */
-.hero-flag-scene {
-  opacity: 0.5;
-  filter: saturate(0.52) brightness(0.99) contrast(0.88);
-}
-
-/* A small, still gemstone accent stays low on the flag side, away from the headline. */
-.hero-gem-cluster {
-  z-index: 5;
-  left: clamp(0.5rem, 2vw, 1.5rem);
-  bottom: 2%;
-  width: clamp(220px, 20vw, 300px);
-  height: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 6px 8px rgba(24, 38, 58, 0.2));
-}
-
 @media (max-width: 1023px) {
-  .hero-flag-scene {
-    object-position: center bottom;
-    opacity: 0.46;
-  }
-
-  .hero-gem-cluster {
-    left: 0.25rem;
-    bottom: 0.5rem;
-    width: clamp(220px, 30vw, 280px);
-  }
-
   .hero-copy {
     align-self: start;
     padding-top: clamp(2rem, 8vh, 5rem);
@@ -398,15 +370,7 @@
   }
 }
 
-@media (max-width: 520px) {
-  /* Keep the complete flag row unobstructed at narrow widths. */
-  .hero-gem-cluster {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .hero-gem-cluster,
   .animate-gem-float {
     animation: none !important;
   }
