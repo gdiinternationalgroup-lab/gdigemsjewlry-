@@ -5,8 +5,6 @@
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0 --port 3001",
     "build": "next build",
-    "pages:build": "next build",
-    "pages:deploy": "npx wrangler pages deploy out --project-name=gdi-master-os",
     "start": "next start --hostname 0.0.0.0 --port 3001",
     "lint": "next lint",
     "typecheck": "tsc --noEmit"

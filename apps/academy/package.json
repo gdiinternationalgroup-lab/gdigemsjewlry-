@@ -5,10 +5,6 @@
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0 --port 3000",
     "build": "next build",
-    "cf:build": "next build",
-    "cf:deploy": "next build && npx wrangler deploy",
-    "pages:build": "next build",
-    "pages:deploy": "npx wrangler pages deploy out --project-name=gdigemsjewlry",
     "start": "next start --hostname 0.0.0.0 --port 3000",
     "lint": "next lint",
     "typecheck": "tsc --noEmit"
@@ -27,8 +23,5 @@
     "qrcode.react": "^4.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
-  },
-  "devDependencies": {
-    "@opennextjs/cloudflare": "^1.20.20"
   }
 }

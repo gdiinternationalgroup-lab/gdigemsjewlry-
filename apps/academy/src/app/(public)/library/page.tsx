@@ -8,15 +8,15 @@ import {
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { Badge, SectionHeader } from "@gdi/ui";
 import { LibraryItem } from "@/components/LibraryItem";
-import { SEED_LIBRARY_ITEMS } from "@/data/fallback-catalog";
 
 export default function LibraryPage() {
-  const [items, setItems] = useState<LibraryItemRow[]>(SEED_LIBRARY_ITEMS);
+  const [items, setItems] = useState<LibraryItemRow[]>([]);
   const [tier, setTier] = useState<"all" | "free" | "subscribed">("all");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!isSupabaseConfigured()) {
+      setLoading(false);
       return;
     }
 
@@ -26,9 +26,7 @@ export default function LibraryPage() {
       .select("*")
       .order("is_free", { ascending: false })
       .then(({ data }) => {
-        if (data && data.length > 0) {
-          setItems(data);
-        }
+        setItems(data ?? []);
         setLoading(false);
       });
   }, []);
