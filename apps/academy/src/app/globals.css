@@ -362,33 +362,33 @@
   pointer-events: none;
 }
 
-/* Preserve the supplied photograph without cover-cropping or zoom; soften color and highlights only. */
+/* Keep the uploaded photograph uncropped and unzoomed; soften it behind the darker copy. */
 .hero-flag-scene {
-  opacity: 0.82;
-  filter: saturate(0.58) brightness(0.98) contrast(0.9);
+  opacity: 0.68;
+  filter: saturate(0.52) brightness(0.99) contrast(0.88);
 }
 
-/* Three loose stones rest naturally together on the hero floor; no floating animation. */
+/* A small, still gemstone accent stays low on the flag side, away from the headline. */
 .hero-gem-cluster {
   z-index: 5;
-  right: clamp(0.5rem, 2.5vw, 2rem);
+  left: clamp(0.5rem, 2vw, 1.5rem);
   bottom: 2%;
-  width: clamp(360px, 37vw, 590px);
+  width: clamp(220px, 20vw, 300px);
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 7px 8px rgba(24, 38, 58, 0.2));
+  filter: drop-shadow(0 6px 8px rgba(24, 38, 58, 0.2));
 }
 
 @media (max-width: 1023px) {
   .hero-flag-scene {
     object-position: left center;
-    opacity: 0.69;
+    opacity: 0.62;
   }
 
   .hero-gem-cluster {
-    right: 0;
-    bottom: 1%;
-    width: clamp(320px, 48vw, 460px);
+    left: 0.25rem;
+    bottom: 0.5rem;
+    width: clamp(220px, 30vw, 280px);
   }
 
   .hero-copy {
@@ -400,10 +400,10 @@
 
 @media (max-width: 520px) {
   .hero-gem-cluster {
-    right: 0;
-    bottom: 0.5rem;
-    width: clamp(300px, 80vw, 360px);
-    opacity: 1;
+    left: 0;
+    bottom: 0.25rem;
+    width: clamp(210px, 62vw, 260px);
+    opacity: 0.98;
   }
 }
 
