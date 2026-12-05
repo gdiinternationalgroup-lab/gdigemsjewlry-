@@ -362,21 +362,21 @@
   pointer-events: none;
 }
 
-/* Full-bleed reference photo, gently desaturated and softened; gem cutout is a separate layer. */
+/* Preserve the supplied photograph without cover-cropping or zoom; soften color and highlights only. */
 .hero-flag-scene {
-  opacity: 0.76;
-  filter: saturate(0.62) brightness(1.08) contrast(0.92);
+  opacity: 0.82;
+  filter: saturate(0.58) brightness(0.98) contrast(0.9);
 }
 
+/* Three loose stones rest naturally together on the hero floor; no floating animation. */
 .hero-gem-cluster {
   z-index: 5;
   right: clamp(0.5rem, 2.5vw, 2rem);
-  bottom: 4%;
-  width: clamp(430px, 48vw, 700px);
+  bottom: 2%;
+  width: clamp(360px, 37vw, 590px);
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 18px 20px rgba(24, 38, 58, 0.3)) drop-shadow(0 0 26px rgba(91, 184, 255, 0.24));
-  animation: gemFloat 7s ease-in-out infinite;
+  filter: drop-shadow(0 7px 8px rgba(24, 38, 58, 0.2));
 }
 
 @media (max-width: 1023px) {
@@ -400,9 +400,9 @@
 
 @media (max-width: 520px) {
   .hero-gem-cluster {
-    right: -0.75rem;
+    right: 0;
     bottom: 0.5rem;
-    width: clamp(260px, 72vw, 330px);
+    width: clamp(300px, 80vw, 360px);
     opacity: 1;
   }
 }
