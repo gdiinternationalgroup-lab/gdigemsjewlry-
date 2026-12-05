@@ -3,6 +3,17 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname, "../../"),
+  outputFileTracingExcludes: {
+    "*": [
+      "./node_modules/@img/**",
+      "./node_modules/sharp/**",
+      "../../node_modules/@img/**",
+      "../../node_modules/sharp/**",
+      "../../node_modules/wrangler/**",
+      "../../node_modules/workerd/**",
+      "../../node_modules/@cloudflare/workerd-*/**",
+    ],
+  },
   transpilePackages: [
     "@gdi/supabase",
     "@gdi/auth",
