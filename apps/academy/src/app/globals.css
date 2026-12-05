@@ -364,7 +364,7 @@
 
 /* Keep the uploaded photograph uncropped and unzoomed; soften it behind the darker copy. */
 .hero-flag-scene {
-  opacity: 0.68;
+  opacity: 0.5;
   filter: saturate(0.52) brightness(0.99) contrast(0.88);
 }
 
@@ -382,7 +382,7 @@
 @media (max-width: 1023px) {
   .hero-flag-scene {
     object-position: left center;
-    opacity: 0.62;
+    opacity: 0.46;
   }
 
   .hero-gem-cluster {
