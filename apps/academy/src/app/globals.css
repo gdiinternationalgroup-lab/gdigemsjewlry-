@@ -362,57 +362,53 @@
   pointer-events: none;
 }
 
-/* The flag artwork is a soft full-bleed layer; the cut gems remain separate and luminous. */
+/* Full-bleed reference photo, gently desaturated and softened; gem cutout is a separate layer. */
 .hero-flag-scene {
-  opacity: 0.46;
-  mix-blend-mode: multiply;
-  filter: saturate(0.94) contrast(0.98);
+  opacity: 0.76;
+  filter: saturate(0.62) brightness(1.08) contrast(0.92);
 }
 
-.hero-foreground-gems {
+.hero-gem-cluster {
   z-index: 5;
-  right: clamp(0.75rem, 3.5vw, 3.5rem);
-  bottom: 2%;
-  width: clamp(340px, 38vw, 570px);
+  right: clamp(0.5rem, 2.5vw, 2rem);
+  bottom: 4%;
+  width: clamp(430px, 48vw, 700px);
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 24px 30px rgba(24, 38, 58, 0.3)) drop-shadow(0 0 26px rgba(91, 184, 255, 0.18));
+  filter: drop-shadow(0 18px 20px rgba(24, 38, 58, 0.3)) drop-shadow(0 0 26px rgba(91, 184, 255, 0.24));
   animation: gemFloat 7s ease-in-out infinite;
 }
 
 @media (max-width: 1023px) {
   .hero-flag-scene {
-    top: auto;
-    bottom: 0;
-    height: auto;
-    max-height: 43%;
-    object-fit: contain;
-    object-position: center bottom;
-    opacity: 0.4;
+    object-position: left center;
+    opacity: 0.69;
   }
 
-  .hero-foreground-gems {
-    right: 0.5rem;
-    bottom: 0;
-    width: clamp(190px, 40vw, 300px);
+  .hero-gem-cluster {
+    right: 0;
+    bottom: 1%;
+    width: clamp(320px, 48vw, 460px);
   }
 
   .hero-copy {
     align-self: start;
     padding-top: clamp(2rem, 8vh, 5rem);
-    padding-bottom: 6rem;
+    padding-bottom: 7rem;
   }
 }
 
 @media (max-width: 520px) {
-  .hero-foreground-gems {
-    width: clamp(190px, 49vw, 250px);
-    opacity: 0.98;
+  .hero-gem-cluster {
+    right: -0.75rem;
+    bottom: 0.5rem;
+    width: clamp(260px, 72vw, 330px);
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-foreground-gems,
+  .hero-gem-cluster,
   .animate-gem-float {
     animation: none !important;
   }

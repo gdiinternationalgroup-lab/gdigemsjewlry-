@@ -192,21 +192,21 @@ export default function EntranceHomePage() {
               "linear-gradient(135deg, #EFF4FA 0%, #FFFFFF 50%, #E7F3FF 100%)",
           }}
         >
-          {/* Flag composition stays in the ash background; the bright gems float separately in front. */}
+          {/* Full-bleed flag photograph, softly muted behind the copy; the gemstones stay independent. */}
           <div aria-hidden="true" className="hero-flag-backdrop pointer-events-none absolute inset-0 overflow-hidden">
             <img
-              src="/images/hero-sri-lanka-flag-banner.jpg"
+              src="/images/hero-global-flags-background.jpg"
               alt=""
               className="hero-flag-scene absolute inset-0 h-full w-full object-cover object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#F4F5F7]/34 via-[#F4F5F7]/12 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#F4F5F7]/30 via-transparent to-white/10" />
+            <div className="absolute inset-0 bg-gradient-to-r from-white/55 via-white/18 to-white/5" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#F4F5F7]/24 via-transparent to-white/12" />
           </div>
           <img
             aria-hidden="true"
-            src="/images/hero-foreground-gems.png"
+            src="/images/hero-gems-natural-cluster.png"
             alt=""
-            className="hero-foreground-gems pointer-events-none absolute"
+            className="hero-gem-cluster pointer-events-none absolute"
           />
           <div aria-hidden="true" className="pointer-events-none absolute -left-28 top-1/3 h-[520px] w-[520px] rounded-full blur-3xl" style={{ background: "radial-gradient(circle, rgba(26,111,212,0.12) 0%, rgba(255,255,255,0) 72%)" }} />
 
