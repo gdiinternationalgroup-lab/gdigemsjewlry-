@@ -199,14 +199,12 @@ export default function EntranceHomePage() {
               alt=""
               className="h-full w-full object-cover object-right"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#F4F5F7] via-[#F4F5F7]/75 to-transparent lg:via-[#F4F5F7]/50" />
-            <div className="hero-flag-wash absolute inset-0 select-none" aria-hidden="true">
-              <span className="hero-flag hero-flag-lk absolute right-[8%] top-[8%]">🇱🇰</span>
-              <span className="hero-flag absolute left-[4%] top-[12%] text-6xl">🇨🇳</span>
-              <span className="hero-flag absolute left-[39%] top-[8%] text-5xl">🇮🇳</span>
-              <span className="hero-flag absolute right-[4%] bottom-[19%] text-5xl">🇺🇸</span>
-              <span className="hero-flag absolute left-[43%] bottom-[12%] text-5xl">🇬🇧</span>
-            </div>
+            <img
+              src="/images/hero-global-flags-wave.jpg"
+              alt=""
+              className="hero-flag-photo absolute inset-0 h-full w-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#F4F5F7]/90 via-[#F4F5F7]/65 to-transparent lg:from-[#F4F5F7]/80 lg:via-[#F4F5F7]/42" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#F4F5F7]/70 via-transparent to-white/20" />
           </div>
           <div aria-hidden="true" className="pointer-events-none absolute -left-28 top-1/3 h-[520px] w-[520px] rounded-full blur-3xl" style={{ background: "radial-gradient(circle, rgba(26,111,212,0.12) 0%, rgba(255,255,255,0) 72%)" }} />
@@ -215,7 +213,7 @@ export default function EntranceHomePage() {
             {/* LEFT SIDE */}
             <div className="hero-copy lg:col-span-7 space-y-6">
               <p className="font-display text-xs sm:text-sm font-bold uppercase tracking-[0.26em] text-[#5B6472]">
-                Sri Lanka’s Gem Heritage · Shared with the World
+                Bringing Sri Lankan Gems to the World
               </p>
 
               <h1 className="font-display text-4xl sm:text-5xl md:text-6xl xl:text-[68px] font-black tracking-[-0.01em] text-[#0A1428] leading-[1.08]">
@@ -267,7 +265,6 @@ export default function EntranceHomePage() {
 
         {/* ━━━ SRI LANKA TO THE WORLD · INTERNATIONAL GEM MARKETS ━━━ */}
         <section className="relative overflow-hidden border-y border-[#DDE2E8] bg-gradient-to-r from-[#ECEFF3] via-white to-[#E8EDF3] py-12 sm:py-16">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 text-[18rem] opacity-[0.035] grayscale">🇱🇰</div>
           <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
             <div className="lg:col-span-6">
               <p className="font-display text-xs font-extrabold uppercase tracking-[0.22em] text-[#145CA6]">Sri Lanka to the world</p>
@@ -283,10 +280,16 @@ export default function EntranceHomePage() {
               <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#687281]">Global gem markets in focus</p>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
-                  { flag: "🇨🇳", country: "China" },
-                  { flag: "🇮🇳", country: "India" },
-                  { flag: "🇬🇧", country: "United Kingdom" },
                   { flag: "🇺🇸", country: "United States" },
+                  { flag: "🇹🇭", country: "Thailand" },
+                  { flag: "🇨🇳", country: "China" },
+                  { flag: "🇭🇰", country: "Hong Kong" },
+                  { flag: "🇮🇳", country: "India" },
+                  { flag: "🇨🇭", country: "Switzerland" },
+                  { flag: "🇦🇪", country: "United Arab Emirates" },
+                  { flag: "🇸🇬", country: "Singapore" },
+                  { flag: "🇫🇷", country: "France" },
+                  { flag: "🇬🇧", country: "United Kingdom" },
                 ].map((market) => (
                   <div key={market.country} className="flex min-h-[86px] flex-col items-center justify-center gap-2 rounded-2xl border border-white bg-white/75 px-3 py-3 text-center shadow-[0_8px_22px_-18px_rgba(37,42,52,0.45)]">
                     <span aria-hidden="true" className="text-2xl leading-none">{market.flag}</span>
@@ -294,7 +297,11 @@ export default function EntranceHomePage() {
                   </div>
                 ))}
               </div>
-              <p className="mt-3 text-[11px] leading-5 text-[#687281]">International market focus — not a claim of formal affiliation with any government or organization.</p>
+              <p className="mt-3 text-[11px] leading-5 text-[#687281]">Ten selected gem destinations, informed by Sri Lanka NGJA 2023 export data and EDB-listed major markets. Market representation does not imply formal affiliation.</p>
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                <a href="https://ngja.gov.lk/wp-content/uploads/2020/07/EXPORT-DATA-2023.pdf" target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-[#145CA6] underline decoration-[#145CA6]/30 underline-offset-2 hover:decoration-[#145CA6]">NGJA export data ↗</a>
+                <a href="https://www.srilankabusiness.com/gem-diamond-and-jewellery/main-export-markets.html" target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-[#145CA6] underline decoration-[#145CA6]/30 underline-offset-2 hover:decoration-[#145CA6]">EDB gem markets ↗</a>
+              </div>
             </div>
           </div>
         </section>
