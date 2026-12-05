@@ -29,9 +29,11 @@ const config: Config = {
           charcoal: "#1C2028",
         },
         navy: "#232832",
+        royalNavy: "#0A1428",
         nearblack: "#161922",
       },
       fontFamily: {
+        cinzel: ['"Cinzel"', "Georgia", "serif"],
         display: [
           '"Plus Jakarta Sans Variable"',
           '"Plus Jakarta Sans"',

@@ -301,3 +301,63 @@
     color: var(--text-primary);
   }
 }
+
+@keyframes gemFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+.animate-gem-float {
+  animation: gemFloat 6s ease-in-out infinite;
+}
+
+.ice-glow-bottom {
+  position: relative;
+}
+
+.ice-glow-bottom::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(91, 184, 255, 0.08) 0%,
+    rgba(91, 184, 255, 0.92) 50%,
+    rgba(91, 184, 255, 0.08) 100%
+  );
+  box-shadow:
+    0 1px 14px rgba(91, 184, 255, 0.55),
+    0 0 28px rgba(26, 111, 212, 0.35);
+  pointer-events: none;
+}
+
+.ice-glow-top {
+  position: relative;
+}
+
+.ice-glow-top::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(91, 184, 255, 0.08) 0%,
+    rgba(91, 184, 255, 0.92) 50%,
+    rgba(91, 184, 255, 0.08) 100%
+  );
+  box-shadow:
+    0 -1px 14px rgba(91, 184, 255, 0.55),
+    0 0 28px rgba(26, 111, 212, 0.35);
+  pointer-events: none;
+}

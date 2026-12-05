@@ -23,7 +23,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-ash-mid/80 bg-white/95 shadow-[0_6px_22px_-10px_rgba(21,25,34,0.1)] backdrop-blur-xl">
       <div className="mx-auto flex h-[82px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-12">
-        <Link href="/" className="shrink-0">
+        <Link href="/academy" className="shrink-0">
           <GdiLogo lightText={false} />
         </Link>
 
@@ -48,6 +48,12 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2.5">
+          <Link
+            href="/"
+            className="hidden rounded-lg border border-ash-mid/80 bg-[#F5F7FA] px-3 py-2 font-display text-xs font-semibold text-steel transition hover:border-sapphire/40 hover:text-sapphire-deep md:inline-flex"
+          >
+            ← Main Home
+          </Link>
           {user ? (
             <Link
               href="/student"
