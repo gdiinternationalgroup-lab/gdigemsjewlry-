@@ -362,37 +362,57 @@
   pointer-events: none;
 }
 
-/* Softer luxury entrance treatment: readable ash overlays and blended gem art. */
-.hero-gem-art {
-  opacity: 0.86;
-  animation: gemFloat 8s ease-in-out infinite;
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 9%, #000 86%, transparent 100%);
+/* The flag artwork is a soft full-bleed layer; the cut gems remain separate and luminous. */
+.hero-flag-scene {
+  opacity: 0.52;
+  mix-blend-mode: multiply;
+  filter: saturate(0.9) contrast(0.98);
 }
 
-@media (min-width: 1024px) {
-  .hero-gem-art {
-    left: 18%;
-    opacity: 1;
-    mask-image: linear-gradient(to right, transparent 0%, #000 28%, #000 100%);
-  }
+.hero-foreground-gems {
+  z-index: 5;
+  right: clamp(1rem, 4vw, 4rem);
+  bottom: 3%;
+  width: clamp(300px, 37vw, 540px);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 20px 24px rgba(24, 38, 58, 0.28)) drop-shadow(0 0 22px rgba(91, 184, 255, 0.15));
+  animation: gemFloat 7s ease-in-out infinite;
 }
 
 @media (max-width: 1023px) {
-  .hero-gem-art {
+  .hero-flag-scene {
     top: auto;
-    height: 48%;
-    opacity: 0.62;
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 88%, transparent 100%);
+    bottom: 0;
+    height: auto;
+    max-height: 43%;
+    object-fit: contain;
+    object-position: center bottom;
+    opacity: 0.4;
+  }
+
+  .hero-foreground-gems {
+    right: 0.75rem;
+    bottom: 1%;
+    width: clamp(150px, 34vw, 230px);
   }
 
   .hero-copy {
     align-self: start;
     padding-top: clamp(2rem, 8vh, 5rem);
+    padding-bottom: 6rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .hero-foreground-gems {
+    width: clamp(132px, 36vw, 180px);
+    opacity: 0.96;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-gem-art,
+  .hero-foreground-gems,
   .animate-gem-float {
     animation: none !important;
   }
