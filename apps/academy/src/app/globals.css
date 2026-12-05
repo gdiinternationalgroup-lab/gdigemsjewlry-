@@ -361,3 +361,39 @@
     0 0 28px rgba(26, 111, 212, 0.35);
   pointer-events: none;
 }
+
+/* Softer luxury entrance treatment: readable ash overlays and blended gem art. */
+.hero-gem-art {
+  opacity: 0.86;
+  animation: gemFloat 8s ease-in-out infinite;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 9%, #000 86%, transparent 100%);
+}
+
+@media (min-width: 1024px) {
+  .hero-gem-art {
+    left: 18%;
+    opacity: 1;
+    mask-image: linear-gradient(to right, transparent 0%, #000 28%, #000 100%);
+  }
+}
+
+@media (max-width: 1023px) {
+  .hero-gem-art {
+    top: auto;
+    height: 48%;
+    opacity: 0.62;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 88%, transparent 100%);
+  }
+
+  .hero-copy {
+    align-self: start;
+    padding-top: clamp(2rem, 8vh, 5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-gem-art,
+  .animate-gem-float {
+    animation: none !important;
+  }
+}
