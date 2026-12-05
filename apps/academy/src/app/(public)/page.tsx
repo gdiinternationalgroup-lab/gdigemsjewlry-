@@ -1,20 +1,69 @@
-import { AcademyHomeClient } from "@/components/AcademyHomeClient";
 import {
-  SEED_COURSES,
-  SEED_EVENTS,
-  SEED_FEEDBACK_POSTS,
-  SEED_LIBRARY_ITEMS,
-} from "@/data/fallback-catalog";
+  isSupabaseConfigured,
+  type Course,
+  type FeedbackPost,
+  type GemEvent,
+  type LibraryItem,
+} from "@gdi/supabase";
+import { createServerSupabaseClient } from "@gdi/supabase/server";
+import { AcademyHomeClient } from "@/components/AcademyHomeClient";
 
-export default function PublicHomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function PublicHomePage() {
+  let courses: Course[] = [];
+  let libraryItems: LibraryItem[] = [];
+  let feedbackPosts: FeedbackPost[] = [];
+  let events: GemEvent[] = [];
+  let dbConnected = false;
+
+  if (isSupabaseConfigured()) {
+    try {
+      const supabase = await createServerSupabaseClient();
+      const [coursesRes, libraryRes, feedbackRes, eventsRes] =
+        await Promise.all([
+          supabase
+            .from("courses")
+            .select("*")
+            .eq("is_active", true)
+            .order("created_at", { ascending: true }),
+          supabase
+            .from("library_items")
+            .select("*")
+            .order("is_free", { ascending: false }),
+          supabase
+            .from("feedback_posts")
+            .select("*")
+            .eq("is_live", true)
+            .order("created_at", { ascending: false })
+            .limit(6),
+          supabase
+            .from("events")
+            .select("*")
+            .order("date", { ascending: true })
+            .limit(4),
+        ]);
+
+      if (!coursesRes.error) {
+        dbConnected = true;
+        courses = coursesRes.data ?? [];
+        libraryItems = libraryRes.data ?? [];
+        feedbackPosts = feedbackRes.data ?? [];
+        events = eventsRes.data ?? [];
+      }
+    } catch {
+      dbConnected = false;
+    }
+  }
+
   return (
     <AcademyHomeClient
       initialData={{
-        courses: SEED_COURSES,
-        libraryItems: SEED_LIBRARY_ITEMS,
-        feedbackPosts: SEED_FEEDBACK_POSTS,
-        events: SEED_EVENTS,
-        dbConnected: false,
+        courses,
+        libraryItems,
+        feedbackPosts,
+        events,
+        dbConnected,
       }}
     />
   );

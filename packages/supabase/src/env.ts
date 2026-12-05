@@ -3,10 +3,6 @@ export interface SupabaseEnv {
   anonKey: string;
 }
 
-export interface SupabaseAdminEnv extends SupabaseEnv {
-  serviceRoleKey: string;
-}
-
 export function isSupabaseConfigured(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key =
@@ -28,17 +24,4 @@ export function getSupabaseEnv(): SupabaseEnv {
   }
 
   return { url, anonKey };
-}
-
-export function getSupabaseAdminEnv(): SupabaseAdminEnv {
-  const { url, anonKey } = getSupabaseEnv();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (!serviceRoleKey) {
-    throw new Error(
-      "Missing SUPABASE_SERVICE_ROLE_KEY environment variable for privileged Supabase server operations."
-    );
-  }
-
-  return { url, anonKey, serviceRoleKey };
 }

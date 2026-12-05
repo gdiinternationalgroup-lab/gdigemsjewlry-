@@ -32,9 +32,9 @@
   --text-primary: var(--color-near-black);
   --text-secondary: var(--color-steel);
 
-  /* === PROFESSIONAL TYPOGRAPHY (Google Fonts: Cinzel + Inter) === */
-  --font-display: "Cinzel", Georgia, "Times New Roman", serif;
-  --font-body: "Inter", "Inter Variable", system-ui, -apple-system, sans-serif;
+  /* === PROFESSIONAL TYPOGRAPHY === */
+  --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter Variable", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
 
   /* === SCULPTED 3D SHADOWS === */
   --shadow-card:
