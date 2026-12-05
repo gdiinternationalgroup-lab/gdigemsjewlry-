@@ -1,24 +1,23 @@
+#!/usr/bin/env node
 import { execSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(__dirname, "..");
-const academyDir = path.join(repoRoot, "apps", "academy");
-const workerOut = path.join(academyDir, ".open-next", "worker.js");
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const exportIndex = path.join(rootDir, "apps", "academy", "out", "index.html");
 
-if (existsSync(workerOut) && process.env.FORCE_CF_REBUILD !== "1") {
-  console.log("✓ OpenNext Cloudflare Worker bundle already built at apps/academy/.open-next/worker.js");
+if (existsSync(exportIndex) && !process.env.FORCE_CF_REBUILD) {
+  console.log("✓ Static export already built at apps/academy/out");
   process.exit(0);
 }
 
-console.log("⚡ Building @gdi/academy OpenNext Cloudflare Worker bundle...");
-execSync("npx opennextjs-cloudflare build", {
-  cwd: academyDir,
+console.log("⚡ Building @gdi/academy static export (apps/academy/out)...");
+execSync("npm run build -w @gdi/academy", {
+  cwd: rootDir,
   stdio: "inherit",
   env: {
     ...process.env,
-    NEXT_TELEMETRY_DISABLED: "1",
+    NODE_ENV: "production",
   },
 });

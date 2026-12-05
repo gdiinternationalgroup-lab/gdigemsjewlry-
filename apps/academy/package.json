@@ -5,10 +5,10 @@
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0 --port 3000",
     "build": "next build",
-    "cf:build": "opennextjs-cloudflare build",
-    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "pages:build": "npx @cloudflare/next-on-pages@1",
-    "pages:deploy": "npx wrangler pages deploy .vercel/output/static --project-name=gdi-academy",
+    "cf:build": "next build",
+    "cf:deploy": "next build && npx wrangler deploy",
+    "pages:build": "next build",
+    "pages:deploy": "npx wrangler pages deploy out --project-name=gdigemsjewlry",
     "start": "next start --hostname 0.0.0.0 --port 3000",
     "lint": "next lint",
     "typecheck": "tsc --noEmit"

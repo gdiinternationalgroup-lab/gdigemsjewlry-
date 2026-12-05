@@ -1,18 +1,9 @@
-import path from "node:path";
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
-  outputFileTracingRoot: path.join(__dirname, "../../"),
-  outputFileTracingExcludes: {
-    "*": [
-      "./node_modules/@img/**",
-      "./node_modules/sharp/**",
-      "../../node_modules/@img/**",
-      "../../node_modules/sharp/**",
-      "../../node_modules/wrangler/**",
-      "../../node_modules/workerd/**",
-      "../../node_modules/@cloudflare/workerd-*/**",
-    ],
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  output: "export",
+  trailingSlash: true,
+  images: {
+    unoptimized: true,
   },
   transpilePackages: [
     "@gdi/supabase",
@@ -20,9 +11,6 @@ const nextConfig: NextConfig = {
     "@gdi/ui",
     "@gdi/feedback-wall",
   ],
-  images: {
-    unoptimized: true,
-  },
   env: {
     NEXT_PUBLIC_APP_NAME:
       process.env.NEXT_PUBLIC_APP_NAME ?? "GDI Gems & Jewellery Academy",
@@ -41,4 +29,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+module.exports = nextConfig;
