@@ -381,7 +381,7 @@
 
 @media (max-width: 1023px) {
   .hero-flag-scene {
-    object-position: left center;
+    object-position: center bottom;
     opacity: 0.46;
   }
 
@@ -399,11 +399,9 @@
 }
 
 @media (max-width: 520px) {
+  /* Keep the complete flag row unobstructed at narrow widths. */
   .hero-gem-cluster {
-    left: 0;
-    bottom: 0.25rem;
-    width: clamp(210px, 62vw, 260px);
-    opacity: 0.98;
+    display: none;
   }
 }
 
