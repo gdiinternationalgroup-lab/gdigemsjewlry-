@@ -1,17 +1,19 @@
 #:schema node_modules/wrangler/config-schema.json
 # ==============================================================================
-# GDI Gems & Jewelry Digital Ecosystem — Cloudflare Deployment Configuration
-# Connected Service : gdigemsjewlry
-# Account ID        : 1063244ec1a28a62bb524257911cb65f
-# Export Directory  : apps/academy/out (Next.js `output: "export"`)
+# GDI Gems & Jewelry Academy — Live Cloudflare Deployment Configuration
+# Live URL   : https://gdigemsjewlry.gdiinternationalgroup.workers.dev
+# Service    : gdigemsjewlry
+# Account ID : 1063244ec1a28a62bb524257911cb65f
 # ==============================================================================
 
 name = "gdigemsjewlry"
 account_id = "1063244ec1a28a62bb524257911cb65f"
+main = "worker.mjs"
 compatibility_date = "2025-09-01"
 
 [assets]
-directory = "apps/academy/out"
+directory = "./out"
+binding = "ASSETS"
 not_found_handling = "404-page"
 
 [build]

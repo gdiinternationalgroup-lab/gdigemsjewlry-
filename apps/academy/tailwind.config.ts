@@ -32,16 +32,10 @@ const config: Config = {
         nearblack: "#161922",
       },
       fontFamily: {
-        display: [
-          '"Plus Jakarta Sans Variable"',
-          '"Plus Jakarta Sans"',
-          '"Inter Variable"',
-          "system-ui",
-          "sans-serif",
-        ],
+        display: ['"Cinzel"', "Georgia", '"Times New Roman"', "serif"],
         body: [
-          '"Inter Variable"',
           '"Inter"',
+          '"Inter Variable"',
           "system-ui",
           "-apple-system",
           "sans-serif",

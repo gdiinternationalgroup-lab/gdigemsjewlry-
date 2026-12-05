@@ -1,0 +1,303 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* === BRAND JEWEL ACCENTS (Used selectively for contrast) === */
+  --color-sapphire: #1A6FD4;
+  --color-sapphire-deep: #0D3E8A;
+  --color-ice-blue: #68BEFF;
+  --color-crystal: #EDF2F8;
+
+  --color-cherry: #C8102E;
+  --color-cherry-deep: #8B0000;
+  --color-cherry-glow: #FF2A4A;
+
+  /* === 3-TONE ARCHITECTURAL ASH PALETTE (Light Ash · Mid Ash · Dark Ash) === */
+  --color-ash-light: #F4F5F7;
+  --color-ash-normal: #E5E8EE;
+  --color-ash-mid: #D4D9E2;
+  --color-ash-dark: #252A34;
+  --color-ash-charcoal: #1C2028;
+
+  --color-silver: #A4AEBD;
+  --color-steel: #565F6E;
+  --color-navy: #232832;
+  --color-near-black: #151922;
+
+  /* === PAGE TOKENS === */
+  --bg-page: #F2F4F7;
+  --bg-section-alt: #E5E8EE;
+  --bg-dark: #232832;
+  --text-primary: var(--color-near-black);
+  --text-secondary: var(--color-steel);
+
+  /* === PROFESSIONAL TYPOGRAPHY (Google Fonts: Cinzel + Inter) === */
+  --font-display: "Cinzel", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", "Inter Variable", system-ui, -apple-system, sans-serif;
+
+  /* === SCULPTED 3D SHADOWS === */
+  --shadow-card:
+    0 14px 32px -10px rgba(21, 25, 34, 0.12),
+    0 3px 10px rgba(21, 25, 34, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --shadow-card-hover:
+    0 24px 48px -12px rgba(21, 25, 34, 0.2),
+    0 6px 18px rgba(26, 111, 212, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--text-primary);
+    background: linear-gradient(180deg, #F5F6F8 0%, #ECEEF2 50%, #F3F4F7 100%);
+    -webkit-font-smoothing: antialiased;
+    @apply selection:bg-sapphire selection:text-white;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+}
+
+@layer components {
+  /* === 3D HIGHLIGHTED SAPPHIRE BUTTON === */
+  .btn-gem-blue {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 28px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: 0.015em;
+    color: #ffffff;
+    background: linear-gradient(
+      180deg,
+      #4DA6FF 0%,
+      #1E74DB 30%,
+      #1355AE 75%,
+      #0D3E8A 100%
+    );
+    border: 1px solid rgba(135, 200, 255, 0.65);
+    border-bottom: 3px solid #08295E;
+    border-radius: 12px;
+    box-shadow:
+      0 10px 22px -5px rgba(13, 62, 138, 0.45),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    text-decoration: none;
+  }
+
+  .btn-gem-blue::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 65%;
+    height: 100%;
+    background: linear-gradient(
+      110deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.35) 50%,
+      transparent 100%
+    );
+    transition: left 0.55s ease;
+    pointer-events: none;
+  }
+
+  .btn-gem-blue:hover:not(:disabled)::after {
+    left: 145%;
+  }
+
+  .btn-gem-blue:hover:not(:disabled) {
+    background: linear-gradient(
+      180deg,
+      #68B6FF 0%,
+      #2982EC 30%,
+      #1862C4 75%,
+      #10489B 100%
+    );
+    box-shadow:
+      0 16px 30px -5px rgba(13, 62, 138, 0.58),
+      inset 0 2px 2px rgba(255, 255, 255, 0.65);
+    transform: translateY(-2.5px);
+  }
+
+  .btn-gem-blue:active:not(:disabled) {
+    transform: translateY(0);
+    border-bottom-width: 1px;
+  }
+
+  .btn-gem-blue:disabled {
+    opacity: 0.45;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  /* === 3D HIGHLIGHTED RUBY MAIN CTA BUTTON === */
+  .btn-gem-red {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 30px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: 0.015em;
+    color: #ffffff;
+    background: linear-gradient(
+      180deg,
+      #FF697E 0%,
+      #DE1836 30%,
+      #B30D26 75%,
+      #820014 100%
+    );
+    border: 1px solid rgba(255, 155, 170, 0.72);
+    border-bottom: 3px solid #59000D;
+    border-radius: 12px;
+    box-shadow:
+      0 12px 24px -5px rgba(200, 16, 46, 0.48),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.52);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    text-decoration: none;
+  }
+
+  .btn-gem-red::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 65%;
+    height: 100%;
+    background: linear-gradient(
+      110deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.4) 50%,
+      transparent 100%
+    );
+    transition: left 0.55s ease;
+    pointer-events: none;
+  }
+
+  .btn-gem-red:hover:not(:disabled)::after {
+    left: 145%;
+  }
+
+  .btn-gem-red:hover:not(:disabled) {
+    background: linear-gradient(
+      180deg,
+      #FF8293 0%,
+      #EC2240 30%,
+      #C6102C 75%,
+      #940017 100%
+    );
+    box-shadow:
+      0 16px 32px -5px rgba(200, 16, 46, 0.62),
+      inset 0 2px 2px rgba(255, 255, 255, 0.68);
+    transform: translateY(-2.5px);
+  }
+
+  .btn-gem-red:active:not(:disabled) {
+    transform: translateY(0);
+    border-bottom-width: 1px;
+  }
+
+  .btn-gem-red:disabled {
+    opacity: 0.45;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  /* === 3D BRUSHED PLATINUM-ASH GHOST BUTTON === */
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 26px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: #1C2028;
+    background: linear-gradient(
+      180deg,
+      #FFFFFF 0%,
+      #ECEFF4 100%
+    );
+    border: 1px solid #C8CFD9;
+    border-bottom: 3px solid #B5BECB;
+    border-radius: 12px;
+    box-shadow:
+      0 6px 16px -6px rgba(21, 25, 34, 0.14),
+      inset 0 1px 0 #FFFFFF;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-decoration: none;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: linear-gradient(180deg, #FFFFFF 0%, #E2E6EE 100%);
+    border-color: #1A6FD4;
+    color: #0D3E8A;
+    box-shadow:
+      0 12px 24px -6px rgba(21, 25, 34, 0.2),
+      inset 0 1px 0 #FFFFFF;
+    transform: translateY(-2px);
+  }
+
+  /* === 3D PLATINUM & ASH CARD === */
+  .gem-card {
+    background: linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.98) 0%,
+      rgba(247, 248, 251, 0.96) 55%,
+      rgba(238, 241, 246, 0.95) 100%
+    );
+    border: 1px solid rgba(185, 194, 208, 0.65);
+    border-radius: 18px;
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(14px);
+    overflow: hidden;
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.3s ease,
+      border-color 0.3s ease;
+  }
+
+  .gem-card-interactive:hover {
+    border-color: rgba(26, 111, 212, 0.45);
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-5px);
+  }
+
+  /* === UNIFORM CLEAN LIGHT ASH SURFACES === */
+  .surface-ash-blue,
+  .surface-ash-light,
+  .surface-crystal-band,
+  .surface-ash-mid,
+  .surface-royal-sapphire,
+  .surface-dark-ash {
+    background: linear-gradient(180deg, #F7F8FA 0%, #F1F3F7 50%, #F6F7FA 100%);
+    color: var(--text-primary);
+  }
+}
