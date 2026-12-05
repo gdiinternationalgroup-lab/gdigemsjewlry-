@@ -84,10 +84,9 @@ export default function EntranceHomePage() {
 
   return (
     <div id="top" className="min-h-screen flex flex-col bg-white text-[#161922]">
-      {/* ━━━ 1. STICKY DARK NAVY GLASS NAV ━━━ */}
+      {/* ━━━ 1. STICKY LIGHT-ASH GLASS NAV ━━━ */}
       <header
-        className="sticky top-0 z-50 ice-glow-bottom backdrop-blur-xl transition-all"
-        style={{ backgroundColor: "rgba(37, 42, 52, 0.94)" }}
+        className="sticky top-0 z-50 border-b border-[#D4D9E2]/80 bg-[#F4F5F7]/95 shadow-[0_8px_26px_-18px_rgba(37,42,52,0.35)] ice-glow-bottom backdrop-blur-xl transition-all"
       >
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
           {/* Left: GDI Logo (height 48px) */}
@@ -98,10 +97,10 @@ export default function EntranceHomePage() {
               className="h-12 w-auto object-contain drop-shadow-[0_2px_10px_rgba(91,184,255,0.4)] transition-transform duration-300 group-hover:scale-105"
             />
             <div className="hidden sm:block leading-tight">
-              <span className="block font-display text-[10px] font-semibold uppercase tracking-[0.24em] text-[#5BB8FF]">
+              <span className="block font-display text-[10px] font-semibold uppercase tracking-[0.24em] text-[#145CA6]">
                 International Academy of
               </span>
-              <span className="block font-display text-sm lg:text-[15px] font-bold tracking-[0.12em] text-white">
+              <span className="block font-display text-sm lg:text-[15px] font-bold tracking-[0.12em] text-[#252A34]">
                 GEM &amp; JEWELLERY
               </span>
             </div>
@@ -118,7 +117,7 @@ export default function EntranceHomePage() {
                 <a
                   key={link.label}
                   href={link.href}
-                  className="text-sm font-medium tracking-wide text-slate-200 transition-colors hover:text-[#5BB8FF]"
+                  className="text-sm font-semibold tracking-wide text-[#424B59] transition-colors hover:text-[#145CA6]"
                 >
                   {link.label}
                 </a>
@@ -126,7 +125,7 @@ export default function EntranceHomePage() {
                 <Link
                   key={link.label}
                   href={link.href}
-                  className="text-sm font-medium tracking-wide text-slate-200 transition-colors hover:text-[#5BB8FF]"
+                  className="text-sm font-semibold tracking-wide text-[#424B59] transition-colors hover:text-[#145CA6]"
                 >
                   {link.label}
                 </Link>
@@ -156,7 +155,7 @@ export default function EntranceHomePage() {
               type="button"
               aria-label="Toggle Menu"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="inline-flex lg:hidden items-center justify-center rounded-lg border border-white/15 p-2 text-slate-200 transition hover:bg-white/10 hover:text-white"
+              className="inline-flex lg:hidden items-center justify-center rounded-lg border border-[#C9CFD8] bg-white/70 p-2 text-[#424B59] transition hover:bg-[#E8EBF0] hover:text-[#145CA6]"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5" />
@@ -169,13 +168,13 @@ export default function EntranceHomePage() {
 
         {/* Mobile Menu Drawer */}
         {mobileOpen && (
-          <div className="lg:hidden border-t border-white/10 bg-[#252A34]/98 px-6 py-5 space-y-2.5">
+          <div className="lg:hidden border-t border-[#D4D9E2] bg-[#F4F5F7]/98 px-6 py-5 space-y-2.5">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-white/10 hover:text-[#5BB8FF]"
+                className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-[#424B59] transition hover:bg-white hover:text-[#145CA6]"
               >
                 {link.label}
               </Link>
@@ -201,6 +200,13 @@ export default function EntranceHomePage() {
               className="h-full w-full object-cover object-right"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#F4F5F7] via-[#F4F5F7]/75 to-transparent lg:via-[#F4F5F7]/50" />
+            <div className="hero-flag-wash absolute inset-0 select-none" aria-hidden="true">
+              <span className="hero-flag hero-flag-lk absolute right-[8%] top-[8%]">🇱🇰</span>
+              <span className="hero-flag absolute left-[4%] top-[12%] text-6xl">🇨🇳</span>
+              <span className="hero-flag absolute left-[39%] top-[8%] text-5xl">🇮🇳</span>
+              <span className="hero-flag absolute right-[4%] bottom-[19%] text-5xl">🇺🇸</span>
+              <span className="hero-flag absolute left-[43%] bottom-[12%] text-5xl">🇬🇧</span>
+            </div>
             <div className="absolute inset-0 bg-gradient-to-t from-[#F4F5F7]/70 via-transparent to-white/20" />
           </div>
           <div aria-hidden="true" className="pointer-events-none absolute -left-28 top-1/3 h-[520px] w-[520px] rounded-full blur-3xl" style={{ background: "radial-gradient(circle, rgba(26,111,212,0.12) 0%, rgba(255,255,255,0) 72%)" }} />
@@ -209,7 +215,7 @@ export default function EntranceHomePage() {
             {/* LEFT SIDE */}
             <div className="hero-copy lg:col-span-7 space-y-6">
               <p className="font-display text-xs sm:text-sm font-bold uppercase tracking-[0.26em] text-[#5B6472]">
-                International Academy of Gem &amp; Jewellery
+                Sri Lanka’s Gem Heritage · Shared with the World
               </p>
 
               <h1 className="font-display text-4xl sm:text-5xl md:text-6xl xl:text-[68px] font-black tracking-[-0.01em] text-[#0A1428] leading-[1.08]">
@@ -220,8 +226,7 @@ export default function EntranceHomePage() {
               </h1>
 
               <p className="max-w-xl font-body text-base sm:text-lg lg:text-[19px] font-normal leading-relaxed text-[#4A5568]">
-                From certification to mastery — the world&apos;s premier gem
-                academy
+                From certification to mastery — connecting Sri Lanka’s gem heritage with learners and gem professionals around the world.
               </p>
 
               {/* Two Primary CTA Buttons */}
@@ -257,6 +262,40 @@ export default function EntranceHomePage() {
               </div>
             </div>
 
+          </div>
+        </section>
+
+        {/* ━━━ SRI LANKA TO THE WORLD · INTERNATIONAL GEM MARKETS ━━━ */}
+        <section className="relative overflow-hidden border-y border-[#DDE2E8] bg-gradient-to-r from-[#ECEFF3] via-white to-[#E8EDF3] py-12 sm:py-16">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 text-[18rem] opacity-[0.035] grayscale">🇱🇰</div>
+          <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
+            <div className="lg:col-span-6">
+              <p className="font-display text-xs font-extrabold uppercase tracking-[0.22em] text-[#145CA6]">Sri Lanka to the world</p>
+              <h2 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.04em] text-[#252A34] sm:text-4xl">Ceylon gems. A worldwide story.</h2>
+              <p className="mt-4 max-w-2xl text-sm leading-7 text-[#565F6E] sm:text-base">GDI connects Sri Lanka’s gem heritage with international learning, gem services and trade guidance—helping learners and businesses explore opportunities across global gem markets.</p>
+              <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-[#424B59]">
+                <span className="rounded-full border border-[#D9DEE6] bg-white/80 px-3 py-1.5">International learning</span>
+                <span className="rounded-full border border-[#D9DEE6] bg-white/80 px-3 py-1.5">Trade &amp; export guidance</span>
+                <span className="rounded-full border border-[#D9DEE6] bg-white/80 px-3 py-1.5">Gem expertise worldwide</span>
+              </div>
+            </div>
+            <div className="lg:col-span-6">
+              <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#687281]">Global gem markets in focus</p>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {[
+                  { flag: "🇨🇳", country: "China" },
+                  { flag: "🇮🇳", country: "India" },
+                  { flag: "🇬🇧", country: "United Kingdom" },
+                  { flag: "🇺🇸", country: "United States" },
+                ].map((market) => (
+                  <div key={market.country} className="flex min-h-[86px] flex-col items-center justify-center gap-2 rounded-2xl border border-white bg-white/75 px-3 py-3 text-center shadow-[0_8px_22px_-18px_rgba(37,42,52,0.45)]">
+                    <span aria-hidden="true" className="text-2xl leading-none">{market.flag}</span>
+                    <span className="text-[11px] font-bold leading-tight text-[#424B59]">{market.country}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 text-[11px] leading-5 text-[#687281]">International market focus — not a claim of formal affiliation with any government or organization.</p>
+            </div>
           </div>
         </section>
 
