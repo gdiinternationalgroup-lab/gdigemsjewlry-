@@ -137,7 +137,7 @@ function RegisterFormInner() {
     <form onSubmit={handleRegister} className="gem-card space-y-5 p-8">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block font-body text-xs font-semibold uppercase tracking-wider text-nearblack">
+          <label className="mb-1.5 block font-body text-xs font-bold uppercase tracking-wider text-nearblack">
             Full Name
           </label>
           <input
@@ -146,11 +146,11 @@ function RegisterFormInner() {
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Kasun Perera"
-            className="w-full rounded-lg border border-ash-mid bg-white px-3.5 py-2.5 font-body text-sm text-nearblack placeholder-steel/60 focus:border-sapphire focus:outline-none"
+            className="w-full rounded-xl border border-sapphire/20 bg-white px-3.5 py-2.5 font-body text-sm text-nearblack placeholder-steel/60 focus:border-sapphire focus:outline-none"
           />
         </div>
         <div>
-          <label className="mb-1.5 block font-body text-xs font-semibold uppercase tracking-wider text-nearblack">
+          <label className="mb-1.5 block font-body text-xs font-bold uppercase tracking-wider text-nearblack">
             Phone / WhatsApp
           </label>
           <input
@@ -159,14 +159,14 @@ function RegisterFormInner() {
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="+94 77 123 4567"
-            className="w-full rounded-lg border border-ash-mid bg-white px-3.5 py-2.5 font-body text-sm text-nearblack placeholder-steel/60 focus:border-sapphire focus:outline-none"
+            className="w-full rounded-xl border border-sapphire/20 bg-white px-3.5 py-2.5 font-body text-sm text-nearblack placeholder-steel/60 focus:border-sapphire focus:outline-none"
           />
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block font-body text-xs font-semibold uppercase tracking-wider text-nearblack">
+          <label className="mb-1.5 block font-body text-xs font-bold uppercase tracking-wider text-nearblack">
             Email Address
           </label>
           <input
@@ -175,11 +175,11 @@ function RegisterFormInner() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="student@example.com"
-            className="w-full rounded-lg border border-ash-mid bg-white px-3.5 py-2.5 font-body text-sm text-nearblack placeholder-steel/60 focus:border-sapphire focus:outline-none"
+            className="w-full rounded-xl border border-sapphire/20 bg-white px-3.5 py-2.5 font-body text-sm text-nearblack placeholder-steel/60 focus:border-sapphire focus:outline-none"
           />
         </div>
         <div>
-          <label className="mb-1.5 block font-body text-xs font-semibold uppercase tracking-wider text-nearblack">
+          <label className="mb-1.5 block font-body text-xs font-bold uppercase tracking-wider text-nearblack">
             Password (min 6 chars)
           </label>
           <input
@@ -189,37 +189,36 @@ function RegisterFormInner() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="w-full rounded-lg border border-ash-mid bg-white px-3.5 py-2.5 font-body text-sm text-nearblack placeholder-steel/60 focus:border-sapphire focus:outline-none"
+            className="w-full rounded-xl border border-sapphire/20 bg-white px-3.5 py-2.5 font-body text-sm text-nearblack placeholder-steel/60 focus:border-sapphire focus:outline-none"
           />
         </div>
       </div>
 
       <div>
-        <label className="mb-1.5 block font-body text-xs font-semibold uppercase tracking-wider text-nearblack">
+        <label className="mb-1.5 block font-body text-xs font-bold uppercase tracking-wider text-nearblack">
           Preferred Course Track (Optional)
         </label>
         <select
           value={selectedCourseId}
           onChange={(e) => setSelectedCourseId(e.target.value)}
-          className="w-full rounded-lg border border-ash-mid bg-ash-light px-3.5 py-2.5 font-body text-sm text-nearblack focus:border-sapphire focus:outline-none"
+          className="w-full rounded-xl border border-ash-mid bg-[#ECEEF3] px-3.5 py-2.5 font-body text-sm text-nearblack focus:border-sapphire focus:outline-none"
         >
           <option value="">Select a course to enroll immediately…</option>
           {courses.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.title} ({c.category} · {c.currency}{" "}
-              {Number(c.price).toLocaleString()})
+              {c.title} ({c.duration || c.category})
             </option>
           ))}
         </select>
       </div>
 
       {error ? (
-        <div className="rounded-xl border border-cherry/30 bg-cherry/10 p-3.5 font-body text-xs font-medium text-cherry">
+        <div className="rounded-xl border border-cherry/30 bg-cherry/10 p-3.5 font-body text-xs font-semibold text-cherry">
           {error}
         </div>
       ) : null}
 
-      <button type="submit" disabled={loading} className="btn-gem-blue w-full">
+      <button type="submit" disabled={loading} className="btn-gem-red w-full">
         <UserPlus className="h-4 w-4" />
         <span>
           {loading
@@ -232,7 +231,7 @@ function RegisterFormInner() {
         Already registered?{" "}
         <Link
           href="/login"
-          className="font-semibold text-sapphire hover:underline"
+          className="font-bold text-sapphire hover:underline"
         >
           Sign in to your Student Portal →
         </Link>
@@ -243,48 +242,63 @@ function RegisterFormInner() {
 
 export default function RegisterPage() {
   return (
-    <div className="bg-hero py-16 sm:py-20">
-      <div className="mx-auto max-w-3xl space-y-8 px-6">
-        <div className="space-y-3 text-center">
-          <Badge tone="cherry">Student Onboarding</Badge>
-          <h1 className="font-display text-3xl font-black text-nearblack sm:text-4xl">
-            Register for GDI Gems &amp; Jewellery Academy
-          </h1>
-          <p className="mx-auto max-w-xl font-body text-sm leading-relaxed text-steel">
-            Registration automatically provisions your personal{" "}
-            <strong className="text-nearblack">GDI Student Code</strong>,{" "}
-            <strong className="text-nearblack">QR Attendance Pass</strong>, and{" "}
-            <strong className="text-nearblack">Mobile Companion App</strong>{" "}
-            access.
-          </p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex items-center gap-3 rounded-xl border border-ash-mid bg-white p-4 shadow-card">
-            <QrCode className="h-6 w-6 shrink-0 text-sapphire" />
-            <p className="font-body text-xs text-steel">
-              Instant QR Code generation stored in Supabase for classroom scan
-              attendance.
+    <div className="surface-ash-blue py-14 sm:py-20">
+      <div className="mx-auto grid max-w-6xl items-start gap-10 px-6 lg:grid-cols-12 lg:px-12">
+        <div className="space-y-6 lg:col-span-5">
+          <div className="gem-card space-y-5 p-7 text-center">
+            <img
+              src="/images/gdi-logo.png"
+              alt="GDI — International Academy of Gem and Jewellery"
+              className="mx-auto h-36 w-auto object-contain drop-shadow-[0_12px_24px_rgba(13,62,138,0.2)]"
+            />
+            <Badge tone="cherry">2026–2027 Student Onboarding</Badge>
+            <h1 className="font-display text-2xl font-black text-nearblack sm:text-3xl">
+              Join Sri Lanka&apos;s International Gem &amp; Jewellery Academy
+            </h1>
+            <p className="font-body text-sm leading-relaxed text-steel">
+              Receive your personal{" "}
+              <strong className="text-nearblack">GDI Student ID</strong>,{" "}
+              <strong className="text-nearblack">QR Attendance Pass</strong>, and{" "}
+              <strong className="text-nearblack">Mobile Companion App</strong>{" "}
+              immediately upon registration.
             </p>
           </div>
-          <div className="flex items-center gap-3 rounded-xl border border-ash-mid bg-white p-4 shadow-card">
-            <Smartphone className="h-6 w-6 shrink-0 text-cherry" />
-            <p className="font-body text-xs text-steel">
-              Direct download link to the GDI Mobile Companion APK inside your
-              dashboard.
-            </p>
-          </div>
-        </div>
 
-        <Suspense
-          fallback={
-            <div className="gem-card p-8 text-center font-body text-sm text-steel">
-              Loading registration form…
+          <div className="overflow-hidden rounded-2xl border-2 border-white shadow-card">
+            <img
+              src="/images/hero-students-lab.jpg"
+              alt="GDI Gemology Lab Students"
+              className="aspect-[16/10] w-full object-cover"
+            />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="flex items-center gap-3 rounded-xl border border-sapphire/15 bg-white p-3.5 shadow-sm">
+              <QrCode className="h-6 w-6 shrink-0 text-sapphire" />
+              <p className="font-body text-xs font-medium text-steel">
+                Instant QR Code pass for microscope &amp; cutting labs.
+              </p>
             </div>
-          }
-        >
-          <RegisterFormInner />
-        </Suspense>
+            <div className="flex items-center gap-3 rounded-xl border border-sapphire/15 bg-white p-3.5 shadow-sm">
+              <Smartphone className="h-6 w-6 shrink-0 text-cherry" />
+              <p className="font-body text-xs font-medium text-steel">
+                Direct GDI Mobile Companion APK access.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="lg:col-span-7">
+          <Suspense
+            fallback={
+              <div className="gem-card p-8 text-center font-body text-sm text-steel">
+                Loading registration form…
+              </div>
+            }
+          >
+            <RegisterFormInner />
+          </Suspense>
+        </div>
       </div>
     </div>
   );

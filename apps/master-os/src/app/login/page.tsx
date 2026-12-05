@@ -107,7 +107,11 @@ export default function MasterOsLoginPage() {
       <div className="w-full max-w-md space-y-6">
         <div className="space-y-3 text-center">
           <div className="flex justify-center">
-            <GdiLogo lightText={false} />
+            <img
+              src="/images/gdi-logo.png"
+              alt="GDI — International Academy of Gem and Jewellery"
+              className="h-36 w-auto object-contain drop-shadow-[0_12px_24px_rgba(13,62,138,0.2)]"
+            />
           </div>
           <Badge tone="cherry">Authorized Staff Only</Badge>
           <h1 className="font-display text-3xl font-black text-nearblack">

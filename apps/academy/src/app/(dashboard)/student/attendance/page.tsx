@@ -71,7 +71,7 @@ export default function StudentAttendancePage() {
 
         <div className="rounded-xl border border-ash-mid bg-ash-light p-4">
           <div className="flex items-center justify-between font-body text-xs text-steel">
-            <span>Progress to next LKR 2,500 Attendance Reward Voucher</span>
+            <span>Progress to next Attendance Merit Scholarship Voucher</span>
             <span className="font-bold text-sapphire">
               {progressTowardNext} / 5 scans
             </span>
@@ -140,7 +140,7 @@ export default function StudentAttendancePage() {
                   </Badge>
                 </div>
                 <p className="mt-1 font-display text-base font-bold text-nearblack">
-                  LKR {Number(voucher.value).toLocaleString()} Reward Credit
+                  Academic Merit Scholarship Voucher
                 </p>
                 <p className="mt-1 font-body text-xs text-steel">
                   Issued {new Date(voucher.created_at).toLocaleDateString()}

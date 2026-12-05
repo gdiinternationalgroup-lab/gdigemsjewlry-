@@ -19,6 +19,7 @@ import {
 } from "@gdi/supabase";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { Badge } from "@gdi/ui";
+import { getCourseImage } from "@/components/CourseCard";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -155,114 +156,161 @@ export default function CourseDetailPage({
     );
   }
 
+  const coverImage = getCourseImage(course);
+
   return (
-    <div className="bg-ash-light py-14 sm:py-20">
+    <div className="surface-ash-blue py-12 sm:py-16">
       <div className="mx-auto max-w-6xl space-y-8 px-6 lg:px-12">
         <Link
           href="/courses"
-          className="inline-flex items-center gap-2 font-body text-xs font-semibold uppercase tracking-wider text-sapphire hover:text-sapphire-deep"
+          className="inline-flex items-center gap-2 font-body text-xs font-extrabold uppercase tracking-wider text-sapphire hover:text-sapphire-deep"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to All Courses
         </Link>
 
         <div className="grid gap-8 lg:grid-cols-12">
-          <div className="gem-card space-y-6 p-8 lg:col-span-8">
-            <div className="flex flex-wrap gap-2">
-              <Badge tone="sapphire">{course.category}</Badge>
-              {course.nvq_level ? (
-                <Badge tone="cherry">{course.nvq_level}</Badge>
+          <div className="gem-card overflow-hidden lg:col-span-8">
+            <div className="relative aspect-[16/9] w-full overflow-hidden">
+              <img
+                src={coverImage}
+                alt={course.title}
+                className="h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#09224C]/70 via-transparent to-transparent" />
+              <div className="absolute bottom-4 left-6 flex flex-wrap gap-2">
+                <Badge tone="sapphire">{course.category}</Badge>
+                {course.nvq_level ? (
+                  <Badge tone="cherry">{course.nvq_level}</Badge>
+                ) : null}
+              </div>
+            </div>
+
+            <div className="space-y-6 p-8">
+              <h1 className="font-display text-3xl font-black leading-tight text-nearblack sm:text-4xl">
+                {course.title}
+              </h1>
+
+              <p className="font-body text-base leading-[1.7] text-steel">
+                {course.description}
+              </p>
+
+              <div className="grid gap-4 rounded-2xl border border-ash-mid bg-[#ECEEF3] p-5 sm:grid-cols-2">
+                <div className="flex items-center gap-3">
+                  <Clock className="h-5 w-5 text-sapphire" />
+                  <div>
+                    <p className="font-body text-xs text-steel">Duration</p>
+                    <p className="font-body text-sm font-bold text-nearblack">
+                      {course.duration || "Flexible"}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Layers className="h-5 w-5 text-cherry" />
+                  <div>
+                    <p className="font-body text-xs text-steel">
+                      Delivery Format
+                    </p>
+                    <p className="font-body text-sm font-bold text-nearblack">
+                      {course.format}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {enrolled && classes.length > 0 ? (
+                <div className="space-y-3 rounded-2xl border border-sapphire/30 bg-sapphire-crystal/60 p-6">
+                  <div className="flex items-center gap-2 text-sapphire-deep">
+                    <Video className="h-4 w-4" />
+                    <span className="font-body text-xs font-extrabold uppercase tracking-widest">
+                      Scheduled Online Classes &amp; Cohort Links
+                    </span>
+                  </div>
+                  {classes.map((cls) => (
+                    <div
+                      key={cls.id}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sapphire/15 bg-white p-4 text-sm shadow-sm"
+                    >
+                      <div>
+                        <p className="font-body font-semibold text-nearblack">
+                          {cls.title || "Live Cohort Session"}
+                        </p>
+                        <p className="font-body text-xs text-steel">
+                          {new Date(cls.scheduled_at).toLocaleString()}
+                        </p>
+                      </div>
+                      <div className="flex gap-2">
+                        {cls.zoom_link ? (
+                          <a
+                            href={cls.zoom_link}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="btn-gem-blue !px-3.5 !py-2 !text-xs"
+                          >
+                            Join Zoom
+                          </a>
+                        ) : null}
+                        {cls.whatsapp_group ? (
+                          <a
+                            href={cls.whatsapp_group}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="btn-ghost !px-3.5 !py-2 !text-xs"
+                          >
+                            WhatsApp Group
+                          </a>
+                        ) : null}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               ) : null}
             </div>
-
-            <h1 className="font-display text-3xl font-bold leading-tight text-nearblack sm:text-4xl">
-              {course.title}
-            </h1>
-
-            <p className="font-body text-base leading-[1.7] text-steel">
-              {course.description}
-            </p>
-
-            <div className="grid gap-4 rounded-xl border border-ash-mid bg-ash-light p-5 sm:grid-cols-2">
-              <div className="flex items-center gap-3">
-                <Clock className="h-5 w-5 text-sapphire" />
-                <div>
-                  <p className="font-body text-xs text-steel">Duration</p>
-                  <p className="font-body text-sm font-semibold text-nearblack">
-                    {course.duration || "Flexible"}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <Layers className="h-5 w-5 text-cherry" />
-                <div>
-                  <p className="font-body text-xs text-steel">Delivery Format</p>
-                  <p className="font-body text-sm font-semibold text-nearblack">
-                    {course.format}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {enrolled && classes.length > 0 ? (
-              <div className="space-y-3 rounded-xl border border-sapphire/30 bg-sapphire-crystal/60 p-6">
-                <div className="flex items-center gap-2 text-sapphire-deep">
-                  <Video className="h-4 w-4" />
-                  <span className="font-body text-xs font-bold uppercase tracking-widest">
-                    Scheduled Online Classes &amp; Cohort Links
-                  </span>
-                </div>
-                {classes.map((cls) => (
-                  <div
-                    key={cls.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ash-mid bg-white p-4 text-sm shadow-sm"
-                  >
-                    <div>
-                      <p className="font-body font-semibold text-nearblack">
-                        {cls.title || "Live Cohort Session"}
-                      </p>
-                      <p className="font-body text-xs text-steel">
-                        {new Date(cls.scheduled_at).toLocaleString()}
-                      </p>
-                    </div>
-                    <div className="flex gap-2">
-                      {cls.zoom_link ? (
-                        <a
-                          href={cls.zoom_link}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="btn-gem-blue !px-3.5 !py-2 !text-xs"
-                        >
-                          Join Zoom
-                        </a>
-                      ) : null}
-                      {cls.whatsapp_group ? (
-                        <a
-                          href={cls.whatsapp_group}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="btn-ghost !px-3.5 !py-2 !text-xs"
-                        >
-                          WhatsApp Group
-                        </a>
-                      ) : null}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : null}
           </div>
 
           <aside className="lg:col-span-4">
-            <div className="gem-card sticky top-24 space-y-5 p-7">
-              <div>
-                <span className="font-body text-xs font-semibold uppercase tracking-wider text-steel">
-                  Program Tuition
-                </span>
-                <p className="mt-1 font-display text-3xl font-black bg-gem-text bg-clip-text text-transparent">
-                  {course.currency}{" "}
-                  {Number(course.price).toLocaleString("en-US")}
-                </p>
+            <div className="gem-card sticky top-28 space-y-5 p-7">
+              <div className="flex items-center gap-3 border-b border-ash-mid pb-4">
+                <img
+                  src="/images/gdi-logo.png"
+                  alt="GDI Emblem"
+                  className="h-14 w-auto object-contain"
+                />
+                <div>
+                  <span className="font-display text-[11px] font-bold uppercase tracking-wider text-sapphire">
+                    Program Admissions
+                  </span>
+                  <p className="font-display text-lg font-bold text-nearblack">
+                    2026 Academic Intake Open
+                  </p>
+                </div>
               </div>
+
+              <dl className="space-y-2.5 rounded-xl border border-ash-mid bg-[#ECEEF3] p-4 font-body text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-steel">Credential</dt>
+                  <dd className="font-semibold text-nearblack">
+                    {course.nvq_level || "GDI Official Diploma"}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-steel">Duration</dt>
+                  <dd className="font-semibold text-nearblack">
+                    {course.duration || "Structured Schedule"}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-steel">Campus</dt>
+                  <dd className="font-semibold text-nearblack">
+                    Colombo &amp; Ratnapura
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-steel">Prospectus &amp; Scholarships</dt>
+                  <dd className="font-semibold text-sapphire-deep">
+                    Issued Upon Inquiry
+                  </dd>
+                </div>
+              </dl>
 
               {message ? (
                 <div className="rounded-xl border border-sapphire/30 bg-sapphire-crystal p-3.5 font-body text-xs text-sapphire-deep">
@@ -272,9 +320,9 @@ export default function CourseDetailPage({
 
               {enrolled ? (
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 font-body text-xs font-semibold text-emerald-700">
+                  <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-50 px-4 py-3 font-body text-xs font-bold text-emerald-700">
                     <CheckCircle2 className="h-4 w-4" />
-                    <span>Enrolled in this program</span>
+                    <span>Registered in this program</span>
                   </div>
                   <Link href="/student" className="btn-gem-blue w-full">
                     Open Student Portal →
@@ -285,22 +333,22 @@ export default function CourseDetailPage({
                   type="button"
                   disabled={enrolling}
                   onClick={handleEnroll}
-                  className="btn-gem-blue w-full"
+                  className="btn-gem-red w-full"
                 >
                   <GraduationCap className="h-4 w-4" />
                   <span>
                     {enrolling
-                      ? "Enrolling…"
+                      ? "Submitting Application…"
                       : user
-                        ? "Enroll Now"
-                        : "Register to Enroll"}
+                        ? "Apply for Program"
+                        : "Apply for Admission"}
                   </span>
                 </button>
               )}
 
               <p className="font-body text-xs leading-relaxed text-steel">
-                Includes Student QR Attendance Pass, Online Library access, and
-                attendance voucher eligibility.
+                Includes official Student QR Attendance ID, Digital Gemmology
+                Library access, and laboratory bench allocation.
               </p>
             </div>
           </aside>

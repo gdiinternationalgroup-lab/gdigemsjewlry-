@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  --font-display: "Cinzel", Georgia, serif;
+  --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
   --font-body: "Inter", system-ui, -apple-system, sans-serif;
 }
 

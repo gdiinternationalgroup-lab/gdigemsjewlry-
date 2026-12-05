@@ -70,6 +70,11 @@ export default function StudentQrPage() {
   return (
     <div className="mx-auto max-w-xl">
       <div className="gem-card space-y-6 p-8 text-center">
+        <img
+          src="/images/gdi-logo.png"
+          alt="GDI — International Academy of Gem and Jewellery"
+          className="mx-auto h-28 w-auto object-contain"
+        />
         <Badge tone="sapphire">Official GDI Student Pass</Badge>
         <div>
           <h2 className="font-display text-2xl font-bold text-nearblack">

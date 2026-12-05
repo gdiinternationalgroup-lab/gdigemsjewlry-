@@ -94,8 +94,8 @@ export function MasterOsShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex flex-1 flex-col lg:flex-row">
-      {/* Dark Navy Sidebar (#0A1428) */}
-      <aside className="w-full shrink-0 border-b border-sapphire-ice/15 bg-navy p-5 text-white lg:w-72 lg:border-b-0 lg:border-r">
+      {/* Royal Sapphire Sidebar */}
+      <aside className="w-full shrink-0 border-b border-sapphire-ice/25 bg-gradient-to-b from-[#0C2F6E] to-[#0A2557] p-5 text-white lg:w-72 lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between lg:block">
           <div>
             <GdiLogo compact lightText />

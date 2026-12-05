@@ -29,8 +29,20 @@ const config: Config = {
         nearblack: "#1A1E2A",
       },
       fontFamily: {
-        display: ["Cinzel", "serif"],
-        body: ["Inter", "sans-serif"],
+        display: [
+          '"Plus Jakarta Sans Variable"',
+          '"Plus Jakarta Sans"',
+          '"Inter Variable"',
+          "system-ui",
+          "sans-serif",
+        ],
+        body: [
+          '"Inter Variable"',
+          '"Inter"',
+          "system-ui",
+          "-apple-system",
+          "sans-serif",
+        ],
       },
       boxShadow: {
         "gem-blue":

@@ -5,13 +5,13 @@ import type { Course, CourseCategory } from "@gdi/supabase";
 import { CourseCard } from "@/components/CourseCard";
 
 const CATEGORY_TABS: Array<{ id: "all" | CourseCategory; label: string }> = [
-  { id: "all", label: "All Programs" },
+  { id: "all", label: "All Courses" },
   { id: "online", label: "Online Courses" },
   { id: "20-day", label: "20-Day Courses" },
   { id: "full-time", label: "Full-Time Courses" },
   { id: "weekend", label: "Weekend Courses" },
-  { id: "residential", label: "Residential (Boarding)" },
-  { id: "vip-1-on-1", label: "VIP 1-on-1" },
+  { id: "residential", label: "Residential (Boarding) Courses" },
+  { id: "vip-1-on-1", label: "Individual / VIP 1-on-1 Courses" },
 ];
 
 export function CourseExplorer({ courses }: { courses: Course[] }) {
@@ -23,7 +23,7 @@ export function CourseExplorer({ courses }: { courses: Course[] }) {
       : courses.filter((course) => course.category === selected);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <div className="flex flex-wrap justify-center gap-2.5">
         {CATEGORY_TABS.map((tab) => {
           const active = selected === tab.id;
@@ -32,10 +32,10 @@ export function CourseExplorer({ courses }: { courses: Course[] }) {
               key={tab.id}
               type="button"
               onClick={() => setSelected(tab.id)}
-              className={`rounded-lg px-4 py-2 font-body text-xs font-semibold tracking-wide transition sm:text-sm ${
+              className={`rounded-xl px-4 py-2.5 font-display text-xs font-semibold transition sm:text-[13px] ${
                 active
-                  ? "bg-gem-blue text-white shadow-gem-blue"
-                  : "border border-ash-mid bg-ash-light text-steel hover:border-sapphire/50 hover:text-sapphire-deep"
+                  ? "btn-gem-blue !px-5 !py-2.5 !text-xs"
+                  : "border border-ash-mid bg-white text-nearblack shadow-sm hover:border-sapphire/40 hover:text-sapphire-deep"
               }`}
             >
               {tab.label}
@@ -49,7 +49,7 @@ export function CourseExplorer({ courses }: { courses: Course[] }) {
           No active programs in this category right now.
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((course) => (
             <CourseCard key={course.id} course={course} />
           ))}
