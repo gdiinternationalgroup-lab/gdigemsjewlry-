@@ -17,6 +17,7 @@ export default defineConfig({
   expect: { timeout: 7_500 },
   use: {
     ...devices["Desktop Chrome"],
+    channel: "chrome",
     baseURL: "http://127.0.0.1:3100",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",

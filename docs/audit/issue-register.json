@@ -87,7 +87,7 @@
       "effort": "2-5 engineer-days",
       "production_change_made": false,
       "implementation_status": "local_install_and_audit_clean_peer_warning_ci_pending",
-      "implementation_update": "npm ci completed with 0 audit vulnerabilities; local production build/typecheck/tests pass. ESLint has 0 errors and 49 warnings, while ESLint 10 plugin peer-range conflicts remain. CI browser install remedy is unverified; preserve the original failing-run log gap."
+      "implementation_update": "npm ci and npm audit report 0 vulnerabilities; local builds/typecheck/tests pass. ESLint 10 plugin peer-range warnings remain. PR CI failed downloading Playwright Chromium; workflow now relies on the Ubuntu runner Google Chrome to avoid CDN download, pending fresh CI verification."
     },
     {
       "id": "DB-01",
@@ -191,8 +191,8 @@
       "permissions": "Repo maintainer and CI administrator.",
       "effort": "5-10 engineer-days",
       "production_change_made": false,
-      "implementation_status": "static_and_http_checks_pass_browser_suite_blocked_by_missing_chromium",
-      "implementation_update": "Local lint (0 errors/49 warnings), 8/8 typechecks, 6/6 unit tests, and all four Next builds passed. HTTP checks returned 200 for Academy home, courses, register, library and liveness; registration paused content and page fallbacks were observed in server-rendered HTML. Playwright liveness test passed, but 8 browser tests could not launch because Chromium is absent; browser CDN download failed with ECONNRESET."
+      "implementation_status": "local_static_checks_pass_ci_browser_runtime_pending",
+      "implementation_update": "Local lint (0 errors/49 warnings), typecheck (8/8), unit tests (6/6), and four Next builds pass. Local Academy HTTP routes and registration-closed rendering checked. Playwright liveness API case passed; eight browser tests did not launch due missing local Chromium. PR CI run 49741787736 failed at browser download; runner Chrome channel workaround is pushed and awaits a new CI result. No browser/visual/mobile/accessibility proof yet."
     },
     {
       "id": "OPS-02",

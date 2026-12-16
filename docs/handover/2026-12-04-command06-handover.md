@@ -9,7 +9,7 @@
 - Added an Academy registration feature gate defaulting false and shared Admissions CTA; removed client-side registration-email invocation. Academy online enrollment is unavailable; the detail page no longer offers direct online enrollment. Public library list/detail reads are limited to free/public resources and unavailable states expose retry/contact paths.
 - Improved course/library error and retry UI. Replaced misleading course-card “2026 Intake Open” copy with neutral “Program Information”.
 - Configured Compose so Academy is default and Master OS, Shop and Service Hub are opt-in profiles. Deployment/update/rollback scripts default to Academy and maintain target/service-specific release records. This is source-only; Docker behavior is untested.
-- Updated Playwright install invocation and smoke coverage; cause of the earlier CI failure is still unknown because GitHub log retrieval returned EOF.
+- Updated Playwright smoke coverage. The latest CI failed at the Chromium download step; the current rerun uses `ubuntu-latest` preinstalled Google Chrome instead of the Playwright CDN. This mitigation is not yet validated.
 - Changed stale host references to `gdilk.ceyteq.online` in the specified Nginx template and recovery/progress docs only. No template was installed or validated on a real proxy.
 - Updated all 19 audit register entries where new evidence applied. Full register: `docs/audit/issue-register.json`.
 
@@ -32,7 +32,7 @@
 2. Do not expose private library content: the code restricts free public queries, but deployed bucket policy/content classification remains unresolved.
 3. Owner/DBA must address Supabase Realtime discrepancy, public storage policies, schema/migration drift, enrollment/profile authorization, backup/restore and isolated staging. No production migration is authorized.
 4. No CEYTEQ SSH access or owner-run read-only preflight. Do not install the Nginx template, change DNS, or modify CEYTEQ files/services until explicit authorization and collision/TLS checks.
-5. No GitHub-hosted CI success after the workflow edit. Earlier CI failed at Playwright installation; log download still fails with EOF. Cloudflare check was previously failing; do not disable any existing workflow. Netlify previews are not production/CEYTEQ validation.
+5. No GitHub-hosted CI success yet. Run `49741787736` failed specifically at `npx playwright install chromium`; GitHub run-log retrieval returned EOF. The workflow now uses runner-installed Google Chrome (`channel: "chrome"`) to avoid CDN download, but that fix awaits CI validation. Cloudflare check remains unexplained; do not disable any existing workflow. Netlify previews are not production/CEYTEQ validation.
 6. Keep Master OS, Service Hub and Shop separate and inactive by default. Preserve PR #23 open; no merge to `main`.
 
 ## Next safe steps
