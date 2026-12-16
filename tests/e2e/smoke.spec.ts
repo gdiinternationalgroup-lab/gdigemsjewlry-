@@ -30,14 +30,21 @@ test("Academy exposes sign-in and recovery while registration stays safely pause
 
   await page.goto("/register");
   await expect(page.getByRole("heading", { name: /online registration is temporarily unavailable/i })).toBeVisible();
-  await expect(page.getByRole("link", { name: /contact admissions/i })).toHaveAttribute("href", "mailto:admissions@gdigems.lk");
+  await expect(page.getByRole("main").getByRole("link", { name: /contact admissions/i })).toHaveAttribute("href", "mailto:admissions@gdigems.lk");
   await expect(page.locator("form")).toHaveCount(0);
 });
 
-test("Academy course catalog renders a safe unavailable state without backend config", async ({ page }) => {
+test("Academy course catalog fails safely when its read API is unavailable", async ({ page }) => {
+  await page.route("https://example.supabase.co/rest/v1/courses**", (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({ message: "Synthetic backend unavailable" }),
+    }),
+  );
   await page.goto("/courses");
   await expect(page.getByRole("alert")).toContainText(/course information is temporarily unavailable/i);
-  await expect(page.getByRole("link", { name: /contact admissions/i })).toHaveAttribute("href", "mailto:admissions@gdigems.lk");
+  await expect(page.getByRole("main").getByRole("link", { name: /contact admissions/i })).toHaveAttribute("href", "mailto:admissions@gdigems.lk");
 });
 
 test("Master OS protects staff routes and offers account recovery", async ({ page }) => {
@@ -61,7 +68,22 @@ test.describe("mobile layout smoke", () => {
       await page.goto(route);
       await expect(page.locator("body")).toBeVisible();
       const width = await page.evaluate(() => document.documentElement.scrollWidth);
-      expect(width).toBeLessThanOrEqual(376);
+      const overflowingElements = await page.locator("body *").evaluateAll((elements) =>
+        elements
+          .map((element) => {
+            const rect = element.getBoundingClientRect();
+            return {
+              tag: element.tagName.toLowerCase(),
+              className: typeof element.className === "string" ? element.className : "",
+              left: Math.round(rect.left),
+              right: Math.round(rect.right),
+              width: Math.round(rect.width),
+            };
+          })
+          .filter((element) => element.right > 376 && element.width > 0)
+          .slice(0, 8),
+      );
+      expect(width, `Horizontal overflow: ${JSON.stringify(overflowingElements)}`).toBeLessThanOrEqual(376);
     });
   }
 });

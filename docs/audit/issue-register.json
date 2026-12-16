@@ -191,8 +191,8 @@
       "permissions": "Repo maintainer and CI administrator.",
       "effort": "5-10 engineer-days",
       "production_change_made": false,
-      "implementation_status": "local_static_checks_pass_ci_browser_runtime_pending",
-      "implementation_update": "Local lint (0 errors/49 warnings), typecheck (8/8), unit tests (6/6), and four Next builds pass. Local Academy HTTP routes and closed-registration rendering checked. Playwright liveness API case passed; eight browser tests could not launch because no local browser exists. PR run 49741787736 failed downloading Chromium; 49743479236 failed within the combined ci:verify step and its logs were unavailable. The current workflow uses runner Chrome and splits checks into separate steps; next CI result is pending. No browser/visual/mobile/accessibility proof yet."
+      "implementation_status": "targeted_e2e_fixes_pending_fresh_ci",
+      "implementation_update": "Local lint (0 errors/49 warnings), typecheck (8/8), unit tests (6/6), and four Next builds pass. PR run 49743941723 passed those four gates, then 5/9 browser tests passed and 4 failed: registration CTA selector strict-mode, course unavailable assertion (state not rendered under CI env), and 375px horizontal scroll width of 399px on courses/login. Follow-up scopes CTA lookup, mocks a synthetic 503 course read, hides redundant header CTA below 640px and logs overflow elements on failure. Latest source changes are locally build/type/test-verified; new CI is pending. No browser visual/accessibility pass claimed."
     },
     {
       "id": "OPS-02",

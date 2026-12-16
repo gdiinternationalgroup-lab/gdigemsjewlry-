@@ -71,7 +71,7 @@ export function Navbar() {
               >
                 Login
               </Link>
-              <AdmissionsLink className="btn-gem-red !px-5 !py-2.5 !text-xs">
+              <AdmissionsLink className="hidden sm:!inline-flex btn-gem-red !px-5 !py-2.5 !text-xs">
                 <UserPlus className="h-3.5 w-3.5" />
                 <span>Register</span>
               </AdmissionsLink>
