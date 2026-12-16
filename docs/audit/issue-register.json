@@ -191,8 +191,8 @@
       "permissions": "Repo maintainer and CI administrator.",
       "effort": "5-10 engineer-days",
       "production_change_made": false,
-      "implementation_status": "local_ssr_fallback_verified_ci_pending",
-      "implementation_update": "Local lint (0 errors/49 warnings), typecheck (8/8), unit tests (6/6), and all four builds pass. PR run 49744544332 passed 8/9 E2E cases; 49745332493 still failed the course error assertion because it received no requests, browser errors, or hydration and remained on its SSR loading text. Course/library components now initialize to error when Supabase is unconfigured, so the safety fallback renders in SSR. Local production HTTP verified course/library/registration SSR fallback copy; next CI run is pending. No accessibility audit or full browser pass yet."
+      "implementation_status": "course_fallback_e2e_passed_remaining_selector_fix_pending_ci",
+      "implementation_update": "Local lint (0 errors/49 warnings), typecheck (8/8), unit tests (6/6), all four builds, and local HTTP fallback checks pass. Run 49745770379 passed 8/9 E2E cases; the course no-backend error state now renders and passed, but its Contact Admissions href assertion hit strict mode because both hero and fallback links share the label. The selector is being scoped to the mailto href; fresh CI pending. Full browser suite/accessibility not yet green."
     },
     {
       "id": "OPS-02",

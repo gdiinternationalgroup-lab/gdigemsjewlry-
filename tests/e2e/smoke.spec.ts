@@ -37,7 +37,7 @@ test("Academy exposes sign-in and recovery while registration stays safely pause
 test("Academy course catalog fails safely with no backend configuration", async ({ page }) => {
   await page.goto("/courses");
   await expect(page.getByRole("alert")).toContainText(/course information is temporarily unavailable/i);
-  await expect(page.getByRole("main").getByRole("link", { name: /contact admissions/i })).toHaveAttribute("href", "mailto:admissions@gdigems.lk");
+  await expect(page.getByRole("main").locator('a[href="mailto:admissions@gdigems.lk"]')).toBeVisible();
 });
 
 test("Master OS protects staff routes and offers account recovery", async ({ page }) => {
