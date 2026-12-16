@@ -191,8 +191,8 @@
       "permissions": "Repo maintainer and CI administrator.",
       "effort": "5-10 engineer-days",
       "production_change_made": false,
-      "implementation_status": "course_fallback_e2e_passed_remaining_selector_fix_pending_ci",
-      "implementation_update": "Local lint (0 errors/49 warnings), typecheck (8/8), unit tests (6/6), all four builds, and local HTTP fallback checks pass. Run 49745770379 passed 8/9 E2E cases; the course no-backend error state now renders and passed, but its Contact Admissions href assertion hit strict mode because both hero and fallback links share the label. The selector is being scoped to the mailto href; fresh CI pending. Full browser suite/accessibility not yet green."
+      "implementation_status": "ci_lint_type_unit_build_and_9_e2e_passed",
+      "implementation_update": "PR CI run 49746153950 passed npm ci, audit, lint, typecheck, unit tests, all four Next builds, and all 9 Playwright tests on the current HEAD. Local lint remains 0 errors/49 warnings; 8/8 typechecks, 6/6 unit tests and four builds pass. Browser suite now covers app liveness, primary Academy content/local image loading, registration fail-closed, course no-backend SSR error/contact, staff route redirect, planned-workflow notices and 375px overflow on three routes. This is smoke coverage only; no accessibility audit, production Supabase read, Docker/Compose, host, or deployment test."
     },
     {
       "id": "OPS-02",
@@ -266,8 +266,8 @@
       "permissions": "Frontend QA and accessibility reviewer.",
       "effort": "3-6 engineer-days",
       "production_change_made": false,
-      "implementation_status": "mobile_coverage_added_not_run_without_browser",
-      "implementation_update": "Playwright smoke cases now include three 375px viewport routes and local-image decoding. They were not executed because the Chromium binary is missing and browser CDN access failed. No accessibility audit performed."
+      "implementation_status": "mobile_375px_smoke_passed_accessibility_audit_pending",
+      "implementation_update": "Three Academy routes (home, courses, login) pass 375px horizontal-overflow checks in Playwright CI run 49746153950. Image decode check on the homepage and public errors/CTA are included in the smoke suite. A full accessibility/keyboard/screen-reader audit and cross-device visual review remain outstanding."
     },
     {
       "id": "GOV-01",
