@@ -23,15 +23,16 @@ GitHub connection is sufficient to read/push this repository and update PR #23, 
 After connecting to the existing CEYTEQ OS server through the owner's secure SSH method, run from a reviewed checkout of this exact public branch. This only prints machine/resource/service/container/port inventory and makes unauthenticated HTTPS health requests to GitHub and the existing Supabase Auth endpoint. It does not write under `/opt`, install packages, start/stop containers, inspect secret values, change proxy/firewall/DNS, or call Supabase with credentials.
 
 ```bash
-git clone --depth 1 --branch arena/51e885e6-gdigemsjewlry \
+git clone --no-checkout \
   https://github.com/gdiinternationalgroup-lab/gdigemsjewlry-.git \
   /tmp/gdi-command05-preflight \
 && cd /tmp/gdi-command05-preflight \
+&& git checkout --detach d9c8bfe24b801bfe281258c62c546a9a5ebc2a4d \
 && git rev-parse HEAD \
 && bash deploy/scripts/server-readonly-preflight.sh
 ```
 
-Expected clone SHA is `d5a1dd515df0899617429840f721f9cb8bcb5d68`. If `/tmp/gdi-command05-preflight` already exists, stop and select a new unused `/tmp` path; do not remove it. The script is included in the current Command 05 changes as `deploy/scripts/server-readonly-preflight.sh`. Review its output locally and redact unrelated app names/IPs before sharing.
+Expected checkout SHA is `d9c8bfe24b801bfe281258c62c546a9a5ebc2a4d` (contains the preflight script and Academy template). If `/tmp/gdi-command05-preflight` already exists, stop and select a new unused `/tmp` path; do not remove it. The script is included in the current Command 05 changes as `deploy/scripts/server-readonly-preflight.sh`. Review its output locally and redact unrelated app names/IPs before sharing.
 
 ## Exact minimum owner action
 

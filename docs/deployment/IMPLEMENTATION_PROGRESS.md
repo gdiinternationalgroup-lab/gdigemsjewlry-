@@ -2,7 +2,7 @@
 
 Updated: 2026-12-04 (UTC)
 Current branch: `arena/51e885e6-gdigemsjewlry`
-Audit/implementation PR: #23 — OPEN, unmerged (commits `80d0777`, `d5a1dd5` pushed; latest CI result failed at Playwright browser installation; see Command 05 report)
+Audit/implementation PR: #23 — OPEN, unmerged (implementation and Command 05 preflight/template are on the active branch; CI failed at Playwright browser installation; see Command 05 report)
 
 ## Executive decision
 
@@ -20,7 +20,7 @@ Audit/implementation PR: #23 — OPEN, unmerged (commits `80d0777`, `d5a1dd5` pu
 | Storage privacy | High risk confirmed; object impact unknown | `student-qrs` and `library-content` are public and have public SELECT policies. Objects not inspected. No downloads or bucket changes. |
 | Dependencies and app fixes | Previously verified locally; recheck required | Prior results: `npm audit --audit-level=high` 0 vulnerabilities; 4/4 app builds, 8/8 typechecks, lint 0 errors/49 warnings, 6/6 unit tests. Results not rerun in this continuation. |
 | Browser QA / accessibility | Incomplete | One prior liveness Playwright test passed; full browser suite unavailable without Chromium; accessibility and responsive review not run. |
-| GitHub CI/deployment integration | Prepared, no remote run | Workflows exist. Requires protected environments, isolated self-hosted runner, GHCR permissions, main-only trust controls and fresh CI. |
+| GitHub CI/deployment integration | Remote verification failed / deployment unavailable | PR CI stopped at Playwright browser installation, so full CI tests/builds did not run. Actions runner/secrets API returned 403; only `github-pages` environment is visible; no staging/production environment was visible. Netlify PR previews reported ready; Cloudflare Workers build failed. |
 | Install/update/rollback | Prepared, static syntax only | Added staging bootstrap that only installs placeholder env, wrappers for release update/rollback. Shell syntax passed. No Docker invocation tested. |
 | CEYTEQ staging | Not ready | Host access, owner preflight, Docker/Compose, collision inventory, isolated staging Supabase, synthetic data, fake mail, runner, TLS/hostname approvals outstanding. |
 | Production and cutover | Not authorized / NO-GO | No production DNS, deployment, Supabase migration/config, or service changes. No merge to `main`. |

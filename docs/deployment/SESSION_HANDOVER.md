@@ -40,7 +40,7 @@
 5. CEYTEQ/platform owner: provide approved host/OS/architecture/capacity, Docker/Compose and proxy ownership, port/network collision inventory, DNS/TLS ownership, monitoring/backup/incident plan, and written non-interference authorization. Confirm how Nginx snippets are safely included; do not replace main config.
 6. GitHub owner: set protected `staging`/`production` environments, required production reviewers, trusted `main`-only deployment policy, isolated self-hosted runner label `gdi-deploy`, and private GHCR package permissions. Verify runner cannot touch unrelated client workloads.
 7. Product/business owners: decide Shop/Service Hub scope; validate demo/promotional/seed claims; approve resource sizing and performance/accessibility criteria.
-8. Repo maintainer: run fresh CI and full Playwright tests with installed browser; resolve high-priority lint warnings; review all changes and audit register before committing to this active branch. PR #23 remains unmerged pending owner review.
+8. Repo maintainer: investigate why CI failed during `playwright install --with-deps chromium` (the test/build step was skipped; full logs unavailable), then rerun CI with browser installed. Review high-priority lint warnings, audit findings and public-preview controls. PR #23 remains unmerged pending owner review.
 
 ## Next safe steps
 
