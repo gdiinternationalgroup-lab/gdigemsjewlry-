@@ -10,9 +10,10 @@ import { Badge, SectionHeader } from "@gdi/ui";
 import { LibraryItem } from "@/components/LibraryItem";
 
 export default function LibraryPage() {
+  const supabaseConfigured = isSupabaseConfigured();
   const [items, setItems] = useState<LibraryItemRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
+  const [loading, setLoading] = useState(supabaseConfigured);
+  const [loadError, setLoadError] = useState(!supabaseConfigured);
   const [reload, setReload] = useState(0);
 
   useEffect(() => {

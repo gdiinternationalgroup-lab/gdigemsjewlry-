@@ -31,12 +31,13 @@ export default function CourseDetailPage({
 }) {
   const { id } = use(params);
   const { user } = useSupabaseAuth();
+  const supabaseConfigured = isSupabaseConfigured();
 
   const [course, setCourse] = useState<Course | null>(null);
   const [classes, setClasses] = useState<OnlineClass[]>([]);
   const [enrollmentStatus, setEnrollmentStatus] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
+  const [loading, setLoading] = useState(supabaseConfigured);
+  const [loadError, setLoadError] = useState(!supabaseConfigured);
   const [reload, setReload] = useState(0);
 
   useEffect(() => {

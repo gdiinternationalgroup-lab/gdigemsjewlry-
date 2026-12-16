@@ -10,9 +10,10 @@ import { CourseExplorer } from "@/components/CourseExplorer";
 import { AdmissionsLink } from "@/components/AdmissionsLink";
 
 export default function CoursesPage() {
+  const supabaseConfigured = isSupabaseConfigured();
   const [courses, setCourses] = useState<Course[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
+  const [loading, setLoading] = useState(supabaseConfigured);
+  const [loadError, setLoadError] = useState(!supabaseConfigured);
   const [reload, setReload] = useState(0);
 
   useEffect(() => {

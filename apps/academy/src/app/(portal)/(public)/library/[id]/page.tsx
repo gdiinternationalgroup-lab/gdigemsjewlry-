@@ -20,9 +20,10 @@ export default function LibraryItemDetailPage({
 }) {
   const { id } = use(params);
   const { user, loading: authLoading } = useSupabaseAuth();
+  const supabaseConfigured = isSupabaseConfigured();
   const [item, setItem] = useState<LibraryItemRow | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
+  const [loading, setLoading] = useState(supabaseConfigured);
+  const [loadError, setLoadError] = useState(!supabaseConfigured);
 
   useEffect(() => {
     let cancelled = false;
@@ -59,7 +60,7 @@ export default function LibraryItemDetailPage({
     return () => { cancelled = true; };
   }, [id, user]);
 
-  if (loading || authLoading) {
+  if ((loading || authLoading) && !loadError) {
     return (
       <div className="mx-auto max-w-3xl px-6 py-20 text-center font-body text-sm text-steel">
         Loading publication…

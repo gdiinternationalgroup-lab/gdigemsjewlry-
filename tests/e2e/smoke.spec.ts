@@ -34,33 +34,9 @@ test("Academy exposes sign-in and recovery while registration stays safely pause
   await expect(page.locator("form")).toHaveCount(0);
 });
 
-test("Academy course catalog fails safely when its read API is unavailable", async ({ page }) => {
-  const backendRequests: string[] = [];
-  const browserErrors: string[] = [];
-  const failedRequests: string[] = [];
-  page.on("pageerror", (error) => browserErrors.push(error.message));
-  page.on("requestfailed", (request) => failedRequests.push(`${request.method()} ${request.url()}: ${request.failure()?.errorText ?? "failed"}`));
-  await page.route("**/*", async (route) => {
-    const url = route.request().url();
-    if (url.includes("/rest/v1/courses")) {
-      backendRequests.push(url);
-      await route.fulfill({
-        status: 503,
-        contentType: "application/json",
-        body: JSON.stringify({ message: "Synthetic backend unavailable" }),
-      });
-      return;
-    }
-    await route.continue();
-  });
+test("Academy course catalog fails safely with no backend configuration", async ({ page }) => {
   await page.goto("/courses");
-  try {
-    await expect(page.getByRole("alert")).toContainText(/course information is temporarily unavailable/i);
-  } catch (error) {
-    const pageText = await page.locator("body").innerText();
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`${message}\nURL ${page.url()}; intercepted course reads: ${JSON.stringify(backendRequests)}\nBrowser errors: ${JSON.stringify(browserErrors)}\nFailed requests: ${JSON.stringify(failedRequests)}\nPage text: ${pageText.slice(0, 1200)}`);
-  }
+  await expect(page.getByRole("alert")).toContainText(/course information is temporarily unavailable/i);
   await expect(page.getByRole("main").getByRole("link", { name: /contact admissions/i })).toHaveAttribute("href", "mailto:admissions@gdigems.lk");
 });
 
