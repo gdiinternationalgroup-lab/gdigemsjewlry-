@@ -3,7 +3,7 @@
 ## Scope and decisions
 
 - Current active branch: `arena/51e885e6-gdigemsjewlry` (branched from `b2b0c1a32c10ad726df0cd7133ed2a09cc9359c9`). The requested `feature/gdi-own-server-hosting` name is not the active branch; no branch switch/creation was performed.
-- Audit PR #23 is open and unmerged. No commit, push, merge, production cutover or PR state change was made in this continuation.
+- Commit `80d0777` (`feat: prepare GDI self-host deployment and security fixes`) was pushed to this active branch. Existing audit PR #23 was updated with the implementation title/body and remains open and unmerged. CI/external preview checks are pending. No merge, production cutover or manual production deployment was performed.
 - Move only the four Next.js application runtimes to CEYTEQ. Keep the existing Supabase hosted backend. Do not modify production data, run migrations, alter production DNS, purchase a server, interfere with other CEYTEQ workloads, expose credentials, or merge to `main` without approval.
 
 ## Work completed this continuation

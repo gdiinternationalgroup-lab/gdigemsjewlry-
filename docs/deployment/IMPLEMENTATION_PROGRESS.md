@@ -2,7 +2,7 @@
 
 Updated: 2026-12-04 (UTC)
 Current branch: `arena/51e885e6-gdigemsjewlry`
-Audit PR: #23 — OPEN, unmerged
+Audit/implementation PR: #23 — OPEN, unmerged (title/body updated; commit `80d0777` pushed to this branch; automated checks pending)
 
 ## Executive decision
 
