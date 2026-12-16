@@ -2,7 +2,7 @@
 
 Updated: 2026-12-04 (UTC)
 Current branch: `arena/51e885e6-gdigemsjewlry`
-Audit/implementation PR: #23 — OPEN, unmerged (title/body updated; commit `80d0777` pushed to this branch; automated checks pending)
+Audit/implementation PR: #23 — OPEN, unmerged (commits `80d0777`, `d5a1dd5` pushed; latest CI result failed at Playwright browser installation; see Command 05 report)
 
 ## Executive decision
 
@@ -53,3 +53,15 @@ All 19 audit findings remain in `docs/audit/issue-register.json`. Specific new l
 ## Next verification gate
 
 With no host access, safe next actions are repository review and mocked tests for install/update/rollback failure behavior and shell/workflow/static checks. When prerequisites exist: staging preflight → isolated synthetic staging deploy → auth/RLS negative matrix → fake-mail checks → health/monitoring → backup/restore drill → exact-tag rollback rehearsal. Only signed acceptance evidence can change staging status. Production needs a separate owner-approved change plan and DNS/cutover authorization.
+
+## COMMAND 05 — emergency server recovery (2026-12-04)
+
+**Actual host deployment is blocked by missing authorized SSH access.** No Hetzner VM, CEYTEQ OS service, Ubuntu version, CPU/RAM/disk, Docker state, network/ports, GDI path, or host-side Supabase connectivity has been verified. `/opt/gdi-ecosystem` remains an unverified proposed location. No server command was executed.
+
+Connection discovery: GitHub repository read/write and PR access works; Supabase control-plane access works; Hetzner connector is unsupported, `hcloud`/Docker/Podman are absent, no SSH home directory/key or SSH agent is present, and no host target address is available. GitHub API access to self-hosted runners/repository Actions secrets and variables returned 403. The only visible GitHub Environment is `github-pages`; no staging/production deploy environments were visible. Hetzner API access is not necessary for deployment via SSH; **SSH to the existing server is the immediate missing connection**. Full evidence and owner steps are in `docs/deployment/COMMAND05_EMERGENCY_RECOVERY.md`.
+
+Repository-only Command 05 additions: `deploy/scripts/server-readonly-preflight.sh` performs an owner-run, read-only inventory and unauthenticated reachability checks; `deploy/nginx/gdi-academy-ceyteq.conf.template` prepares the proposed Academy route without touching existing proxy config. Shell syntax passed. Neither was run against the CEYTEQ server or tested against its Nginx.
+
+Automated results discovered on PR #23: `npm ci` and `npm audit` passed, but GitHub CI failed at `npx playwright install --with-deps chromium` (test/build command skipped); the full log could not be retrieved from this sandbox. Cloudflare Workers Build reported failure. Netlify marked Academy and Master OS PR previews ready at the public Netlify preview URLs listed in the Command 05 report. Their access controls were not verifiable; owner should restrict/disable these previews until public exposure is authorized. These checks do not constitute a CEYTEQ deployment or production recovery.
+
+DNS: no server IP/approved hostname was available. Do not create records. After owner verification, proposed record is `A gdi.ceyteq.online -> <verified existing server IPv4>`, TTL 300 seconds; a verified owner-controlled CNAME target is an alternative. Current owner action is to identify the existing VM in Hetzner Console and run the safe preflight via authorized SSH. Do not send SSH private keys, passwords or cloud tokens through chat.

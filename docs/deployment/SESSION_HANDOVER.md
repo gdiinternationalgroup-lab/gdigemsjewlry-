@@ -3,7 +3,8 @@
 ## Scope and decisions
 
 - Current active branch: `arena/51e885e6-gdigemsjewlry` (branched from `b2b0c1a32c10ad726df0cd7133ed2a09cc9359c9`). The requested `feature/gdi-own-server-hosting` name is not the active branch; no branch switch/creation was performed.
-- Commit `80d0777` (`feat: prepare GDI self-host deployment and security fixes`) was pushed to this active branch. Existing audit PR #23 was updated with the implementation title/body and remains open and unmerged. CI/external preview checks are pending. No merge, production cutover or manual production deployment was performed.
+- Commits `80d0777` (implementation) and `d5a1dd5` (progress handover) were pushed to this active branch. Existing audit PR #23 was retitled/re-described for implementation and remains open and unmerged. PR CI later failed at Playwright browser installation; Netlify deploy previews reported ready and Cloudflare Workers Build failed. No merge, production cutover or CEYTEQ deployment was performed.
+- COMMAND 05 discovery confirmed there is no Hetzner connector/CLI credential or SSH identity in this workspace. Hetzner API is not necessary for deployment by SSH; authorized SSH to the existing Ubuntu VM is the immediate missing access. GitHub Actions runner/secrets API calls returned 403; only `github-pages` Environment is visible. See `docs/deployment/COMMAND05_EMERGENCY_RECOVERY.md`.
 - Move only the four Next.js application runtimes to CEYTEQ. Keep the existing Supabase hosted backend. Do not modify production data, run migrations, alter production DNS, purchase a server, interfere with other CEYTEQ workloads, expose credentials, or merge to `main` without approval.
 
 ## Work completed this continuation
