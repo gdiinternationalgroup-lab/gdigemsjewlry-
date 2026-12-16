@@ -8,13 +8,36 @@ test("all four application servers expose liveness responses", async ({ request 
   }
 });
 
-test("Academy exposes sign-in, recovery and stronger registration constraints", async ({ page }) => {
+test("Academy homepage renders its primary content and local images", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /sri lanka's finest gem education/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /explore academy/i })).toHaveAttribute("href", "/academy");
+  await expect(page.getByRole("link", { name: /contact admissions/i }).first()).toHaveAttribute("href", "/#contact");
+
+  await page.evaluate(async () => Promise.all(Array.from(document.images).map((image) => image.decode().catch(() => undefined))));
+  const brokenLocalImages = await page.locator("img").evaluateAll((images) =>
+    images
+      .filter((image) => image instanceof HTMLImageElement && image.src.startsWith(window.location.origin) && image.complete && image.naturalWidth === 0)
+      .map((image) => (image as HTMLImageElement).src),
+  );
+  expect(brokenLocalImages).toEqual([]);
+});
+
+test("Academy exposes sign-in and recovery while registration stays safely paused", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: /sign in to gdi academy/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /forgot password/i })).toHaveAttribute("href", "/forgot-password");
 
   await page.goto("/register");
-  await expect(page.getByLabel(/password \(12\+ characters\)/i)).toHaveAttribute("minlength", "12");
+  await expect(page.getByRole("heading", { name: /online registration is temporarily unavailable/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /contact admissions/i })).toHaveAttribute("href", "mailto:admissions@gdigems.lk");
+  await expect(page.locator("form")).toHaveCount(0);
+});
+
+test("Academy course catalog renders a safe unavailable state without backend config", async ({ page }) => {
+  await page.goto("/courses");
+  await expect(page.getByRole("alert")).toContainText(/course information is temporarily unavailable/i);
+  await expect(page.getByRole("link", { name: /contact admissions/i })).toHaveAttribute("href", "mailto:admissions@gdigems.lk");
 });
 
 test("Master OS protects staff routes and offers account recovery", async ({ page }) => {

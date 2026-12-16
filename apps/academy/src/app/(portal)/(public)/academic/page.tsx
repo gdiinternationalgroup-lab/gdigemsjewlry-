@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Award, CheckCircle2, GraduationCap, ShieldCheck } from "lucide-react";
 import { Badge, SectionHeader } from "@gdi/ui";
+import { AdmissionsLink } from "@/components/AdmissionsLink";
 
 const PATHWAYS = [
   {
@@ -52,9 +53,9 @@ export default function AcademicPage() {
             title="Accredited Gemological & Jewellery Progression"
             description="GDI Gems & Jewellery Academy aligns Sri Lankan vocational standards with international gemological laboratory rigor."
             action={
-              <Link href="/register" className="btn-gem-red">
+              <AdmissionsLink className="btn-gem-red">
                 <GraduationCap className="h-4 w-4" /> Apply Now
-              </Link>
+              </AdmissionsLink>
             }
           />
 

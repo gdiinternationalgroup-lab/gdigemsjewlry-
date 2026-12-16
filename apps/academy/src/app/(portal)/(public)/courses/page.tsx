@@ -7,28 +7,52 @@ import { isSupabaseConfigured, type Course } from "@gdi/supabase";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { Badge, SectionHeader } from "@gdi/ui";
 import { CourseExplorer } from "@/components/CourseExplorer";
+import { AdmissionsLink } from "@/components/AdmissionsLink";
 
 export default function CoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+
     if (!isSupabaseConfigured()) {
       setLoading(false);
-      return;
+      setLoadError(true);
+      return () => {
+        cancelled = true;
+      };
     }
 
-    const supabase = createBrowserSupabaseClient();
-    supabase
-      .from("courses")
-      .select("*")
-      .eq("is_active", true)
-      .order("created_at", { ascending: true })
-      .then(({ data }) => {
-        setCourses(data ?? []);
-        setLoading(false);
-      });
-  }, []);
+    async function loadCourses() {
+      setLoading(true);
+      setLoadError(false);
+      try {
+        const supabase = createBrowserSupabaseClient();
+        const { data, error } = await supabase
+          .from("courses")
+          .select("*")
+          .eq("is_active", true)
+          .order("created_at", { ascending: true });
+        if (error) throw error;
+        if (!cancelled) setCourses(data ?? []);
+      } catch {
+        if (!cancelled) {
+          setCourses([]);
+          setLoadError(true);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    void loadCourses();
+    return () => {
+      cancelled = true;
+    };
+  }, [reload]);
 
   return (
     <div className="surface-ash-blue min-h-screen pb-20">
@@ -52,10 +76,10 @@ export default function CoursesPage() {
               Full-Time NVQ Diplomas and VIP 1-on-1 mentorship.
             </p>
             <div className="pt-1">
-              <Link href="/register" className="btn-gem-red">
+              <AdmissionsLink className="btn-gem-red" disabledLabel="Contact Admissions">
                 <Sparkles className="h-4 w-4" />
-                <span>Apply for 2026–2027 Intake</span>
-              </Link>
+                <span>Apply for Program</span>
+              </AdmissionsLink>
             </div>
           </div>
 
@@ -82,8 +106,20 @@ export default function CoursesPage() {
         />
 
         {loading ? (
-          <div className="gem-card p-12 text-center font-body text-sm text-steel">
-            Loading courses from Supabase…
+          <div role="status" className="gem-card p-12 text-center font-body text-sm text-steel">
+            Loading active course information…
+          </div>
+        ) : loadError ? (
+          <div className="gem-card space-y-4 p-10 text-center">
+            <p role="alert" className="font-body text-sm text-steel">
+              Course information is temporarily unavailable. No registration or enrollment was submitted.
+            </p>
+            <div className="flex justify-center gap-3">
+              <button type="button" onClick={() => setReload((value) => value + 1)} className="btn-gem-blue">
+                Retry
+              </button>
+              <a href="mailto:admissions@gdigems.lk" className="btn-ghost">Contact Admissions</a>
+            </div>
           </div>
         ) : (
           <CourseExplorer courses={courses} />

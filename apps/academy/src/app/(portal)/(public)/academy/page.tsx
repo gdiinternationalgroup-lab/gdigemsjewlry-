@@ -30,7 +30,8 @@ export default async function PublicHomePage() {
           supabase
             .from("library_items")
             .select("*")
-            .order("is_free", { ascending: false }),
+            .eq("is_free", true)
+            .order("created_at", { ascending: false }),
           supabase
             .from("feedback_posts")
             .select("*")

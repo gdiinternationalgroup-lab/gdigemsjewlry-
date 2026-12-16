@@ -1,4 +1,4 @@
-# GDI Academy site-specific template for gdi.ceyteq.online.
+# GDI Academy site-specific template for gdilk.ceyteq.online.
 # DO NOT install or reload until the server owner verifies the host, existing proxy,
 # DNS target, TLS certificate paths, loopback port, and approves public exposure.
 # Add as an isolated include under the current Nginx sites-enabled mechanism;
@@ -11,18 +11,18 @@ upstream gdi_academy_ceyteq {
 
 server {
   listen 80;
-  server_name gdi.ceyteq.online;
+  server_name gdilk.ceyteq.online;
   return 308 https://$host$request_uri;
 }
 
 server {
   listen 443 ssl;
   http2 on;
-  server_name gdi.ceyteq.online;
+  server_name gdilk.ceyteq.online;
 
   # Obtain/verify these certificate files using the host owner's approved method.
-  ssl_certificate /etc/letsencrypt/live/gdi.ceyteq.online/fullchain.pem;
-  ssl_certificate_key /etc/letsencrypt/live/gdi.ceyteq.online/privkey.pem;
+  ssl_certificate /etc/letsencrypt/live/gdilk.ceyteq.online/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/gdilk.ceyteq.online/privkey.pem;
   ssl_protocols TLSv1.2 TLSv1.3;
 
   location / {

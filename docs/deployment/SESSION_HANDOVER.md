@@ -1,4 +1,6 @@
-# Command 03 — Session handover (2026-12-04)
+# Session handover (2026-12-04)
+
+> **Latest continuation:** See [`../handover/2026-12-04-command06-handover.md`](../handover/2026-12-04-command06-handover.md) for Command 06 worktree changes, current test results, and blockers. The older Command 03/05 history below remains historical and is superseded where it conflicts with the appended Command 06 verification record.
 
 ## Scope and decisions
 

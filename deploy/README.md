@@ -6,10 +6,10 @@ This package runs the existing four Next.js applications on a CEYTEQ-owned Linux
 
 ## Architecture
 
-- Four independent Node 22 standalone Next.js containers: Academy (3000), Master OS (3001), Shop (3002), Service Hub (3003).
+- Four independent Node 22 standalone Next.js containers: Academy (3000), Master OS (3001), Shop (3002), Service Hub (3003). Only Academy is in the default Compose profile. Master OS, Shop and Service Hub have separate opt-in profiles and are not started by the default emergency release.
 - Docker Compose binds only to loopback ports 13000–13003 by default (staging overlay 13100–13103). No app container port is exposed publicly; the pre-existing reverse proxy forwards TLS traffic to loopback.
 - Per-container read-only filesystem, non-root Node user, dropped Linux capabilities, no-new-privileges, bounded CPU/RAM/PIDs/logs, writable temporary `/tmp` and Next cache tmpfs only.
-- No database, Supabase, Redis, mail, or payment container. Supabase URL/public anon key are Next build-time public configuration, never service-role credentials.
+- No database, Supabase, Redis, mail, or payment container. Supabase URL/public anon key are Next build-time public configuration, never service-role credentials. `NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION` is fail-closed to `false`; the public build cannot create student accounts unless that source/build gate is explicitly reviewed and enabled.
 - Health check uses each app's `/api/health/live` liveness route. The Academy Supabase diagnostic endpoint is not the container liveness check.
 - Named Compose projects/networks distinguish staging and production. The scripts do not prune Docker, alter firewall/DNS, modify Nginx, or run SQL/migrations.
 
@@ -40,7 +40,7 @@ This checks Docker/Compose, the protected environment file and Compose syntax, t
 
 `.github/workflows/ci.yml` runs lint, typecheck, unit tests, builds and Playwright smoke tests on pull requests and `main` pushes. `.github/workflows/deploy.yml` independently runs the same full verification gate (plus audit) before building/publishing four environment-scoped immutable release tags (`<target>-<commit-sha>-<run-id>-<attempt>`) from `main`; push-to-main deploys staging only. A manual production deployment is available only from `main` and is gated by the GitHub `production` Environment reviewer rule that the repository owner must configure. The deploy job runs only on the dedicated self-hosted `gdi-deploy` runner.
 
-The `update.sh` wrapper calls the release deploy engine, which validates Compose configuration, pulls target-scoped immutable images, updates only the GDI Compose project, waits for all four health checks, and records the last successful tag. On failure it attempts to restore the prior recorded tag. `install.sh staging` initializes only a placeholder env file; `rollback.sh <target> <exact-release-tag>` performs an explicit owner-directed rollback through the same health gate. It leaves resources in place for diagnosis if rollback cannot be made healthy. It never runs Supabase CLI, SQL, migrations, seed files, or destructive Docker cleanup.
+The `update.sh` wrapper defaults to the `academy` service only. It validates Compose configuration, pulls the target-scoped immutable image for that service, updates only that GDI service, waits for its liveness check and records the last successful tag in a target/service-specific state file. On failure it attempts to restore that service's prior recorded tag. Other apps remain opt-in using the optional third positional service selector (`master-os`, `shop`, or `service-hub`); they use separate Compose profiles and release state. `install.sh staging` initializes only a placeholder env file; `rollback.sh <target> <exact-release-tag> [service]` performs an explicit owner-directed rollback through the same health gate. It leaves resources in place for diagnosis if rollback cannot be made healthy. It never runs Supabase CLI, SQL, migrations, seed files, or destructive Docker cleanup.
 
 Before creating the first CI deployment, the owner must place this repository checkout at a path available to the runner or use the checked-out workflow workspace as configured by the workflow; provision both environment files; verify package permissions; inspect image architectures; and prove the staging workflow/health route against isolated staging only.
 

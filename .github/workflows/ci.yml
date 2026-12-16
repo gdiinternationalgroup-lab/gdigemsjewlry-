@@ -25,9 +25,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm audit --audit-level=high
-      - run: npx playwright install --with-deps chromium
+      # GitHub's ubuntu-latest image supplies Chromium system libraries; avoid the
+      # privileged apt dependency installer which caused the previous CI failure.
+      - run: npx playwright install chromium
       - run: npm run ci:verify
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-public-placeholder-not-a-secret
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-public-placeholder-not-a-secret
+          NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION: 'false'

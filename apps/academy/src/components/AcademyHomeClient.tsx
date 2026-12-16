@@ -29,6 +29,7 @@ import { Badge, SectionHeader } from "@gdi/ui";
 import { CourseExplorer } from "@/components/CourseExplorer";
 import { FeedbackWall } from "@/components/FeedbackWall";
 import { LibraryItem } from "@/components/LibraryItem";
+import { AdmissionsLink } from "@/components/AdmissionsLink";
 
 export interface AcademyHomeInitialData {
   courses: Course[];
@@ -141,7 +142,8 @@ export function AcademyHomeClient({
           supabase
             .from("library_items")
             .select("*")
-            .order("is_free", { ascending: false }),
+            .eq("is_free", true)
+            .order("created_at", { ascending: false }),
           supabase
             .from("feedback_posts")
             .select("*")
@@ -191,7 +193,7 @@ export function AcademyHomeClient({
               <div className="space-y-1 border-l border-ash-mid/70 pl-4">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-50 px-3 py-0.5 font-display text-[11px] font-bold text-emerald-700">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  2026 Intake Open
+                  Program Information
                 </span>
                 <p className="font-display text-sm font-bold text-nearblack">
                   Sri Lanka&apos;s Premier Gem &amp; Jewellery Institute
@@ -217,11 +219,11 @@ export function AcademyHomeClient({
 
             {/* Primary & Secondary Highlighted 3D Buttons */}
             <div className="flex flex-wrap items-center gap-3.5 pt-1">
-              <Link href="/register" className="btn-gem-red">
+              <AdmissionsLink className="btn-gem-red">
                 <Sparkles className="h-4 w-4" />
                 <span>Register Now</span>
                 <ArrowRight className="h-4 w-4" />
-              </Link>
+              </AdmissionsLink>
               <Link href="/courses" className="btn-gem-blue">
                 <GraduationCap className="h-4 w-4" />
                 <span>Explore Courses</span>
@@ -718,24 +720,20 @@ export function AcademyHomeClient({
               </div>
 
               <div className="space-y-4 text-center lg:col-span-8 lg:text-left">
-                <Badge tone="sapphire">Admissions Open · 2026–2027</Badge>
+                <Badge tone="sapphire">Admissions Information</Badge>
                 <h2 className="font-display text-2xl font-extrabold leading-tight tracking-[-0.02em] text-nearblack sm:text-[34px]">
                   Begin Your Academic Journey at GDI International Academy
                 </h2>
                 <p className="font-body text-[15.5px] leading-relaxed text-steel">
-                  Register online to connect with our admissions faculty,
-                  receive your official{" "}
-                  <strong className="font-semibold text-nearblack">
-                    GDI Student ID &amp; QR Attendance Pass
-                  </strong>
-                  , and unlock foundation gemmology study materials.
+                  Contact Admissions to learn about current intakes, student verification
+                  and available foundation gemmology study materials.
                 </p>
 
                 <div className="flex flex-wrap justify-center gap-4 pt-2 lg:justify-start">
-                  <Link href="/register" className="btn-gem-red">
+                  <AdmissionsLink className="btn-gem-red">
                     <CheckCircle2 className="h-4 w-4" />
                     <span>Register Student Account</span>
-                  </Link>
+                  </AdmissionsLink>
                   <Link href="/courses" className="btn-gem-blue">
                     <span>Explore All Courses</span>
                   </Link>

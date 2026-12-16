@@ -46,6 +46,7 @@ services:
         NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?Set NEXT_PUBLIC_SUPABASE_URL}
         NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?Set NEXT_PUBLIC_SUPABASE_ANON_KEY}
         NEXT_PUBLIC_COMPANION_APK_URL: ${NEXT_PUBLIC_COMPANION_APK_URL:-}
+        NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION: ${NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION:-false}
     environment:
       PORT: "3000"
     ports:
@@ -55,6 +56,7 @@ services:
       - /app/apps/academy/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000
 
   master-os:
+    profiles: ["master-os"]
     <<: *app-defaults
     image: ${GDI_IMAGE_PREFIX:?Set GDI_IMAGE_PREFIX}master-os:${GDI_RELEASE_TAG:-local}
     build:
@@ -67,6 +69,7 @@ services:
         NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?Set NEXT_PUBLIC_SUPABASE_URL}
         NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?Set NEXT_PUBLIC_SUPABASE_ANON_KEY}
         NEXT_PUBLIC_COMPANION_APK_URL: ${NEXT_PUBLIC_COMPANION_APK_URL:-}
+        NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION: ${NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION:-false}
     environment:
       PORT: "3001"
     ports:
@@ -76,6 +79,7 @@ services:
       - /app/apps/master-os/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000
 
   shop:
+    profiles: ["shop"]
     <<: *app-defaults
     image: ${GDI_IMAGE_PREFIX:?Set GDI_IMAGE_PREFIX}shop:${GDI_RELEASE_TAG:-local}
     build:
@@ -88,6 +92,7 @@ services:
         NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?Set NEXT_PUBLIC_SUPABASE_URL}
         NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?Set NEXT_PUBLIC_SUPABASE_ANON_KEY}
         NEXT_PUBLIC_COMPANION_APK_URL: ${NEXT_PUBLIC_COMPANION_APK_URL:-}
+        NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION: ${NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION:-false}
     environment:
       PORT: "3002"
     ports:
@@ -97,6 +102,7 @@ services:
       - /app/apps/shop/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000
 
   service-hub:
+    profiles: ["service-hub"]
     <<: *app-defaults
     image: ${GDI_IMAGE_PREFIX:?Set GDI_IMAGE_PREFIX}service-hub:${GDI_RELEASE_TAG:-local}
     build:
@@ -109,6 +115,7 @@ services:
         NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?Set NEXT_PUBLIC_SUPABASE_URL}
         NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?Set NEXT_PUBLIC_SUPABASE_ANON_KEY}
         NEXT_PUBLIC_COMPANION_APK_URL: ${NEXT_PUBLIC_COMPANION_APK_URL:-}
+        NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION: ${NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION:-false}
     environment:
       PORT: "3003"
     ports:

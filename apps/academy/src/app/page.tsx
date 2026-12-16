@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useSupabaseAuth } from "@gdi/auth";
+import { AdmissionsLink } from "@/components/AdmissionsLink";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -143,12 +144,9 @@ export default function EntranceHomePage() {
                 {profile?.full_name || "Student Portal"}
               </Link>
             ) : (
-              <Link
-                href="/register"
-                className="btn-gem-blue !px-6 !py-2.5 !text-xs sm:!text-sm"
-              >
+              <AdmissionsLink className="btn-gem-blue !px-6 !py-2.5 !text-xs sm:!text-sm">
                 Register
-              </Link>
+              </AdmissionsLink>
             )}
 
             <button
@@ -641,12 +639,9 @@ export default function EntranceHomePage() {
                   </a>
                 </li>
                 <li className="pt-2">
-                  <Link
-                    href="/register"
-                    className="btn-gem-blue !px-5 !py-2.5 !text-xs"
-                  >
+                  <AdmissionsLink className="btn-gem-blue !px-5 !py-2.5 !text-xs">
                     Student Registration →
-                  </Link>
+                  </AdmissionsLink>
                 </li>
               </ul>
             </div>

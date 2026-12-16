@@ -7,6 +7,7 @@ import { CheckCircle2, QrCode, Smartphone, UserPlus } from "lucide-react";
 import { isSupabaseConfigured, type Course } from "@gdi/supabase";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { Badge } from "@gdi/ui";
+import { studentRegistrationEnabled } from "@/lib/features";
 
 function RegisterFormInner() {
   const router = useRouter();
@@ -96,9 +97,6 @@ function RegisterFormInner() {
           body: { student_id: studentRow.id },
         });
         if (qrError) setError("Account created. Generate your secure pass from the student dashboard.");
-        // Recipient and student identity are derived from the verified JWT on the function.
-        void supabase.functions.invoke("send-registration-email", { body: {} });
-
         router.push("/student");
         return;
       }
@@ -253,16 +251,14 @@ export default function RegisterPage() {
               alt="GDI — International Academy of Gem and Jewellery"
               className="mx-auto h-36 w-auto object-contain drop-shadow-[0_12px_24px_rgba(13,62,138,0.2)]"
             />
-            <Badge tone="cherry">2026–2027 Student Onboarding</Badge>
+            <Badge tone="cherry">Admissions Information</Badge>
             <h1 className="font-display text-2xl font-black text-nearblack sm:text-3xl">
               Join Sri Lanka&apos;s International Gem &amp; Jewellery Academy
             </h1>
             <p className="font-body text-sm leading-relaxed text-steel">
-              Receive your personal{" "}
-              <strong className="text-nearblack">GDI Student ID</strong>,{" "}
-              <strong className="text-nearblack">QR Attendance Pass</strong>, and{" "}
-              <strong className="text-nearblack">Mobile Companion App</strong>{" "}
-              immediately upon registration.
+              Student accounts, QR passes and companion-app access are subject to
+              identity verification and approval. Online registration is only
+              available when the secure application workflow is enabled.
             </p>
           </div>
 
@@ -291,15 +287,31 @@ export default function RegisterPage() {
         </div>
 
         <div className="lg:col-span-7">
-          <Suspense
-            fallback={
-              <div className="gem-card p-8 text-center font-body text-sm text-steel">
-                Loading registration form…
-              </div>
-            }
-          >
-            <RegisterFormInner />
-          </Suspense>
+          {studentRegistrationEnabled ? (
+            <Suspense
+              fallback={
+                <div className="gem-card p-8 text-center font-body text-sm text-steel">
+                  Loading registration form…
+                </div>
+              }
+            >
+              <RegisterFormInner />
+            </Suspense>
+          ) : (
+            <div className="gem-card space-y-5 p-8 text-center">
+              <h2 className="font-display text-xl font-bold text-nearblack">
+                Online registration is temporarily unavailable
+              </h2>
+              <p className="font-body text-sm leading-relaxed text-steel">
+                Student registration is paused while account, course-enrollment
+                and email safeguards are being verified. No account will be
+                created from this page.
+              </p>
+              <a href="mailto:admissions@gdigems.lk" className="btn-gem-blue">
+                Contact Admissions
+              </a>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogIn } from "lucide-react";
+import { AdmissionsLink } from "@/components/AdmissionsLink";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { safeLocalRedirect } from "@gdi/supabase";
 import { Badge } from "@gdi/ui";
@@ -108,12 +109,9 @@ export default function LoginPage() {
 
           <p className="text-center font-body text-xs text-steel">
             New to GDI Academy?{" "}
-            <Link
-              href="/register"
-              className="font-bold text-cherry hover:underline"
-            >
+            <AdmissionsLink className="font-bold text-cherry hover:underline">
               Create a Student Account →
-            </Link>
+            </AdmissionsLink>
           </p>
         </form>
       </div>

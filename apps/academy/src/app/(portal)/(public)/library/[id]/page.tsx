@@ -22,23 +22,41 @@ export default function LibraryItemDetailPage({
   const { user, loading: authLoading } = useSupabaseAuth();
   const [item, setItem] = useState<LibraryItemRow | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     if (!isSupabaseConfigured()) {
       setLoading(false);
-      return;
+      setLoadError(true);
+      return () => { cancelled = true; };
     }
 
-    const supabase = createBrowserSupabaseClient();
-    supabase
-      .from("library_items")
-      .select("*")
-      .eq("id", id)
-      .maybeSingle()
-      .then(({ data }) => {
-        setItem(data ?? null);
-        setLoading(false);
-      });
+    async function loadItem() {
+      setLoading(true);
+      setLoadError(false);
+      try {
+        const supabase = createBrowserSupabaseClient();
+        const { data, error } = await supabase
+          .from("library_items")
+          .select("*")
+          .eq("id", id)
+          .eq("is_free", true)
+          .maybeSingle();
+        if (error) throw error;
+        if (!cancelled) setItem(data?.is_free ? data : null);
+      } catch {
+        if (!cancelled) {
+          setItem(null);
+          setLoadError(true);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    void loadItem();
+    return () => { cancelled = true; };
   }, [id, user]);
 
   if (loading || authLoading) {
@@ -55,20 +73,20 @@ export default function LibraryItemDetailPage({
         <div className="gem-card space-y-5 p-10 text-center">
           <Lock className="mx-auto h-10 w-10 text-cherry" />
           <h1 className="font-display text-2xl font-bold text-nearblack">
-            Subscribed Student Access Required
+            Publication Unavailable
           </h1>
           <p className="font-body text-sm leading-relaxed text-steel">
-            This library publication is either part of the Subscribed Student
-            Tier or could not be found. Sign in with your GDI student account to
-            unlock full laboratory monographs and recorded lectures.
+            {loadError
+              ? "Public library information could not be loaded. Please retry later or contact Admissions."
+              : "Only free public resources are currently available here. Restricted publications and file links are paused while private-content access is verified."}
           </p>
           <div className="flex justify-center gap-3 pt-2">
-            <Link href="/login" className="btn-gem-blue">
-              Sign In
+            <Link href="/library" className="btn-gem-blue">
+              Back to Public Library
             </Link>
-            <Link href="/register" className="btn-gem-red">
-              Register Student Account
-            </Link>
+            <a href="mailto:admissions@gdigems.lk" className="btn-gem-red">
+              Contact Admissions
+            </a>
           </div>
         </div>
       </div>

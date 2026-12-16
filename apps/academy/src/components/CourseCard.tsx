@@ -108,7 +108,7 @@ export function CourseCard({ course }: { course: Course }) {
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-emerald-500" />
           <span className="font-display text-xs font-semibold text-nearblack">
-            2026 Intake Open
+            Program Information
           </span>
         </div>
 

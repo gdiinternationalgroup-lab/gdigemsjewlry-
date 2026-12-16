@@ -5,7 +5,7 @@
     "branch": "main",
     "commit": "13120e1bdd1450bfdcac43f9260cf06f43837652",
     "audit_date_utc": "2026-12-04",
-    "scope": "read-only source, metadata and sandbox tests; no production writes or deployments"
+    "scope": "Command 06 source changes and local repository verification only; no production writes, DNS/proxy changes, or server deployment"
   },
   "severity_guide": {
     "Critical": "Immediate severe exposure or loss supported by direct evidence; none asserted in this audit.",
@@ -71,8 +71,8 @@
       "permissions": "Repo owner and hosting/platform owner; DNS owner only for separately approved cutover.",
       "effort": "1-3 engineer-days discovery + implementation estimate after provider choice",
       "production_change_made": false,
-      "implementation_status": "package_prepared_host_unverified",
-      "implementation_update": "Four-app standalone output was built and expected server.js paths confirmed locally. Compose/Docker image build, Compose config on Docker, CEYTEQ networking/proxy/TLS, and actual staging deploy remain unverified because Docker and server access are unavailable."
+      "implementation_status": "academy_release_isolated_locally_host_unverified",
+      "implementation_update": "Compose/deploy source now selects Academy only by default and assigns separate opt-in profiles/state to Master OS, Shop and Service Hub. Local four-app build passed. Docker/Compose and existing-host preflight remain unavailable; no deployment or proxy action occurred."
     },
     {
       "id": "DEP-01",
@@ -86,8 +86,8 @@
       "permissions": "Maintainer/repo owner and release approver; no package upgrade performed.",
       "effort": "2-5 engineer-days",
       "production_change_made": false,
-      "implementation_status": "source_updated_audit_zero_pending_CI",
-      "implementation_update": "Dependencies were updated; `npm audit --audit-level=high` returned 0 vulnerabilities at 2026-12-04 verification. ESLint 10.17.0 still emits Next plugin peer override warnings. Re-run CI/audit before release."
+      "implementation_status": "local_install_and_audit_clean_peer_warning_ci_pending",
+      "implementation_update": "npm ci completed with 0 audit vulnerabilities; local production build/typecheck/tests pass. ESLint has 0 errors and 49 warnings, while ESLint 10 plugin peer-range conflicts remain. CI browser install remedy is unverified; preserve the original failing-run log gap."
     },
     {
       "id": "DB-01",
@@ -191,8 +191,8 @@
       "permissions": "Repo maintainer and CI administrator.",
       "effort": "5-10 engineer-days",
       "production_change_made": false,
-      "implementation_status": "partially_verified_browser_CI_pending",
-      "implementation_update": "ESLint passed with 0 errors/49 warnings; all 8 workspace typechecks passed; Vitest passed 6 tests; all four app builds passed. Playwright HTTP liveness assertion passed, but six browser checks could not launch because Chromium is absent in this sandbox. CI installs Chromium; remote CI is not yet run."
+      "implementation_status": "static_and_http_checks_pass_browser_suite_blocked_by_missing_chromium",
+      "implementation_update": "Local lint (0 errors/49 warnings), 8/8 typechecks, 6/6 unit tests, and all four Next builds passed. HTTP checks returned 200 for Academy home, courses, register, library and liveness; registration paused content and page fallbacks were observed in server-rendered HTML. Playwright liveness test passed, but 8 browser tests could not launch because Chromium is absent; browser CDN download failed with ECONNRESET."
     },
     {
       "id": "OPS-02",
@@ -206,8 +206,8 @@
       "permissions": "Infra/Supabase provider owners and incident/security leads.",
       "effort": "5-10 engineer-days",
       "production_change_made": false,
-      "implementation_status": "partial_source_work_host_rehearsal_pending",
-      "implementation_update": "Health checks, deployment health gates and rollback script are prepared. No Docker rehearsal, backup/restore drill, monitoring or alert verification has occurred."
+      "implementation_status": "academy_only_source_release_prepared_host_and_rollback_unverified",
+      "implementation_update": "Deploy/update/rollback scripts now default to Academy with target/service-specific state; shell syntax passed. No Docker/Compose binary or server access is available, so image, health, rollback, and resource-limit behavior are not validated."
     },
     {
       "id": "UX-01",
@@ -221,8 +221,8 @@
       "permissions": "Product owner and frontend maintainer.",
       "effort": "3-6 engineer-days",
       "production_change_made": false,
-      "implementation_status": "partial_pending_validation",
-      "implementation_update": "Auth/library errors and health endpoints were addressed; APK download now requires a configured HTTPS URL instead of falling back to a hard-coded production Supabase object. Browser smoke checks are added but UI/E2E remain unrun in Chromium."
+      "implementation_status": "targeted_academy_states_added_http_smoke_partial",
+      "implementation_update": "Academy registration/enrollment is fail-closed by default; course pages expose retry/contact fallbacks, and public library reads are restricted to free resources. Static/HTTP checks pass; responsive visual/browser behavior remains unverified because Chromium could not be installed."
     },
     {
       "id": "API-01",
@@ -236,8 +236,8 @@
       "permissions": "App/API maintainer and security tester in isolated environment.",
       "effort": "2-4 engineer-days",
       "production_change_made": false,
-      "implementation_status": "implemented_pending_tests",
-      "implementation_update": "Attendance scan route input/query validation was hardened in source; authorization, parser and replay/negative tests remain unrun."
+      "implementation_status": "public_reads_restricted_and_enrollment_disabled_pending_rpc",
+      "implementation_update": "Academy source now limits public library queries to free items and removes the public course-detail enrollment action. Read-only Supabase inspection found `public.enroll_current_student(uuid)` absent, so online enrollment remains paused. No production writes or schema changes."
     },
     {
       "id": "HEALTH-01",
@@ -251,8 +251,8 @@
       "permissions": "App maintainer and operations owner.",
       "effort": "1-3 engineer-days",
       "production_change_made": false,
-      "implementation_status": "implemented_pending_validation",
-      "implementation_update": "Sanitized liveness routes added for all four apps and Academy Supabase health route updated. No deployed service/readiness probe validation."
+      "implementation_status": "local_liveness_and_http_route_verified_remote_backend_unverified",
+      "implementation_update": "Academy `/api/health/live` returned HTTP 200 with an OK payload in a local production-server smoke. Academy home/courses/register/library routes returned HTTP 200. No production host/backend or remote health canary was contacted."
     },
     {
       "id": "UX-02",
@@ -266,8 +266,8 @@
       "permissions": "Frontend QA and accessibility reviewer.",
       "effort": "3-6 engineer-days",
       "production_change_made": false,
-      "implementation_status": "browser_accessibility_pending",
-      "implementation_update": "Playwright UI/mobile checks were attempted; browser execution blocked by missing Chromium. No accessibility audit has run."
+      "implementation_status": "mobile_coverage_added_not_run_without_browser",
+      "implementation_update": "Playwright smoke cases now include three 375px viewport routes and local-image decoding. They were not executed because the Chromium binary is missing and browser CDN access failed. No accessibility audit performed."
     },
     {
       "id": "GOV-01",

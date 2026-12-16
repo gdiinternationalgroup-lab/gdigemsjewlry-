@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MapPin, Phone } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
+import { AdmissionsLink } from "@/components/AdmissionsLink";
 
 export default function PortalLayout({
   children,
@@ -124,12 +125,9 @@ export default function PortalLayout({
                 <span>admissions@gdigems.lk</span>
               </li>
             </ul>
-            <Link
-              href="/register"
-              className="btn-gem-red !px-5 !py-3 !text-xs"
-            >
+            <AdmissionsLink className="btn-gem-red !px-5 !py-3 !text-xs">
               Register Now →
-            </Link>
+            </AdmissionsLink>
           </div>
         </div>
 

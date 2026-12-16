@@ -30,6 +30,7 @@ export default defineConfig({
     env: {
       NEXT_PUBLIC_SUPABASE_URL: "",
       NEXT_PUBLIC_SUPABASE_ANON_KEY: "",
+      NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION: "false",
       GDI_E2E_DIST_DIR: ".next-e2e",
     },
   })),

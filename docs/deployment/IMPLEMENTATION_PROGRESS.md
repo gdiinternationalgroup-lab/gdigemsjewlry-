@@ -1,6 +1,6 @@
-# Command 03 — Implementation progress
+# Implementation progress
 
-Updated: 2026-12-04 (UTC)
+Updated: 2026-12-04 (UTC); see the appended Command 06 section for the current validation record.
 Current branch: `arena/51e885e6-gdigemsjewlry`
 Audit/implementation PR: #23 — OPEN, unmerged (implementation and Command 05 preflight/template are on the active branch; CI failed at Playwright browser installation; see Command 05 report)
 
@@ -64,4 +64,14 @@ Repository-only Command 05 additions: `deploy/scripts/server-readonly-preflight.
 
 Automated results discovered on PR #23: `npm ci` and `npm audit` passed, but GitHub CI failed at `npx playwright install --with-deps chromium` (test/build command skipped); the full log could not be retrieved from this sandbox. Cloudflare Workers Build reported failure. Netlify marked Academy and Master OS PR previews ready at the public Netlify preview URLs listed in the Command 05 report. Their access controls were not verifiable; owner should restrict/disable these previews until public exposure is authorized. These checks do not constitute a CEYTEQ deployment or production recovery.
 
-DNS: no server IP/approved hostname was available. Do not create records. After owner verification, proposed record is `A gdi.ceyteq.online -> <verified existing server IPv4>`, TTL 300 seconds; a verified owner-controlled CNAME target is an alternative. Current owner action is to identify the existing VM in Hetzner Console and run the safe preflight via authorized SSH. Do not send SSH private keys, passwords or cloud tokens through chat.
+DNS: no server IP/approved hostname was available. Do not create records. After owner verification, proposed record is `A gdilk.ceyteq.online -> <verified existing server IPv4>`, TTL 300 seconds; a verified owner-controlled CNAME target is an alternative. Current owner action is to identify the existing VM in Hetzner Console and run the safe preflight via authorized SSH. Do not send SSH private keys, passwords or cloud tokens through chat.
+
+## COMMAND 06 — Academy recovery and local verification (2026-12-04 UTC)
+
+**Current status: Production NO-GO; staging NOT READY.** Latest evidence and release blockers are recorded in [`docs/handover/2026-12-04-command06-handover.md`](../handover/2026-12-04-command06-handover.md). The owner-provided host `ubuntu-4gb-hel1-2` / `77.42.76.185` and hostname `gdilk.ceyteq.online` remain unverified; no SSH/server contact, DNS/proxy/firewall change or deployment occurred.
+
+The Academy worktree now fails closed for public registration/enrollment, filters public library reads to free resources, adds query error/retry paths, and changes Compose/deploy scripts to target Academy by default. Master OS, Shop and Service Hub remain opt-in and untouched at runtime. Production `send-registration-email` remains JWT-disabled; the expected enrollment/rate-limit RPCs remain absent. Registration must stay off and no backend write/migration is approved.
+
+Latest local verification: `npm ci` passed (0 audit vulnerabilities, but ESLint peer conflicts); lint passed with 0 errors/49 warnings; typecheck 8/8; unit tests 6/6; all four standard Next.js production builds passed; deployment shell syntax and `git diff --check` passed. Local production HTTP smoke returned 200 for Academy home, courses, register, library and liveness; registration was paused. Playwright liveness passed, but eight browser tests could not launch without Chromium; browser CDN download failed with TLS `ECONNRESET`. Course/library hydration, mobile visuals, image decoding and accessibility remain unverified. Docker/Compose is unavailable, so deployment scripts/Compose profiles/image/health/rollback are unvalidated. Earlier PR CI still failed at browser installation and GitHub log retrieval returned EOF; edited CI is unverified. See 19-item `docs/audit/issue-register.json` for issue-level updates.
+
+PR #23 remains open and unmerged. Do not merge to `main`, disable existing workflows, deploy, cut over DNS, or claim host validation. Next safe gates: obtain browser-capable CI evidence, validate Compose in an isolated environment, and secure owner/DBA approval plus synthetic Supabase staging before any release operation.

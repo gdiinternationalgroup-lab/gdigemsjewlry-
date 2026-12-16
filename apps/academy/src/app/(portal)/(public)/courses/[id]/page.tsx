@@ -2,7 +2,6 @@
 
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -20,6 +19,7 @@ import {
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { Badge } from "@gdi/ui";
 import { getCourseImage } from "@/components/CourseCard";
+import { AdmissionsLink } from "@/components/AdmissionsLink";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -30,115 +30,111 @@ export default function CourseDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const router = useRouter();
   const { user } = useSupabaseAuth();
 
   const [course, setCourse] = useState<Course | null>(null);
   const [classes, setClasses] = useState<OnlineClass[]>([]);
-  const [enrolled, setEnrolled] = useState(false);
+  const [enrollmentStatus, setEnrollmentStatus] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [enrolling, setEnrolling] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+
     if (!isSupabaseConfigured()) {
+      setLoadError(true);
       setLoading(false);
-      return;
+      return () => {
+        cancelled = true;
+      };
     }
 
     const supabase = createBrowserSupabaseClient();
     async function load() {
-      const decoded = decodeURIComponent(id);
-      const query = supabase.from("courses").select("*");
-      const { data: courseRow } = UUID_REGEX.test(decoded)
-        ? await query.eq("id", decoded).maybeSingle()
-        : await query.eq("slug", decoded).maybeSingle();
+      setLoading(true);
+      setLoadError(false);
+      setCourse(null);
+      setClasses([]);
+      setEnrollmentStatus(null);
 
-      setCourse(courseRow ?? null);
+      try {
+        const courseQuery = supabase
+          .from("courses")
+          .select("*")
+          .eq("is_active", true);
+        const { data: courseRow, error: courseError } = UUID_REGEX.test(id)
+          ? await courseQuery.eq("id", id).maybeSingle()
+          : await courseQuery.eq("slug", id).maybeSingle();
 
-      if (courseRow && user) {
-        const [{ data: studentRow }, { data: classRows }] = await Promise.all([
-          supabase
-            .from("students")
-            .select("id")
-            .eq("profile_id", user.id)
-            .maybeSingle(),
-          supabase
+        if (courseError) throw courseError;
+        if (cancelled) return;
+        setCourse(courseRow ?? null);
+
+        if (!courseRow || !user) return;
+
+        const { data: studentRow } = await supabase
+          .from("students")
+          .select("id")
+          .eq("profile_id", user.id)
+          .maybeSingle();
+        if (!studentRow || cancelled) return;
+
+        const { data: enrollmentRow } = await supabase
+          .from("enrollments")
+          .select("id,status")
+          .eq("student_id", studentRow.id)
+          .eq("course_id", courseRow.id)
+          .maybeSingle();
+        if (cancelled) return;
+
+        const status = enrollmentRow?.status ?? null;
+        setEnrollmentStatus(status);
+        if (status === "active") {
+          const { data: classRows } = await supabase
             .from("online_classes")
             .select("*")
             .eq("course_id", courseRow.id)
-            .order("scheduled_at", { ascending: true }),
-        ]);
-
-        setClasses(classRows ?? []);
-
-        if (studentRow) {
-          const { data: enrollmentRow } = await supabase
-            .from("enrollments")
-            .select("id")
-            .eq("student_id", studentRow.id)
-            .eq("course_id", courseRow.id)
-            .maybeSingle();
-          setEnrolled(Boolean(enrollmentRow));
+            .order("scheduled_at", { ascending: true });
+          if (!cancelled) setClasses(classRows ?? []);
         }
+      } catch {
+        if (!cancelled) setLoadError(true);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-
-      setLoading(false);
     }
 
     void load();
-  }, [id, user]);
+    return () => {
+      cancelled = true;
+    };
+  }, [id, user, reload]);
 
-  async function handleEnroll() {
-    if (!course) return;
-    if (!user) {
-      router.push(
-        `/register?course=${encodeURIComponent(course.slug ?? course.id)}`
-      );
-      return;
-    }
-
-    setEnrolling(true);
-    setMessage(null);
-
-    try {
-      const supabase = createBrowserSupabaseClient();
-      const { data: studentRow } = await supabase
-        .from("students")
-        .select("id")
-        .eq("profile_id", user.id)
-        .maybeSingle();
-
-      if (!studentRow) {
-        setMessage(
-          "Student record not found on your account. Register with a student account to enroll."
-        );
-        return;
-      }
-
-      const { error } = await supabase.from("enrollments").insert({
-        student_id: studentRow.id,
-        course_id: course.id,
-        status: "active",
-      });
-
-      if (error) {
-        setMessage(error.message);
-      } else {
-        setEnrolled(true);
-        setMessage(
-          "Successfully enrolled! View your course and QR pass in your Student Portal."
-        );
-      }
-    } finally {
-      setEnrolling(false);
-    }
-  }
 
   if (loading) {
     return (
       <div className="mx-auto max-w-4xl px-6 py-20 text-center font-body text-sm text-steel">
         Loading program details…
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="mx-auto max-w-2xl space-y-5 px-6 py-20 text-center">
+        <h1 className="font-display text-2xl font-bold text-nearblack">
+          Course information is temporarily unavailable
+        </h1>
+        <p className="font-body text-sm text-steel">
+          The public course catalog could not be reached. Please retry or contact Admissions.
+        </p>
+        <div className="flex justify-center gap-3">
+          <button type="button" onClick={() => setReload((value) => value + 1)} className="btn-gem-blue">
+            Retry
+          </button>
+          <a href="mailto:admissions@gdigems.lk" className="btn-ghost">Contact Admissions</a>
+        </div>
       </div>
     );
   }
@@ -217,7 +213,7 @@ export default function CourseDetailPage({
                 </div>
               </div>
 
-              {enrolled && classes.length > 0 ? (
+              {enrollmentStatus === "active" && classes.length > 0 ? (
                 <div className="space-y-3 rounded-2xl border border-sapphire/30 bg-sapphire-crystal/60 p-6">
                   <div className="flex items-center gap-2 text-sapphire-deep">
                     <Video className="h-4 w-4" />
@@ -280,7 +276,7 @@ export default function CourseDetailPage({
                     Program Admissions
                   </span>
                   <p className="font-display text-lg font-bold text-nearblack">
-                    2026 Academic Intake Open
+                    Current Academic Intake
                   </p>
                 </div>
               </div>
@@ -312,43 +308,34 @@ export default function CourseDetailPage({
                 </div>
               </dl>
 
-              {message ? (
-                <div className="rounded-xl border border-sapphire/30 bg-sapphire-crystal p-3.5 font-body text-xs text-sapphire-deep">
-                  {message}
-                </div>
-              ) : null}
-
-              {enrolled ? (
+              {enrollmentStatus === "active" ? (
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-50 px-4 py-3 font-body text-xs font-bold text-emerald-700">
                     <CheckCircle2 className="h-4 w-4" />
-                    <span>Registered in this program</span>
+                    <span>Enrolled in this program</span>
                   </div>
                   <Link href="/student" className="btn-gem-blue w-full">
                     Open Student Portal →
                   </Link>
                 </div>
+              ) : enrollmentStatus === "pending" ? (
+                <div role="status" className="rounded-xl border border-amber-500/30 bg-amber-50 px-4 py-3 font-body text-xs font-semibold text-amber-800">
+                  Application received and awaiting staff review.
+                </div>
               ) : (
-                <button
-                  type="button"
-                  disabled={enrolling}
-                  onClick={handleEnroll}
+                <AdmissionsLink
+                  href={`/register?course=${encodeURIComponent(course.slug ?? course.id)}`}
                   className="btn-gem-red w-full"
                 >
                   <GraduationCap className="h-4 w-4" />
-                  <span>
-                    {enrolling
-                      ? "Submitting Application…"
-                      : user
-                        ? "Apply for Program"
-                        : "Apply for Admission"}
-                  </span>
-                </button>
+                  <span>Contact Admissions</span>
+                </AdmissionsLink>
               )}
 
               <p className="font-body text-xs leading-relaxed text-steel">
-                Includes official Student QR Attendance ID, Digital Gemmology
-                Library access, and laboratory bench allocation.
+                Admission and student-service availability are confirmed by GDI.
+                Online enrollment remains paused unless the verified application
+                workflow is explicitly enabled.
               </p>
             </div>
           </aside>

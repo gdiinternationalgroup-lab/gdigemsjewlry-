@@ -89,6 +89,7 @@ jobs:
             NEXT_PUBLIC_SUPABASE_URL=${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
             NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
             NEXT_PUBLIC_COMPANION_APK_URL=${{ vars.NEXT_PUBLIC_COMPANION_APK_URL }}
+            NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION=false
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 

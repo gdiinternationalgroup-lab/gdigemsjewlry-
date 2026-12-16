@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { QrCode, UserPlus } from "lucide-react";
 import { useSupabaseAuth } from "@gdi/auth";
 import { GdiLogo } from "@gdi/ui";
+import { AdmissionsLink } from "@/components/AdmissionsLink";
 
 const NAV_ITEMS = [
   { href: "/courses", label: "Courses" },
@@ -70,13 +71,10 @@ export function Navbar() {
               >
                 Login
               </Link>
-              <Link
-                href="/register"
-                className="btn-gem-red !px-5 !py-2.5 !text-xs"
-              >
+              <AdmissionsLink className="btn-gem-red !px-5 !py-2.5 !text-xs">
                 <UserPlus className="h-3.5 w-3.5" />
                 <span>Register</span>
-              </Link>
+              </AdmissionsLink>
             </>
           )}
         </div>
