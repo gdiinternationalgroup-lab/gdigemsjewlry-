@@ -34,3 +34,7 @@ Public browser keys: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 ## Current readiness
 
 Repository can build/run under Node, but no self-host config, process manager, reverse proxy, firewall, monitoring, backup, rollback or capacity evidence exists. Current rating: **architecture-compatible but operations-unready**. No host provisioned or changes performed.
+
+## Implementation follow-up (2026-12-04)
+
+A repository deployment package now exists under `deploy/` with four Next.js standalone containers, Compose overlays, Nginx templates, health checks, environment templates and deploy/preflight/install/update/rollback scripts. CI workflow integration is prepared. This supersedes the earlier statement that no self-host config existed in the repository, but it does **not** establish host readiness: no CEYTEQ access, Docker runtime test, proxy/TLS validation, isolated staging deploy, monitoring, backup/restore drill or capacity benchmark is available. See `docs/deployment/IMPLEMENTATION_PROGRESS.md` for evidence and owner gates.

@@ -1,0 +1,118 @@
+# TEMPLATE ONLY. Replace all example.invalid names and TLS certificate paths after owner approval.
+# Include this file inside the existing Nginx http{} context. Do not replace the server's main nginx.conf.
+# Add the following once to the existing http{} context if a `gdi_staff` zone is not already defined:
+#   limit_req_zone $binary_remote_addr zone=gdi_staff:10m rate=12r/s;
+
+map $http_upgrade $gdi_connection_upgrade {
+  default upgrade;
+  ''      close;
+}
+
+upstream gdi_academy { server 127.0.0.1:13000; keepalive 32; }
+upstream gdi_master_os { server 127.0.0.1:13001; keepalive 16; }
+upstream gdi_shop { server 127.0.0.1:13002; keepalive 16; }
+upstream gdi_service_hub { server 127.0.0.1:13003; keepalive 16; }
+
+server {
+  listen 80;
+  server_name academy.example.invalid master.example.invalid shop.example.invalid services.example.invalid;
+  return 308 https://$host$request_uri;
+}
+
+server {
+  listen 443 ssl http2;
+  server_name academy.example.invalid;
+  ssl_certificate /etc/letsencrypt/live/academy.example.invalid/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/academy.example.invalid/privkey.pem;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  add_header Strict-Transport-Security "max-age=31536000" always;
+  client_max_body_size 20m;
+  limit_req zone=gdi_staff burst=40 nodelay;
+  location / {
+    proxy_pass http://gdi_academy;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $gdi_connection_upgrade;
+    proxy_buffering off;
+    proxy_read_timeout 90s;
+  }
+}
+
+server {
+  listen 443 ssl http2;
+  server_name master.example.invalid;
+  ssl_certificate /etc/letsencrypt/live/master.example.invalid/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/master.example.invalid/privkey.pem;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  add_header Strict-Transport-Security "max-age=31536000" always;
+  client_max_body_size 5m;
+  # Defense in depth in addition to app roles, Supabase RLS and enforced MFA.
+  # Owner must create this password file securely before enabling the server block.
+  auth_basic "GDI staff only";
+  auth_basic_user_file /etc/nginx/gdi-master-os.htpasswd;
+  limit_req zone=gdi_staff burst=20 nodelay;
+  location / {
+    proxy_pass http://gdi_master_os;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $gdi_connection_upgrade;
+    proxy_buffering off;
+    proxy_read_timeout 90s;
+  }
+}
+
+server {
+  listen 443 ssl http2;
+  server_name shop.example.invalid;
+  ssl_certificate /etc/letsencrypt/live/shop.example.invalid/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/shop.example.invalid/privkey.pem;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  add_header Strict-Transport-Security "max-age=31536000" always;
+  limit_req zone=gdi_staff burst=40 nodelay;
+  location / {
+    proxy_pass http://gdi_shop;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $gdi_connection_upgrade;
+    proxy_buffering off;
+    proxy_read_timeout 90s;
+  }
+}
+
+server {
+  listen 443 ssl http2;
+  server_name services.example.invalid;
+  ssl_certificate /etc/letsencrypt/live/services.example.invalid/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/services.example.invalid/privkey.pem;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  add_header Strict-Transport-Security "max-age=31536000" always;
+  limit_req zone=gdi_staff burst=40 nodelay;
+  location / {
+    proxy_pass http://gdi_service_hub;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $gdi_connection_upgrade;
+    proxy_buffering off;
+    proxy_read_timeout 90s;
+  }
+}

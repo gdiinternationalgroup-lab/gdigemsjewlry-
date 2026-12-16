@@ -15,3 +15,9 @@ major_version = 17
 enabled = true
 site_url = "http://localhost:3000"
 enable_signup = true
+
+[functions.generate-student-qr]
+verify_jwt = true
+
+[functions.send-registration-email]
+verify_jwt = true

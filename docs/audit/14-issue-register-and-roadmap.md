@@ -1,5 +1,8 @@
 # 14 — Issue register summary සහ remaining-work roadmap
 
+> **Implementation update (2026-12-04):** The 19-item JSON register remains the source of truth. Each issue now has `implementation_status` and an implementation note. Source work is local and must not be confused with a hosted fix: there have been no production Supabase writes/deployments, no CEYTEQ deployment, and no production traffic/DNS changes. Current verification and owner gates are in [`docs/handover/2026-12-04-implementation-handover.md`](../handover/2026-12-04-implementation-handover.md).
+
+
 Machine-readable full issue list: [`issue-register.json`](issue-register.json). Severity distinguishes confirmed code/config fact from unverified impact. Effort uses approximate engineer-days, excludes owner approval/platform support delays.
 
 ## Priority 0 — Contain/high confidence (0–2 weeks)

@@ -10,7 +10,7 @@ export default function ServiceHubPage() {
           <SectionHeader
             eyebrow="GDI Service Hub"
             title="Gem Testing, Certification, Lapidary & Overseas Shows"
-            description="Connected to the shared Supabase project 'GDI Gem and Jewelry Academy' with service_requests, events, and event_bookings provisioned."
+            description="Service information preview only. Service requests, booking, quotations, payment and request tracking are not available until a separately approved Phase 2 release."
           />
         </div>
       </section>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogIn } from "lucide-react";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
+import { safeLocalRedirect } from "@gdi/supabase";
 import { Badge } from "@gdi/ui";
 
 export default function LoginPage() {
@@ -27,14 +28,14 @@ export default function LoginPage() {
       });
 
       if (signInError) {
-        setError(signInError.message);
+        setError("Unable to sign in. Check your details or retry shortly.");
         return;
       }
 
-      router.push("/student");
+      router.replace(safeLocalRedirect(new URLSearchParams(window.location.search).get("next"), "/student"));
       router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to sign in.");
+    } catch {
+      setError("Unable to sign in. Check your details or retry shortly.");
     } finally {
       setLoading(false);
     }
@@ -87,6 +88,8 @@ export default function LoginPage() {
               className="w-full rounded-xl border border-sapphire/20 bg-white px-3.5 py-2.5 font-body text-sm text-nearblack placeholder-steel/60 focus:border-sapphire focus:outline-none"
             />
           </div>
+
+          <p className="text-right text-xs"><Link href="/forgot-password" className="font-semibold text-sapphire hover:underline">Forgot password?</Link></p>
 
           {error ? (
             <div className="rounded-xl border border-cherry/30 bg-cherry/10 p-3.5 font-body text-xs font-semibold text-cherry">

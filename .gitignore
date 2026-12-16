@@ -5,9 +5,12 @@ node_modules
 
 # Testing & Coverage
 coverage
+playwright-report
+test-results
 
 # Next.js / Turborepo / Build outputs
 .next
+.next-e2e
 out
 build
 dist
@@ -34,3 +37,4 @@ yarn-error.log*
 *.pem
 *.tsbuildinfo
 next-env.d.ts
+apps/*/AGENTS.md

@@ -6,7 +6,7 @@
     "dev": "next dev --hostname 0.0.0.0 --port 3001",
     "build": "next build",
     "start": "next start --hostname 0.0.0.0 --port 3001",
-    "lint": "next lint",
+    "lint": "eslint src",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -18,7 +18,7 @@
     "@gdi/ui": "*",
     "html5-qrcode": "^2.3.8",
     "lucide-react": "^0.468.0",
-    "next": "^15.3.3",
+    "next": "16.5.2",
     "qrcode.react": "^4.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

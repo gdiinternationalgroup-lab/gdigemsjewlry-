@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CheckCircle2, QrCode, XCircle } from "lucide-react";
+import { useSupabaseAuth } from "@gdi/auth";
 import type { Profile, Student, StudentStatus } from "@gdi/supabase";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { Badge, SectionHeader } from "@gdi/ui";
@@ -11,16 +12,20 @@ interface StudentWithProfile extends Student {
 }
 
 export default function MasterOsStudentsPage() {
+  const { profile: currentProfile } = useSupabaseAuth();
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [savingStudentId, setSavingStudentId] = useState<string | null>(null);
   const [students, setStudents] = useState<StudentWithProfile[]>([]);
   const [loading, setLoading] = useState(true);
 
   async function loadStudents() {
     const supabase = createBrowserSupabaseClient();
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("students")
       .select("*, profiles(*)")
       .order("enrolled_at", { ascending: false });
 
+    if (error) setActionError("Student list could not be refreshed.");
     setStudents((data as StudentWithProfile[]) ?? []);
     setLoading(false);
   }
@@ -30,17 +35,43 @@ export default function MasterOsStudentsPage() {
   }, []);
 
   async function updateStatus(studentId: string, status: StudentStatus) {
-    const supabase = createBrowserSupabaseClient();
-    await supabase.from("students").update({ status }).eq("id", studentId);
-    await loadStudents();
+    if (currentProfile?.role !== "admin") {
+      setActionError("Only an administrator may approve or reject a student.");
+      return;
+    }
+    setActionError(null);
+    setSavingStudentId(studentId);
+    try {
+      const supabase = createBrowserSupabaseClient();
+      const { error } = await supabase.from("students").update({ status }).eq("id", studentId);
+      if (error) throw error;
+      await loadStudents();
+    } catch {
+      setActionError("Student status could not be changed. Check administrator access.");
+    } finally {
+      setSavingStudentId(null);
+    }
   }
 
   async function regenerateQr(studentId: string) {
-    const supabase = createBrowserSupabaseClient();
-    await supabase.functions.invoke("generate-student-qr", {
-      body: { student_id: studentId },
-    });
-    await loadStudents();
+    if (currentProfile?.role !== "admin") {
+      setActionError("Only an administrator may issue a pass for another student.");
+      return;
+    }
+    setActionError(null);
+    setSavingStudentId(studentId);
+    try {
+      const supabase = createBrowserSupabaseClient();
+      const { error } = await supabase.functions.invoke("generate-student-qr", {
+        body: { student_id: studentId },
+      });
+      if (error) throw error;
+      await loadStudents();
+    } catch {
+      setActionError("Secure pass could not be generated. Check the staged function and migration.");
+    } finally {
+      setSavingStudentId(null);
+    }
   }
 
   return (
@@ -50,6 +81,8 @@ export default function MasterOsStudentsPage() {
         title="Students & Admission Approvals"
         description="Inspect registered students, approve or reject admission status, and generate cloud QR passes."
       />
+
+      {actionError ? <p role="alert" className="rounded-xl border border-cherry/30 bg-cherry/10 p-4 font-body text-xs font-semibold text-cherry">{actionError}</p> : null}
 
       {loading ? (
         <div className="gem-card p-10 text-center font-body text-sm text-steel">
@@ -85,7 +118,7 @@ export default function MasterOsStudentsPage() {
                   </td>
                   <td className="px-5 py-4 font-mono text-xs text-sapphire-deep">
                     <div>{st.student_id_number}</div>
-                    <div className="text-steel">{st.qr_code || "—"}</div>
+                    <div className="text-steel">{st.qr_code ? "Private pass generated" : "Pass not generated"}</div>
                   </td>
                   <td className="px-5 py-4 text-xs text-nearblack">
                     {st.profiles?.phone || "—"}
@@ -107,6 +140,7 @@ export default function MasterOsStudentsPage() {
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"
+                        disabled={currentProfile?.role !== "admin" || savingStudentId !== null}
                         onClick={() => updateStatus(st.id, "active")}
                         className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/20"
                       >
@@ -114,6 +148,7 @@ export default function MasterOsStudentsPage() {
                       </button>
                       <button
                         type="button"
+                        disabled={currentProfile?.role !== "admin" || savingStudentId !== null}
                         onClick={() => updateStatus(st.id, "rejected")}
                         className="inline-flex items-center gap-1 rounded-lg border border-cherry/30 bg-cherry/10 px-2.5 py-1.5 text-xs font-semibold text-cherry hover:bg-cherry/20"
                       >
@@ -121,6 +156,7 @@ export default function MasterOsStudentsPage() {
                       </button>
                       <button
                         type="button"
+                        disabled={currentProfile?.role !== "admin" || savingStudentId !== null}
                         onClick={() => regenerateQr(st.id)}
                         className="inline-flex items-center gap-1 rounded-lg border border-sapphire/30 bg-sapphire-crystal px-2.5 py-1.5 text-xs font-semibold text-sapphire-deep hover:bg-sapphire/15"
                       >

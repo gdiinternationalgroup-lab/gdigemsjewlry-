@@ -47,3 +47,9 @@ GO only when: (a) owner confirms live stack; (b) Supabase health resolved and re
 ## Audit boundary and artifact integrity
 
 No production deployment, DNS update, credentials change, database write/migration/reset/seed, email/message/payment, real auth-user creation or row deletion occurred. This report itself does not authorize any changes. Documentation PR must remain open and unmerged until user review.
+
+## Implementation follow-up — 2026-12-04
+
+The original score and evidence snapshot above describe the audit baseline and must not be read as a current verification report. Since that snapshot, source-side lint/typecheck/unit coverage, four-app builds, a liveness check, deployment package and security drafts were added. Prior recorded verification is lint 0 errors/49 warnings, typecheck 8/8, unit tests 6/6, npm audit high threshold 0 vulnerabilities, builds 4/4, and one Playwright liveness test; the results were not rerun in this continuation. Full browser/accessibility tests and CEYTEQ runtime validation remain outstanding.
+
+**Current decision remains NO-GO for production; staging is not yet executable.** Read-only hosted checks performed 2026-12-04 confirm 17 public tables have RLS enabled (not FORCE), public `student-qrs` and `library-content` buckets, 36 public/storage policies, active `send-registration-email` with JWT verification disabled, a 6-character password minimum and migration/schema drift (including missing hosted `library_items.course_id`). Realtime is marked `ACTIVE_HEALTHY` while its detail says database and replication disconnected. No live configuration, data, functions or DNS were changed. Staging requires DBA/security/provider/CEYTEQ owner actions documented in `docs/deployment/IMPLEMENTATION_PROGRESS.md`.

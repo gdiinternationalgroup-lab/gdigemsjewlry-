@@ -1,0 +1,73 @@
+# GDI own-server deployment package
+
+This package runs the existing four Next.js applications on a CEYTEQ-owned Linux host. Supabase remains the existing hosted backend: this setup neither installs/replaces PostgreSQL nor migrates, resets, seeds, or changes Supabase. There is no GitHub Pages runtime and Cloudflare is optional DNS/CDN only.
+
+**Status: prepared, not server-validated or production-authorized.** No image has been deployed from this workspace. Do not use the production template for a staging test. The staging project must be isolated and contain synthetic data.
+
+## Architecture
+
+- Four independent Node 22 standalone Next.js containers: Academy (3000), Master OS (3001), Shop (3002), Service Hub (3003).
+- Docker Compose binds only to loopback ports 13000–13003 by default (staging overlay 13100–13103). No app container port is exposed publicly; the pre-existing reverse proxy forwards TLS traffic to loopback.
+- Per-container read-only filesystem, non-root Node user, dropped Linux capabilities, no-new-privileges, bounded CPU/RAM/PIDs/logs, writable temporary `/tmp` and Next cache tmpfs only.
+- No database, Supabase, Redis, mail, or payment container. Supabase URL/public anon key are Next build-time public configuration, never service-role credentials.
+- Health check uses each app's `/api/health/live` liveness route. The Academy Supabase diagnostic endpoint is not the container liveness check.
+- Named Compose projects/networks distinguish staging and production. The scripts do not prune Docker, alter firewall/DNS, modify Nginx, or run SQL/migrations.
+
+## Before any staging deployment
+
+1. **Owner preflight on CEYTEQ is required.** Confirm the host, OS/architecture (workflow image currently targets `linux/amd64`), Docker Engine/Compose v2, disk/RAM/CPU, outbound HTTPS to GitHub Container Registry and the existing Supabase project, and who owns the current reverse proxy. Inspect existing containers, networks, ports, Nginx include mechanism, firewall, TLS and DNS before changing anything. Do not stop, replace, reload or overwrite existing CEYTEQ client services/config.
+2. Confirm with the Supabase owner that there is a separate staging Supabase project/database with synthetic data, Auth redirect URLs, MFA settings and required Edge Function configuration. A staging project URL/key is required. Production Supabase cannot be used as a staging substitute.
+3. Create a dedicated unprivileged deploy account and an isolated GitHub Actions self-hosted runner for this repository only, labeled `gdi-deploy`. Keep the runner out of PR workflows. It requires Docker access; Docker group membership is effectively root-equivalent. Owner must approve the security boundary, keep it patched, restrict runner registration/use to trusted maintainers and main-branch release jobs, and ensure it cannot reach unrelated client deployments.
+4. As the dedicated deploy account, run `GDI_DEPLOY_ROOT=/opt/gdi-ecosystem ./deploy/scripts/install.sh staging`. It only creates the owner-only shared directory and a placeholder `staging.env` if absent; it preserves an existing mode-0600 file. Edit that file with isolated staging values and confirm it remains mode `0600`. Do not copy production values into staging. For production, create `production.env` manually only after separate approval and use the current public anon/publishable key, never a service-role key.
+5. Configure GitHub repository **Environments** `staging` and `production` with variables `GDI_DEPLOY_ROOT=/opt/gdi-ecosystem`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and (if needed) `NEXT_PUBLIC_COMPANION_APK_URL`. The workflow checks that URL/key match the target's protected host env file and that the GHCR prefix matches the repository before it logs in/deploys. Public Supabase anon/publishable keys are browser-visible by design; do not add service-role keys or SSH credentials. Set required reviewer protection on the `production` Environment before permitting workflow dispatch. The workflow uses short-lived `GITHUB_TOKEN`; no long-lived server SSH secret is required.
+6. Ensure the four GHCR packages `ghcr.io/gdiinternationalgroup-lab/gdigemsjewlry-academy`, `ghcr.io/gdiinternationalgroup-lab/gdigemsjewlry-master-os`, `ghcr.io/gdiinternationalgroup-lab/gdigemsjewlry-shop`, and `ghcr.io/gdiinternationalgroup-lab/gdigemsjewlry-service-hub` are private and the repository's job token has package read/write access. Runner login uses the workflow's temporary package-read token and logs out after deployment.
+7. Inspect `docker ps`, network inventory and occupied loopback ports before using the default project/network names and ports. If any collide with existing workloads, stop here and have the platform owner approve unique project/network/port values. `docker-compose.yml` uses fixed project-scoped service names and the deploy script deliberately does not use `--remove-orphans` or any prune command.
+8. Confirm the exact Nginx include mechanism with the existing proxy owner. Review `deploy/nginx/gdi.conf.template` (production ports) or `deploy/nginx/staging-gdi.conf.template` (isolated staging ports) and adapt names/certificate paths in a separate included site file only; use owner-approved staging hostnames/certificates and **never replace the server's main config**. The Master OS template has an additional Basic Auth gate (separate from app auth/MFA); provision a unique password file securely or remove/replace that control only with security-owner approval. Check the Nginx config with `nginx -t` before an owner-approved reload. Cloudflare may remain DNS/CDN, but is not a runtime requirement.
+
+## Exact read-only preflight command
+
+After the safe staging bootstrap above and after replacing placeholders with the isolated project values, run from a reviewed checkout as the deploy account:
+
+```bash
+GDI_DEPLOY_ROOT=/opt/gdi-ecosystem \
+GDI_DEPLOY_REPO="$PWD" \
+./deploy/scripts/preflight.sh staging
+```
+
+This checks Docker/Compose, the protected environment file and Compose syntax, then prints read-only host/container/network/port inventory where the host provides those utilities. It does not start/stop containers, touch the proxy/firewall, or contact/write Supabase. Do not run the production variant until separately authorized.
+
+## Deployment flow
+
+`.github/workflows/ci.yml` runs lint, typecheck, unit tests, builds and Playwright smoke tests on pull requests and `main` pushes. `.github/workflows/deploy.yml` independently runs the same full verification gate (plus audit) before building/publishing four environment-scoped immutable release tags (`<target>-<commit-sha>-<run-id>-<attempt>`) from `main`; push-to-main deploys staging only. A manual production deployment is available only from `main` and is gated by the GitHub `production` Environment reviewer rule that the repository owner must configure. The deploy job runs only on the dedicated self-hosted `gdi-deploy` runner.
+
+The `update.sh` wrapper calls the release deploy engine, which validates Compose configuration, pulls target-scoped immutable images, updates only the GDI Compose project, waits for all four health checks, and records the last successful tag. On failure it attempts to restore the prior recorded tag. `install.sh staging` initializes only a placeholder env file; `rollback.sh <target> <exact-release-tag>` performs an explicit owner-directed rollback through the same health gate. It leaves resources in place for diagnosis if rollback cannot be made healthy. It never runs Supabase CLI, SQL, migrations, seed files, or destructive Docker cleanup.
+
+Before creating the first CI deployment, the owner must place this repository checkout at a path available to the runner or use the checked-out workflow workspace as configured by the workflow; provision both environment files; verify package permissions; inspect image architectures; and prove the staging workflow/health route against isolated staging only.
+
+## Manual release/rollback (owner operated)
+
+On the isolated CEYTEQ runner with a reviewed checkout and correct protected env file:
+
+```bash
+GDI_DEPLOY_ROOT=/opt/gdi-ecosystem \
+GDI_DEPLOY_REPO="$PWD" \
+./deploy/scripts/update.sh staging staging-<40-char-sha>-<run-id>-<attempt>
+```
+
+The normal GitHub workflow also supplies a short-lived GHCR login. Manual use requires a pre-existing owner-approved GHCR login. A rollback uses the exact previously successful target-specific tag (target, full commit SHA, run ID and attempt):
+
+```bash
+GDI_DEPLOY_ROOT=/opt/gdi-ecosystem \
+GDI_DEPLOY_REPO="$PWD" \
+./deploy/scripts/rollback.sh staging <previously-healthy-staging-release-tag>
+```
+
+Production uses `production` in place of `staging` **only after explicit owner approval and required protected-environment approval**. Do not use `docker compose down`, `docker system prune`, or volume/network prune as rollback. Preserve logs and inspect `docker compose ps`/logs. Database rollback is separate and not included: no DB change is part of this deployment.
+
+## Known gates / limitations
+
+- CEYTEQ host, proxy, TLS, DNS, runner, capacity and connectivity are not accessible from this repository workspace; no host validation occurred.
+- Docker/Podman are not installed in this workspace, so no image build/start/rollback was tested here.
+- A real isolated Supabase staging project and server-owned redirect configuration have not been supplied; no live sign-in or RLS test was run.
+- The Compose runtime is an initial deployment package and requires review against the actual server's Compose version, Nginx version, memory/capacity, Next cache behavior and host security policy.
+- The Dockerfile and CI images have not yet completed builds; a successful source test run does not imply deployment readiness.

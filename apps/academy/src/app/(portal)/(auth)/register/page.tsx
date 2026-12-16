@@ -66,38 +66,38 @@ function RegisterFormInner() {
       });
 
       if (signUpError) {
-        setError(signUpError.message);
+        setError("Registration could not be completed. Check the information or retry shortly.");
         return;
       }
 
       if (data.session && data.user) {
-        const { data: studentRow } = await supabase
+        const { data: studentRow, error: studentLookupError } = await supabase
           .from("students")
           .select("*")
           .eq("profile_id", data.user.id)
           .maybeSingle();
 
-        if (studentRow && selectedCourseId) {
-          await supabase.from("enrollments").insert({
-            student_id: studentRow.id,
-            course_id: selectedCourseId,
-            status: "active",
-          });
+        if (studentLookupError || !studentRow) {
+          setError("Your account was created, but the student profile is not ready. Sign in later or contact support.");
+          return;
         }
 
-        if (studentRow) {
-          void supabase.functions.invoke("generate-student-qr", {
-            body: { student_id: studentRow.id },
+        if (selectedCourseId) {
+          const { error: enrollmentError } = await supabase.rpc("enroll_current_student", {
+            p_course_id: selectedCourseId,
           });
-          void supabase.functions.invoke("send-registration-email", {
-            body: {
-              email: email.trim(),
-              full_name: fullName.trim(),
-              student_code: studentRow.student_id_number,
-              qr_code: studentRow.qr_code,
-            },
-          });
+          if (enrollmentError) {
+            setError("Your account was created, but course enrollment is pending. Sign in and retry or contact support.");
+            return;
+          }
         }
+
+        const { error: qrError } = await supabase.functions.invoke("generate-student-qr", {
+          body: { student_id: studentRow.id },
+        });
+        if (qrError) setError("Account created. Generate your secure pass from the student dashboard.");
+        // Recipient and student identity are derived from the verified JWT on the function.
+        void supabase.functions.invoke("send-registration-email", { body: {} });
 
         router.push("/student");
         return;
@@ -107,8 +107,8 @@ function RegisterFormInner() {
         studentCode: "Generated automatically upon verification",
         emailConfirmationRequired: true,
       });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed.");
+    } catch {
+      setError("Registration could not be completed. Retry shortly or contact support.");
     } finally {
       setLoading(false);
     }
@@ -179,13 +179,15 @@ function RegisterFormInner() {
           />
         </div>
         <div>
-          <label className="mb-1.5 block font-body text-xs font-bold uppercase tracking-wider text-nearblack">
-            Password (min 6 chars)
+          <label htmlFor="registration-password" className="mb-1.5 block font-body text-xs font-bold uppercase tracking-wider text-nearblack">
+            Password (12+ characters)
           </label>
           <input
+            id="registration-password"
             type="password"
+            autoComplete="new-password"
             required
-            minLength={6}
+            minLength={12}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"

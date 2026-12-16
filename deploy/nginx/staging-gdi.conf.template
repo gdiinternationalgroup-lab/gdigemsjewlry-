@@ -1,0 +1,118 @@
+# TEMPLATE ONLY. Replace all example.invalid names and TLS certificate paths after owner approval.
+# Include this file inside the existing Nginx http{} context. Do not replace the server's main nginx.conf.
+# Add the following once to the existing http{} context if a `gdi_staging_staff` zone is not already defined:
+#   limit_req_zone $binary_remote_addr zone=gdi_staging_staff:10m rate=12r/s;
+
+map $http_upgrade $gdi_staging_connection_upgrade {
+  default upgrade;
+  ''      close;
+}
+
+upstream gdi_staging_academy { server 127.0.0.1:13100; keepalive 32; }
+upstream gdi_staging_master_os { server 127.0.0.1:13101; keepalive 16; }
+upstream gdi_staging_shop { server 127.0.0.1:13102; keepalive 16; }
+upstream gdi_staging_service_hub { server 127.0.0.1:13103; keepalive 16; }
+
+server {
+  listen 80;
+  server_name staging-academy.example.invalid staging-master.example.invalid staging-shop.example.invalid staging-services.example.invalid;
+  return 308 https://$host$request_uri;
+}
+
+server {
+  listen 443 ssl http2;
+  server_name staging-academy.example.invalid;
+  ssl_certificate /etc/letsencrypt/live/staging-academy.example.invalid/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/staging-academy.example.invalid/privkey.pem;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  add_header Strict-Transport-Security "max-age=31536000" always;
+  client_max_body_size 20m;
+  limit_req zone=gdi_staging_staff burst=40 nodelay;
+  location / {
+    proxy_pass http://gdi_staging_academy;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $gdi_staging_connection_upgrade;
+    proxy_buffering off;
+    proxy_read_timeout 90s;
+  }
+}
+
+server {
+  listen 443 ssl http2;
+  server_name staging-master.example.invalid;
+  ssl_certificate /etc/letsencrypt/live/staging-master.example.invalid/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/staging-master.example.invalid/privkey.pem;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  add_header Strict-Transport-Security "max-age=31536000" always;
+  client_max_body_size 5m;
+  # Defense in depth in addition to app roles, Supabase RLS and enforced MFA.
+  # Owner must create this password file securely before enabling the server block.
+  auth_basic "GDI staff only";
+  auth_basic_user_file /etc/nginx/gdi-staging-master-os.htpasswd;
+  limit_req zone=gdi_staging_staff burst=20 nodelay;
+  location / {
+    proxy_pass http://gdi_staging_master_os;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $gdi_staging_connection_upgrade;
+    proxy_buffering off;
+    proxy_read_timeout 90s;
+  }
+}
+
+server {
+  listen 443 ssl http2;
+  server_name staging-shop.example.invalid;
+  ssl_certificate /etc/letsencrypt/live/staging-shop.example.invalid/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/staging-shop.example.invalid/privkey.pem;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  add_header Strict-Transport-Security "max-age=31536000" always;
+  limit_req zone=gdi_staging_staff burst=40 nodelay;
+  location / {
+    proxy_pass http://gdi_staging_shop;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $gdi_staging_connection_upgrade;
+    proxy_buffering off;
+    proxy_read_timeout 90s;
+  }
+}
+
+server {
+  listen 443 ssl http2;
+  server_name staging-services.example.invalid;
+  ssl_certificate /etc/letsencrypt/live/staging-services.example.invalid/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/staging-services.example.invalid/privkey.pem;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  add_header Strict-Transport-Security "max-age=31536000" always;
+  limit_req zone=gdi_staging_staff burst=40 nodelay;
+  location / {
+    proxy_pass http://gdi_staging_service_hub;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $gdi_staging_connection_upgrade;
+    proxy_buffering off;
+    proxy_read_timeout 90s;
+  }
+}

@@ -1,18 +1,25 @@
 import { NextResponse } from "next/server";
+import { safeLocalRedirect } from "@gdi/supabase";
 import { createServerSupabaseClient } from "@gdi/supabase/server";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/student";
+  const next = safeLocalRedirect(searchParams.get("next"), "/student");
 
   if (code) {
-    const supabase = await createServerSupabaseClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) {
-      return NextResponse.redirect(`${origin}${next}`);
+    try {
+      const supabase = await createServerSupabaseClient();
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      if (!error) {
+        const response = NextResponse.redirect(new URL(next, origin));
+        response.headers.set("Cache-Control", "no-store");
+        return response;
+      }
+    } catch {
+      // Continue to a generic failure page; do not leak provider error details.
     }
   }
 
-  return NextResponse.redirect(`${origin}/login?error=auth_callback_failed`);
+  return NextResponse.redirect(new URL("/login?error=auth_callback_failed", origin));
 }

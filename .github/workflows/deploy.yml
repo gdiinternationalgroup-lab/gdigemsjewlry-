@@ -1,0 +1,150 @@
+name: Build and deploy GDI ecosystem
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Deploy target
+        required: true
+        type: choice
+        options: [staging, production]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gdi-deploy-${{ github.event_name == 'workflow_dispatch' && inputs.target || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify source before publishing/deployment
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npx playwright install --with-deps chromium
+      - run: npm run ci:verify
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-public-placeholder-not-a-secret
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-public-placeholder-not-a-secret
+
+  build:
+    name: Build and publish four app images
+    needs: verify
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' && 'production' || 'staging' }}
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [academy, master-os, shop, service-hub]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Verify deployment build configuration
+        shell: bash
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          test -n "$NEXT_PUBLIC_SUPABASE_URL"
+          test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY"
+      - uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
+      - uses: docker/login-action@5e57cd118135c172c3672efd75eb46360885c0ef # v3.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: .
+          file: deploy/docker/next-app.Dockerfile
+          push: true
+          provenance: true
+          sbom: true
+          platforms: linux/amd64
+          tags: ghcr.io/${{ github.repository }}-${{ matrix.app }}:${{ github.event_name == 'workflow_dispatch' && inputs.target || 'staging' }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          build-args: |
+            APP_DIR=apps/${{ matrix.app }}
+            APP_PACKAGE=@gdi/${{ matrix.app }}
+            APP_PORT=${{ matrix.app == 'academy' && '3000' || matrix.app == 'master-os' && '3001' || matrix.app == 'shop' && '3002' || '3003' }}
+            NEXT_PUBLIC_SUPABASE_URL=${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+            NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+            NEXT_PUBLIC_COMPANION_APK_URL=${{ vars.NEXT_PUBLIC_COMPANION_APK_URL }}
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+
+  deploy:
+    name: Deploy approved release on CEYTEQ host
+    needs: build
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'staging' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'production' && github.ref == 'refs/heads/main')
+    runs-on: [self-hosted, linux, x64, gdi-deploy]
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' && 'production' || 'staging' }}
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Require deployment host setup and isolated env
+        shell: bash
+        env:
+          DEPLOY_ROOT: ${{ vars.GDI_DEPLOY_ROOT }}
+          TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'staging' }}
+          SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_ROOT"
+          test -n "$SUPABASE_URL"
+          test -n "$SUPABASE_KEY"
+          test -x "$DEPLOY_ROOT/shared"
+          env_file="$DEPLOY_ROOT/shared/$TARGET.env"
+          test -r "$env_file"
+          test "$(stat -c '%a' "$env_file")" = 600
+          runtime_url="$(grep -m1 '^NEXT_PUBLIC_SUPABASE_URL=' "$env_file" | cut -d= -f2-)"
+          runtime_key="$(grep -m1 '^NEXT_PUBLIC_SUPABASE_ANON_KEY=' "$env_file" | cut -d= -f2-)"
+          image_prefix="$(grep -m1 '^GDI_IMAGE_PREFIX=' "$env_file" | cut -d= -f2-)"
+          test "$runtime_url" = "$SUPABASE_URL"
+          test "$runtime_key" = "$SUPABASE_KEY"
+          test "$image_prefix" = "ghcr.io/${GITHUB_REPOSITORY}-"
+      - name: Authenticate to GHCR only for this job
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DOCKER_CONFIG: ${{ runner.temp }}/gdi-docker-config-${{ github.run_id }}
+        run: mkdir -p "$DOCKER_CONFIG" && printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin
+      - name: Deploy and verify, rolling back on failed health check
+        env:
+          TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'staging' }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'staging' }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          GDI_DEPLOY_ROOT: ${{ vars.GDI_DEPLOY_ROOT }}
+          GDI_DEPLOY_REPO: ${{ github.workspace }}
+          DOCKER_CONFIG: ${{ runner.temp }}/gdi-docker-config-${{ github.run_id }}
+        run: ./deploy/scripts/update.sh "$TARGET" "$RELEASE_TAG"
+      - name: Remove temporary registry credentials
+        if: always()
+        env:
+          DOCKER_CONFIG: ${{ runner.temp }}/gdi-docker-config-${{ github.run_id }}
+        run: |
+          docker logout ghcr.io || true
+          rm -rf -- "$DOCKER_CONFIG"

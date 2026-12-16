@@ -2,14 +2,16 @@
 
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, FileText, Lock, Video } from "lucide-react";
+import { ArrowLeft, ExternalLink, Lock, Video } from "lucide-react";
 import { useSupabaseAuth } from "@gdi/auth";
 import {
+  getSafeHttpsUrl,
   isSupabaseConfigured,
   type LibraryItem as LibraryItemRow,
 } from "@gdi/supabase";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { Badge } from "@gdi/ui";
+import { LibraryDownloadButton } from "@/components/LibraryDownloadButton";
 
 export default function LibraryItemDetailPage({
   params,
@@ -112,23 +114,14 @@ export default function LibraryItemDetailPage({
 
           <div className="flex flex-wrap gap-3 pt-2">
             {item.file_url || item.content_url ? (
-              <a
-                href={item.file_url ?? item.content_url ?? "#"}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-gem-blue"
-              >
-                <FileText className="h-4 w-4" />
-                <span>Open Reference Document</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
+              <LibraryDownloadButton fileRef={item.file_url ?? item.content_url} />
             ) : null}
 
-            {item.video_url ? (
+            {getSafeHttpsUrl(item.video_url) ? (
               <a
-                href={item.video_url}
+                href={getSafeHttpsUrl(item.video_url)!}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="btn-ghost"
               >
                 <Video className="h-4 w-4" />

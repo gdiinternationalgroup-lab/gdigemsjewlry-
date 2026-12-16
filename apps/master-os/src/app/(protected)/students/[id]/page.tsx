@@ -14,7 +14,9 @@ import type {
   Voucher,
 } from "@gdi/supabase";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
+import { parseAttendanceQrToken } from "@gdi/supabase/security";
 import { Badge } from "@gdi/ui";
+import { useSupabaseAuth } from "@gdi/auth";
 
 export default function StudentDetailPage({
   params,
@@ -22,6 +24,8 @@ export default function StudentDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
+  const { profile: currentProfile } = useSupabaseAuth();
+  const [actionError, setActionError] = useState<string | null>(null);
   const [student, setStudent] = useState<Student | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
@@ -79,16 +83,28 @@ export default function StudentDetailPage({
   }, [id]);
 
   async function handleRegenerateQr() {
-    if (!student) return;
+    if (!student || currentProfile?.role !== "admin") {
+      setActionError("Only administrators may approve a student and issue a pass.");
+      return;
+    }
+    setActionError(null);
     setSyncing(true);
     try {
       const supabase = createBrowserSupabaseClient();
-      const { data } = await supabase.functions.invoke("generate-student-qr", {
+      const { data, error } = await supabase.functions.invoke("generate-student-qr", {
         body: { student_id: student.id, approve: true },
       });
-      if (data?.student) {
-        setStudent(data.student as Student);
+      if (error || !data?.qr_code || !parseAttendanceQrToken(data.qr_code)) {
+        throw new Error("QR pass could not be generated.");
       }
+      setStudent({
+        ...student,
+        qr_code: data.qr_code,
+        qr_image_url: data.qr_image_url ?? null,
+        status: "active",
+      });
+    } catch {
+      setActionError("The secure student pass could not be issued. Verify the staged function and migration.");
     } finally {
       setSyncing(false);
     }
@@ -136,8 +152,9 @@ export default function StudentDetailPage({
     );
   }
 
-  const qrPayload =
-    student.qr_code ?? `gdi://attendance/${student.student_id_number}`;
+  const qrPayload = student.qr_code && parseAttendanceQrToken(student.qr_code)
+    ? student.qr_code
+    : null;
 
   return (
     <div className="space-y-6">
@@ -147,6 +164,8 @@ export default function StudentDetailPage({
       >
         <ArrowLeft className="h-3.5 w-3.5" /> Back to Students Directory
       </Link>
+
+      {actionError ? <p role="alert" className="rounded-xl border border-cherry/30 bg-cherry/10 p-4 text-xs font-semibold text-cherry">{actionError}</p> : null}
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="gem-card p-6 text-center lg:col-span-5">
@@ -164,12 +183,11 @@ export default function StudentDetailPage({
           </p>
 
           <div className="mx-auto mt-5 inline-block rounded-2xl border border-ash-mid bg-white p-4 shadow-card">
-            <QRCodeSVG
-              value={qrPayload}
-              size={160}
-              level="M"
-              fgColor="#0A1428"
-            />
+            {qrPayload ? (
+              <QRCodeSVG value={qrPayload} size={160} level="M" fgColor="#0A1428" />
+            ) : (
+              <p className="max-w-40 text-xs text-steel">A secure pass must be regenerated.</p>
+            )}
           </div>
 
           {student.qr_image_url ? (
@@ -180,7 +198,7 @@ export default function StudentDetailPage({
 
           <button
             type="button"
-            disabled={syncing}
+            disabled={syncing || currentProfile?.role !== "admin"}
             onClick={handleRegenerateQr}
             className="btn-gem-blue mt-4 !px-5 !py-2.5 !text-xs"
           >

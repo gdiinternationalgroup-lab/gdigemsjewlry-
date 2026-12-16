@@ -120,7 +120,8 @@ export function useSupabaseAuth(): AuthState {
   const signOut = useCallback(async () => {
     if (!isSupabaseConfigured()) return;
     const supabase = createBrowserSupabaseClient();
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
     setState({ user: null, profile: null, loading: false });
   }, []);
 

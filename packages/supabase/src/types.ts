@@ -263,6 +263,7 @@ export type Database = {
           content_url: string | null;
           file_url: string | null;
           video_url: string | null;
+          course_id: string | null;
           is_free: boolean;
           created_at: string;
         };
@@ -275,6 +276,7 @@ export type Database = {
           content_url?: string | null;
           file_url?: string | null;
           video_url?: string | null;
+          course_id?: string | null;
           is_free?: boolean;
           created_at?: string;
         };
@@ -287,6 +289,7 @@ export type Database = {
           content_url?: string | null;
           file_url?: string | null;
           video_url?: string | null;
+          course_id?: string | null;
           is_free?: boolean;
           created_at?: string;
         };
@@ -592,6 +595,26 @@ export type Database = {
       current_user_role: {
         Args: Record<PropertyKey, never>;
         Returns: UserRole;
+      };
+      consume_registration_email_rate_limit: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      consume_attendance_scan_rate_limit: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      record_attendance_once: {
+        Args: { p_qr_token: string; p_course_id?: string | null };
+        Returns: { attendance_id: string; student_id: string; duplicate: boolean }[];
+      };
+      admin_set_profile_role: {
+        Args: { p_profile_id: string; p_new_role: UserRole };
+        Returns: undefined;
+      };
+      enroll_current_student: {
+        Args: { p_course_id: string };
+        Returns: string;
       };
     };
     Enums: {

@@ -2,15 +2,17 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { LockKeyhole } from "lucide-react";
 import { canAccessMasterOs } from "@gdi/auth";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
+import { safeLocalRedirect } from "@gdi/supabase";
 import { Badge, GdiLogo } from "@gdi/ui";
 
 function MasterOsLoginInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextPath = searchParams.get("next") || "/dashboard";
+  const nextPath = safeLocalRedirect(searchParams.get("next"), "/dashboard");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,25 +33,29 @@ function MasterOsLoginInner() {
         });
 
       if (signInError || !data.user) {
-        setError(signInError?.message || "Invalid credentials.");
+        setError("Unable to sign in. Check your details or retry shortly.");
         return;
       }
 
-      const { data: profile } = await supabase
+      const { data: profile, error: profileError } = await supabase
         .from("profiles")
         .select("role")
         .eq("id", data.user.id)
         .maybeSingle();
 
+      if (profileError) {
+        setError("Role verification is temporarily unavailable.");
+        return;
+      }
       if (!canAccessMasterOs(profile?.role)) {
         router.push("/unauthorized");
         return;
       }
 
-      router.push(nextPath);
+      router.replace(nextPath);
       router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Authentication failed.");
+    } catch {
+      setError("Unable to sign in. Check your details or retry shortly.");
     } finally {
       setLoading(false);
     }
@@ -91,6 +97,7 @@ function MasterOsLoginInner() {
         </div>
       ) : null}
 
+      <p className="text-right text-xs"><Link href="/forgot-password" className="font-semibold text-sapphire hover:underline">Forgot password?</Link></p>
       <button type="submit" disabled={loading} className="btn-gem-blue w-full">
         <LockKeyhole className="h-4 w-4" />
         <span>

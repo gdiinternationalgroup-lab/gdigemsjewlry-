@@ -46,3 +46,7 @@
 ## Rollback criteria (owner must set numeric thresholds)
 
 Auth callback failure rate, 5xx rate/latency, Supabase errors, data mismatch, staff lockout, exposed private objects, missing static assets, host resource saturation, backup/monitoring failure. Rollback means route traffic back to old app provider; **not** reversing or deleting database data. Never run migrations/seed/reset as a rollback substitute.
+
+## Implementation status update (2026-12-04)
+
+Repository-only host package, security hardening drafts, CI workflow, deployment health/rollback scripts, and source tests were prepared. Prior local evidence: four app builds, eight typechecks, six unit tests, audit at high threshold with zero findings, and a single liveness browser smoke; these results were not rerun in this continuation, full Playwright/accessibility remains pending. Read-only hosted Supabase checks found schema/policy drift, public buckets, JWT-disabled email function and an unresolved Realtime connectivity detail. The database draft is unapplied. No CEYTEQ host or isolated Supabase staging rehearsal occurred; phases 0–2 remain incomplete and production cutover remains explicitly not done. Current handover: `docs/deployment/SESSION_HANDOVER.md`.

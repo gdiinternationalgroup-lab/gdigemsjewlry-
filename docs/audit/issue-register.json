@@ -15,137 +15,329 @@
   },
   "issues": [
     {
-      "id": "SEC-01", "severity": "High", "status": "Confirmed configuration; actual object content/access unverified", "area": "Privacy / Supabase Storage",
-      "title": "Student QR object bucket is public", "evidence": "supabase/migrations/20261204010000_phase1_core_schema_storage_rls.sql:181-190 creates public student-qrs bucket and public read policy; read-only Supabase metadata confirms bucket public.",
+      "id": "SEC-01",
+      "severity": "High",
+      "status": "Confirmed configuration; actual object content/access unverified",
+      "area": "Privacy / Supabase Storage",
+      "title": "Student QR object bucket is public",
+      "evidence": "supabase/migrations/20261204010000_phase1_core_schema_storage_rls.sql:181-190 creates public student-qrs bucket and public read policy; read-only Supabase metadata confirms bucket public.",
       "impact": "Stable QR/student identifiers may be fetchable without authentication; exact contents and access history were not inspected.",
       "remediation": "Classify existing objects; make bucket private, use short-lived signed URLs, replace predictable identifiers with non-PII random tokens, rotate affected QR artifacts, test cache purge and access policy using synthetic users.",
-      "permissions": "Supabase project/storage admin and privacy/security owner; execute only in approved change window after backup/plan.", "effort": "3-6 engineer-days", "production_change_made": false
+      "permissions": "Supabase project/storage admin and privacy/security owner; execute only in approved change window after backup/plan.",
+      "effort": "3-6 engineer-days",
+      "production_change_made": false,
+      "implementation_status": "open_live_public_bucket_confirmed",
+      "implementation_update": "Read-only recheck confirms `student-qrs` is still public and has a public SELECT policy. No bucket/object changes made; inspect/classify objects and test signed/private access in isolated staging before any owner-approved rollout."
     },
     {
-      "id": "SEC-02", "severity": "High", "status": "Confirmed code + function metadata; deployed reachability/secret unverified", "area": "Security / Email", "title": "Registration-email function disables JWT verification and accepts arbitrary recipients",
+      "id": "SEC-02",
+      "severity": "High",
+      "status": "Confirmed code + function metadata; deployed reachability/secret unverified",
+      "area": "Security / Email",
+      "title": "Registration-email function disables JWT verification and accepts arbitrary recipients",
       "evidence": "supabase/functions/send-registration-email/index.ts:1-5, 13-24, 30-52 interpolates caller values and dispatches to any `email`; connector metadata reports verify_jwt=false.",
       "impact": "Potential email abuse, phishing, HTML injection or cost/misdelivery if deployed with Resend secret; actual dispatch configuration was not tested and no email was sent.",
       "remediation": "Disable public dispatch until protected; require verified user/authorized server-side registration claim, bind recipient to Auth user, allowlist validated fields/URLs, HTML escape, rate-limit/bot protect, idempotency, audit logs without PII and mock-mail tests.",
-      "permissions": "Supabase function owner/admin, security owner, Resend admin for configuration only; test via isolated sink.", "effort": "3-7 engineer-days", "production_change_made": false
+      "permissions": "Supabase function owner/admin, security owner, Resend admin for configuration only; test via isolated sink.",
+      "effort": "3-7 engineer-days",
+      "production_change_made": false,
+      "implementation_status": "live_function_jwt_disabled_source_hardened_not_deployed",
+      "implementation_update": "Read-only recheck confirms `send-registration-email` is ACTIVE with `verify_jwt=false`; local config/source now requires JWT, server-derived recipient, verification, request size/origin controls and a DB throttle. No function deployed and no email sent. Owner approval and isolated sink tests remain required."
     },
     {
-      "id": "OPS-01", "severity": "High", "status": "Conflicting confirmed management metadata; user impact unverified", "area": "Availability / Supabase", "title": "Supabase control-plane status conflicts with service health checks",
+      "id": "OPS-01",
+      "severity": "High",
+      "status": "Conflicting confirmed management metadata; user impact unverified",
+      "area": "Availability / Supabase",
+      "title": "Supabase control-plane status conflicts with service health checks",
       "evidence": "Connector list_projects says ACTIVE_HEALTHY; get_project_health reports Auth, DB, REST, Realtime, Storage and pgBouncer UNHEALTHY, pooler ACTIVE_HEALTHY.",
       "impact": "Could represent outage/degraded service or stale/inconsistent status; production availability/data integrity not proven.",
       "remediation": "Escalate to project owner/provider; check service status and incident logs, safe read-only canary from approved app host, verify backup/PITR/restore, record health by component before any migration.",
-      "permissions": "Supabase project admin/provider support and infra owner; read-only checks only until owner approves changes.", "effort": "1-3 engineer-days plus provider response", "production_change_made": false
+      "permissions": "Supabase project admin/provider support and infra owner; read-only checks only until owner approves changes.",
+      "effort": "1-3 engineer-days plus provider response",
+      "production_change_made": false,
+      "implementation_status": "service_health_mostly_green_realtime_replication_unverified",
+      "implementation_update": "Current read-only service checks report Auth, DB, REST, Storage, pooler and Realtime ACTIVE_HEALTHY; Realtime detail simultaneously reports db_connected=false and replication_connected=false. Escalate this discrepancy to owner/provider; do not close as resolved."
     },
     {
-      "id": "HOST-01", "severity": "High", "status": "Confirmed repository/platform configuration mismatch; actual runtime host unverified", "area": "Hosting / Deployment", "title": "README advertises Cloudflare deploy config absent from main; GitHub Pages is legacy Jekyll",
+      "id": "HOST-01",
+      "severity": "High",
+      "status": "Confirmed repository/platform configuration mismatch; actual runtime host unverified",
+      "area": "Hosting / Deployment",
+      "title": "README advertises Cloudflare deploy config absent from main; GitHub Pages is legacy Jekyll",
       "evidence": "README.md describes root/app wrangler.toml and pages scripts; main tree has no Wrangler/Docker config or pages scripts. GitHub Pages API reports legacy build_type, main:/; workflow deploy job uses Jekyll. Apps use SSR/API/middleware.",
       "impact": "Deploy is not reproducible from documented repo path; legacy static deployment does not establish a valid Next.js dynamic runtime. Production host/traffic path is unknown.",
       "remediation": "Owner confirms canonical production provider, then align README and checked-in deployment config/CI with a supported Next runtime, stage smoke all routes and rollback before any cutover.",
-      "permissions": "Repo owner and hosting/platform owner; DNS owner only for separately approved cutover.", "effort": "1-3 engineer-days discovery + implementation estimate after provider choice", "production_change_made": false
+      "permissions": "Repo owner and hosting/platform owner; DNS owner only for separately approved cutover.",
+      "effort": "1-3 engineer-days discovery + implementation estimate after provider choice",
+      "production_change_made": false,
+      "implementation_status": "package_prepared_host_unverified",
+      "implementation_update": "Four-app standalone output was built and expected server.js paths confirmed locally. Compose/Docker image build, Compose config on Docker, CEYTEQ networking/proxy/TLS, and actual staging deploy remain unverified because Docker and server access are unavailable."
     },
     {
-      "id": "DEP-01", "severity": "High", "status": "Confirmed lockfile audit result; exploitability/context unverified", "area": "Dependencies", "title": "Production dependency graph has high and moderate Next/PostCSS advisories",
+      "id": "DEP-01",
+      "severity": "High",
+      "status": "Confirmed lockfile audit result; exploitability/context unverified",
+      "area": "Dependencies",
+      "title": "Production dependency graph has high and moderate Next/PostCSS advisories",
       "evidence": "npm audit --omit=dev on main baseline: moderate Next advisory via PostCSS and high PostCSS advisory; resolved PostCSS 8.5.34; suggested fixed Next version 16.5.2 is major.",
       "impact": "Known vulnerable dependency paths increase risk; advisory conditions and live exposure depend on server use and reachable processing paths.",
       "remediation": "Reproduce audit, review advisory ranges and transitive paths, upgrade to supported fixed versions with major compatibility review, lockfile-only reproducible install, build/type/E2E/SAST test, stage then release.",
-      "permissions": "Maintainer/repo owner and release approver; no package upgrade performed.", "effort": "2-5 engineer-days", "production_change_made": false
+      "permissions": "Maintainer/repo owner and release approver; no package upgrade performed.",
+      "effort": "2-5 engineer-days",
+      "production_change_made": false,
+      "implementation_status": "source_updated_audit_zero_pending_CI",
+      "implementation_update": "Dependencies were updated; `npm audit --audit-level=high` returned 0 vulnerabilities at 2026-12-04 verification. ESLint 10.17.0 still emits Next plugin peer override warnings. Re-run CI/audit before release."
     },
     {
-      "id": "DB-01", "severity": "High", "status": "Confirmed version discrepancy; hosted schema/body equivalence unverified", "area": "Database / Migrations", "title": "Hosted migration ledger versions differ from checked-in migration filenames",
+      "id": "DB-01",
+      "severity": "High",
+      "status": "Confirmed version discrepancy; hosted schema/body equivalence unverified",
+      "area": "Database / Migrations",
+      "title": "Hosted migration ledger versions differ from checked-in migration filenames",
       "evidence": "Hosted ledger metadata lists versions 20261204212712/20261204221608; source migration filenames 20261204000000/20261204010000. PostgreSQL password auth failure blocked migration listing/body comparison.",
       "impact": "Schema drift or naming-only discrepancy can complicate future deployment/recovery; no schema damage inferred.",
       "remediation": "DBA obtains approved read-only migration history/schema diff, reconciles checksums and history, stages a no-op migration verification; never re-run/reset/repair production based only on filenames.",
-      "permissions": "Supabase DB owner/admin with approved read-only SQL and migration tooling.", "effort": "2-5 engineer-days", "production_change_made": false
+      "permissions": "Supabase DB owner/admin with approved read-only SQL and migration tooling.",
+      "effort": "2-5 engineer-days",
+      "production_change_made": false,
+      "implementation_status": "migration_history_and_schema_drift_confirmed_blocked_on_DBA",
+      "implementation_update": "Read-only recheck confirms hosted versions 20261204212712/20261204221608 vs local filenames, no `library_items.course_id`, direct student enrollment INSERT policy without pending-only status, and profile role updates permitted by own-row RLS without a role guard. Draft includes pending-only RPC/drop policy, AAL2 role helper and role-change trigger; still unapplied. DBA must produce full diff and staging rehearsal."
     },
     {
-      "id": "AUTH-01", "severity": "Medium", "status": "Confirmed configuration/source observation", "area": "Authentication", "title": "Six-character password minimum and no visible password reset flow",
+      "id": "AUTH-01",
+      "severity": "Medium",
+      "status": "Confirmed configuration/source observation",
+      "area": "Authentication",
+      "title": "Six-character password minimum and no visible password reset flow",
       "evidence": "Supabase get_auth_config reports minimum 6; Academy login/register source reviewed, no reset-password route/UI located.",
       "impact": "Recovery path and password baseline may not meet organizational policy; no account compromise observed.",
       "remediation": "Owner approves password/MFA policy, implement/test secure recovery/reset and staff MFA enforcement, review redirect/callback list and lockout/rate protection.",
-      "permissions": "Supabase Auth admin and product/security owner; callback changes require domain/hosting owner.", "effort": "3-6 engineer-days", "production_change_made": false
+      "permissions": "Supabase Auth admin and product/security owner; callback changes require domain/hosting owner.",
+      "effort": "3-6 engineer-days",
+      "production_change_made": false,
+      "implementation_status": "app_mfa_source_and_db_draft_live_policy_not_enforced",
+      "implementation_update": "Current Auth metadata confirms TOTP enrollment/verification enabled but password minimum is 6, allowed redirects still include Netlify wildcard and localhost, and hosted role helper does not enforce AAL2. App MFA/recovery flows and unapplied DB AAL2 guard are prepared; no hosted Auth settings or SQL changed."
     },
     {
-      "id": "DB-02", "severity": "High", "status": "Confirmed public-bucket and policy configuration; file classification unverified", "area": "Privacy / Storage", "title": "Library file URLs may bypass database entitlement rules",
+      "id": "DB-02",
+      "severity": "High",
+      "status": "Confirmed public-bucket and policy configuration; file classification unverified",
+      "area": "Privacy / Storage",
+      "title": "Library file URLs may bypass database entitlement rules",
       "evidence": "Migration defines public library-content bucket and public read policy; initial table policy differentiates free/authenticated items.",
       "impact": "If paid/restricted content objects are stored there, direct URLs may remain public irrespective of row policy; no objects inspected.",
       "remediation": "Inventory object ownership/classification without exporting PII; private bucket for restricted content, signed links and entitlement checks; verify CDN/cache invalidation.",
-      "permissions": "Supabase Storage owner, content owner and privacy/security approval.", "effort": "2-5 engineer-days", "production_change_made": false
+      "permissions": "Supabase Storage owner, content owner and privacy/security approval.",
+      "effort": "2-5 engineer-days",
+      "production_change_made": false,
+      "implementation_status": "live_public_storage_and_library_policy_confirmed_source_remediation_unapplied",
+      "implementation_update": "Read-only recheck confirms both buckets public, a public object SELECT policy for each, and `library_items` policy `is_free OR auth.uid() IS NOT NULL`. Hosted table lacks `course_id`; restricted item mapping/ownership must be inventoried and tested before private-bucket change."
     },
     {
-      "id": "OS-01", "severity": "Medium", "status": "Confirmed source", "area": "Master OS completeness", "title": "Admin console has placeholder/duplicate routes",
+      "id": "OS-01",
+      "severity": "Medium",
+      "status": "Confirmed source",
+      "area": "Master OS completeness",
+      "title": "Admin console has placeholder/duplicate routes",
       "evidence": "Seven 5-line page files under protected Master OS paths include students, students/approve, online-classes, qr-attendance and content pages; parallel academy-specific modules exist.",
       "impact": "Navigation may land on incomplete or duplicate workflows; staff can believe approval/management actions exist when routes are shells.",
       "remediation": "Product owner maps canonical route/navigation; implement required workflows with role tests or remove/label planned routes; avoid duplicate ambiguous paths.",
-      "permissions": "Product owner and engineering maintainer.", "effort": "5-15 engineer-days", "production_change_made": false
+      "permissions": "Product owner and engineering maintainer.",
+      "effort": "5-15 engineer-days",
+      "production_change_made": false,
+      "implementation_status": "partial_pending_validation",
+      "implementation_update": "Admin-gated student actions and error states were improved; other placeholder routes and canonical navigation remain to review."
     },
     {
-      "id": "APP-01", "severity": "High", "status": "Confirmed source scope", "area": "Shop / Product completeness", "title": "Standalone shop has landing page only; no commerce workflow",
+      "id": "APP-01",
+      "severity": "High",
+      "status": "Confirmed source scope",
+      "area": "Shop / Product completeness",
+      "title": "Standalone shop has landing page only; no commerce workflow",
       "evidence": "apps/shop/src/app has one page and zero API routes; no cart/checkout/payment integration found; DB products/orders schema exists.",
       "impact": "Do not represent as operable commerce; orders, payments, fulfillment and refund lifecycle absent from app code.",
       "remediation": "Decide whether in scope; if yes define owner, inventory, checkout/payment sandbox, order state/webhooks/refund/tax/security and end-to-end acceptance. Otherwise label/de-scope.",
-      "permissions": "Business/product owner; payment provider admin only after scope approval; no purchases in audit.", "effort": "2-8+ weeks; refine after requirements", "production_change_made": false
+      "permissions": "Business/product owner; payment provider admin only after scope approval; no purchases in audit.",
+      "effort": "2-8+ weeks; refine after requirements",
+      "production_change_made": false,
+      "implementation_status": "de_scoped_as_incomplete",
+      "implementation_update": "Shop remains present but copy marks commerce workflows planned/unavailable; no checkout, payment, order lifecycle or Phase 2 work added."
     },
     {
-      "id": "APP-02", "severity": "High", "status": "Confirmed source scope", "area": "Service Hub completeness", "title": "Standalone Service Hub has landing page only",
+      "id": "APP-02",
+      "severity": "High",
+      "status": "Confirmed source scope",
+      "area": "Service Hub completeness",
+      "title": "Standalone Service Hub has landing page only",
       "evidence": "apps/service-hub/src/app contains one page and zero API routes; no request lifecycle/booking/admin tracking implementation found.",
       "impact": "Not an operational service-booking product; customer-request persistence/status and fulfillment not demonstrated.",
       "remediation": "Clarify Phase 2 scope; define service catalogue, quote/booking intake, status and staff workflow, privacy/spam controls, notification mock and acceptance; otherwise de-scope/label.",
-      "permissions": "Business/product owner and service operations owner.", "effort": "2-8+ weeks; refine after requirements", "production_change_made": false
+      "permissions": "Business/product owner and service operations owner.",
+      "effort": "2-8+ weeks; refine after requirements",
+      "production_change_made": false,
+      "implementation_status": "de_scoped_as_incomplete",
+      "implementation_update": "Service Hub remains present but copy marks service workflows planned/unavailable; no booking/request lifecycle expansion added."
     },
     {
-      "id": "QA-01", "severity": "High", "status": "Confirmed test/config gap", "area": "Testing / CI", "title": "Lint does not run and no app automated tests/CI were found",
+      "id": "QA-01",
+      "severity": "High",
+      "status": "Confirmed test/config gap",
+      "area": "Testing / CI",
+      "title": "Lint does not run and no app automated tests/CI were found",
       "evidence": "All app scripts use next lint; no ESLint config; command prompts/fails. Source tree has no unit/E2E test framework/config. GitHub workflow observed is Pages legacy Jekyll only.",
       "impact": "Source quality and key auth/mutation workflows lack automated regression control; build/typecheck alone misses behavior/security.",
       "remediation": "Configure ESLint for installed Next version; add unit, isolated Supabase RLS/function tests and Playwright smoke/E2E; CI build/type/lint/audit gates and staged release.",
-      "permissions": "Repo maintainer and CI administrator.", "effort": "5-10 engineer-days", "production_change_made": false
+      "permissions": "Repo maintainer and CI administrator.",
+      "effort": "5-10 engineer-days",
+      "production_change_made": false,
+      "implementation_status": "partially_verified_browser_CI_pending",
+      "implementation_update": "ESLint passed with 0 errors/49 warnings; all 8 workspace typechecks passed; Vitest passed 6 tests; all four app builds passed. Playwright HTTP liveness assertion passed, but six browser checks could not launch because Chromium is absent in this sandbox. CI installs Chromium; remote CI is not yet run."
     },
     {
-      "id": "OPS-02", "severity": "High", "status": "Confirmed repository evidence gap; platform capability unverified", "area": "Operations / DR", "title": "No checked-in monitoring, backup/restore, rollback or runbook evidence",
+      "id": "OPS-02",
+      "severity": "High",
+      "status": "Confirmed repository evidence gap; platform capability unverified",
+      "area": "Operations / DR",
+      "title": "No checked-in monitoring, backup/restore, rollback or runbook evidence",
       "evidence": "Main tree inventory found no process supervisor/container/reverse proxy/health monitoring or backup/restore/runbook configuration; external platform plan not inspected.",
       "impact": "Cannot demonstrate recovery time, operational alerting or safe deployment rollback.",
       "remediation": "Assign owners, define SLI/SLO and RPO/RTO, verify provider DB/storage backups, restore drill, app rollback and incident/runbook/alert delivery in staging.",
-      "permissions": "Infra/Supabase provider owners and incident/security leads.", "effort": "5-10 engineer-days", "production_change_made": false
+      "permissions": "Infra/Supabase provider owners and incident/security leads.",
+      "effort": "5-10 engineer-days",
+      "production_change_made": false,
+      "implementation_status": "partial_source_work_host_rehearsal_pending",
+      "implementation_update": "Health checks, deployment health gates and rollback script are prepared. No Docker rehearsal, backup/restore drill, monitoring or alert verification has occurred."
     },
     {
-      "id": "UX-01", "severity": "Medium", "status": "Confirmed source fallback; click behavior broadly unverified", "area": "Frontend UX", "title": "Some visible actions/error states and fallback links are not proven complete",
+      "id": "UX-01",
+      "severity": "Medium",
+      "status": "Confirmed source fallback; click behavior broadly unverified",
+      "area": "Frontend UX",
+      "title": "Some visible actions/error states and fallback links are not proven complete",
       "evidence": "Academy library detail uses file_url/content_url fallback to `#`; registration function invocations are fire-and-forget; no browser E2E suite.",
       "impact": "Some users can hit no-op links or not learn that an asynchronous side effect failed.",
       "remediation": "Route/button inventory, explicit empty/error/loading states, action feedback/retry/idempotency, automated route and browser tests.",
-      "permissions": "Product owner and frontend maintainer.", "effort": "3-6 engineer-days", "production_change_made": false
+      "permissions": "Product owner and frontend maintainer.",
+      "effort": "3-6 engineer-days",
+      "production_change_made": false,
+      "implementation_status": "partial_pending_validation",
+      "implementation_update": "Auth/library errors and health endpoints were addressed; APK download now requires a configured HTTPS URL instead of falling back to a hard-coded production Supabase object. Browser smoke checks are added but UI/E2E remain unrun in Chromium."
     },
     {
-      "id": "API-01", "severity": "Medium", "status": "Confirmed code pattern; exploitation unverified", "area": "API / Attendance", "title": "Raw QR text is interpolated into PostgREST `.or()` expression",
+      "id": "API-01",
+      "severity": "Medium",
+      "status": "Confirmed code pattern; exploitation unverified",
+      "area": "API / Attendance",
+      "title": "Raw QR text is interpolated into PostgREST `.or()` expression",
       "evidence": "apps/master-os/src/app/api/attendance/scan/route.ts:29-46; user must be teacher/admin and RLS also applies.",
       "impact": "Malformed/filter syntax or unintended matching risk; no exploit was attempted and no bypass is established.",
       "remediation": "Allowlist QR scheme and bounded token format, use safe query builder/equality alternatives, validate course/student status, rate limit, generic errors, duplicate/replay handling and synthetic negative tests.",
-      "permissions": "App/API maintainer and security tester in isolated environment.", "effort": "2-4 engineer-days", "production_change_made": false
+      "permissions": "App/API maintainer and security tester in isolated environment.",
+      "effort": "2-4 engineer-days",
+      "production_change_made": false,
+      "implementation_status": "implemented_pending_tests",
+      "implementation_update": "Attendance scan route input/query validation was hardened in source; authorization, parser and replay/negative tests remain unrun."
     },
     {
-      "id": "HEALTH-01", "severity": "Medium", "status": "Confirmed source/local smoke", "area": "Health/API", "title": "Supabase health endpoint can return ok despite non-course query errors and exposes diagnostics",
+      "id": "HEALTH-01",
+      "severity": "Medium",
+      "status": "Confirmed source/local smoke",
+      "area": "Health/API",
+      "title": "Supabase health endpoint can return ok despite non-course query errors and exposes diagnostics",
       "evidence": "Academy health route checks coursesRes.error only, returns other counts default 0, catch returns err.message, includes project/host/account metadata. Env-less sandbox request returned 503.",
       "impact": "False-green readiness checks and unnecessary information leakage; 503 local result is not a live service status.",
       "remediation": "Define readiness/liveness semantics, bounded timeout, validate all essential dependency results, sanitized response/correlation ID, auth/internal monitoring if counts sensitive.",
-      "permissions": "App maintainer and operations owner.", "effort": "1-3 engineer-days", "production_change_made": false
+      "permissions": "App maintainer and operations owner.",
+      "effort": "1-3 engineer-days",
+      "production_change_made": false,
+      "implementation_status": "implemented_pending_validation",
+      "implementation_update": "Sanitized liveness routes added for all four apps and Academy Supabase health route updated. No deployed service/readiness probe validation."
     },
     {
-      "id": "UX-02", "severity": "Medium", "status": "Unverified test gap", "area": "Accessibility / Responsive", "title": "No viewport, accessibility or browser interaction evidence",
+      "id": "UX-02",
+      "severity": "Medium",
+      "status": "Unverified test gap",
+      "area": "Accessibility / Responsive",
+      "title": "No viewport, accessibility or browser interaction evidence",
       "evidence": "No Playwright/browser automation or accessibility config was found; audit ran HTTP smoke only.",
       "impact": "Responsive layout, keyboard navigation, contrast and screen-reader quality unknown.",
       "remediation": "Test phone/tablet/desktop and zoom; keyboard/screen reader, axe-like checks, contrast and page interaction; record results and defects.",
-      "permissions": "Frontend QA and accessibility reviewer.", "effort": "3-6 engineer-days", "production_change_made": false
+      "permissions": "Frontend QA and accessibility reviewer.",
+      "effort": "3-6 engineer-days",
+      "production_change_made": false,
+      "implementation_status": "browser_accessibility_pending",
+      "implementation_update": "Playwright UI/mobile checks were attempted; browser execution blocked by missing Chromium. No accessibility audit has run."
     },
     {
-      "id": "GOV-01", "severity": "Medium", "status": "Confirmed content exists; business truth unverified", "area": "Data governance", "title": "Seed and promotional data require business-owner validation",
+      "id": "GOV-01",
+      "severity": "Medium",
+      "status": "Confirmed content exists; business truth unverified",
+      "area": "Data governance",
+      "title": "Seed and promotional data require business-owner validation",
       "evidence": "supabase/seed.sql contains three insert groups for public courses/jobs/library/events/products/feedback; audit did not compare with approved commercial catalog or hosted rows.",
       "impact": "Unverified pricing/offers or synthetic content may be shown as actual operational data.",
       "remediation": "Owner classifies seeded rows as demo/approved; validate pricing, regulatory/export statements, images/claims, retention and consent; separate staging seed from production.",
-      "permissions": "Business, legal/compliance and content owner; no production seed performed.", "effort": "2-5 engineer-days", "production_change_made": false
+      "permissions": "Business, legal/compliance and content owner; no production seed performed.",
+      "effort": "2-5 engineer-days",
+      "production_change_made": false,
+      "implementation_status": "open",
+      "implementation_update": "No seed, hosted records, promotional content or production data changed; business/content/legal owner validation remains outstanding."
     },
     {
-      "id": "PERF-01", "severity": "Medium", "status": "Partial code observation; runtime performance unverified", "area": "Performance", "title": "No measured performance budget; unoptimized image/font paths need profiling",
+      "id": "PERF-01",
+      "severity": "Medium",
+      "status": "Partial code observation; runtime performance unverified",
+      "area": "Performance",
+      "title": "No measured performance budget; unoptimized image/font paths need profiling",
       "evidence": "Next image optimization disabled and no next/image usage; two img tags, external Google Fonts, no CWV/load benchmark in audit.",
       "impact": "Page transfer/latency and host capacity unquantified; no measured regression claim.",
       "remediation": "Collect production-safe synthetic Web Vitals, image sizes/waterfall and load test with synthetic traffic; set budgets and optimize based on evidence.",
-      "permissions": "Infra/QA and product owners; staging workload only.", "effort": "3-8 engineer-days", "production_change_made": false
+      "permissions": "Infra/QA and product owners; staging workload only.",
+      "effort": "3-8 engineer-days",
+      "production_change_made": false,
+      "implementation_status": "open",
+      "implementation_update": "No performance/load measurements or capacity data collected; host capacity remains unknown."
     }
-  ]
+  ],
+  "implementation_update": {
+    "date_utc": "2026-12-04",
+    "branch": "arena/51e885e6-gdigemsjewlry",
+    "branch_base": "b2b0c1a32c10ad726df0cd7133ed2a09cc9359c9",
+    "validation": "npm ci passed; npm run lint passed (0 errors, 49 warnings); npm run typecheck passed (8/8 workspaces); npm run test passed (6 tests); npm run build passed (4 apps); npm audit --audit-level=high reported 0 vulnerabilities. Playwright liveness HTTP passed but six browser checks blocked by missing Chromium. Docker/Compose and CEYTEQ/staging remain unvalidated.",
+    "production_changes": "None. No hosted Supabase migration, Edge Function deployment, Storage/Auth configuration change, DNS, traffic cutover, or Docker deployment has been performed.",
+    "hosted_readonly_recheck": {
+      "date_utc": "2026-12-04",
+      "project_ref": "arrfwadhuzzpqveuqyvw",
+      "access": "Supabase connector read-only metadata/SELECT queries only; no DDL or DML",
+      "database": "PostgreSQL 17.12; 17 public tables, all have RLS enabled; 36 public/storage policies returned by pg_policies; force-RLS is false on all 17",
+      "health": "Auth, DB, REST, Storage, pooler and Realtime report ACTIVE_HEALTHY. Realtime detail reports db_connected=false and replication_connected=false, so service-level health is not sufficient to close OPS-01.",
+      "migration_ledger": [
+        "20261204212712 initial_ecosystem_schema",
+        "20261204221608 phase1_core_schema_storage_rls"
+      ],
+      "branches": "No database branches were listed; isolated staging branch/project was not available.",
+      "functions": {
+        "generate-student-qr": {
+          "active": true,
+          "verify_jwt": true
+        },
+        "send-registration-email": {
+          "active": true,
+          "verify_jwt": false
+        }
+      },
+      "storage_buckets": {
+        "student-qrs": "public",
+        "library-content": "public"
+      },
+      "confirmed_policy_gaps": [
+        "Public read policies exist for both storage buckets.",
+        "library_items SELECT policy allows any authenticated user to see all non-free rows.",
+        "Students can enroll themselves via direct INSERT and the policy does not constrain enrollment status.",
+        "Profiles have a broad own-row UPDATE policy; no role-change trigger exists in hosted schema."
+      ],
+      "schema_comparison": "Hosted library_items has no course_id column. Hosted current_user_role() has no AAL2 check. Hosted handle_new_user() still issues predictable student-number QR tokens."
+    }
+  }
 }

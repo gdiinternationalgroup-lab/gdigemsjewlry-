@@ -56,45 +56,34 @@ export default function MasterOsAttendancePage() {
     };
   }, []);
 
-  async function recordScanByPayload(
-    rawCode: string,
-    method: "qr" | "manual" = "qr"
-  ) {
+  async function recordScanByPayload(rawCode: string) {
     const code = rawCode.trim();
     if (!code) return;
 
     setStatusMessage(null);
     setErrorMessage(null);
 
-    const supabase = createBrowserSupabaseClient();
-    const { data: student } = await supabase
-      .from("students")
-      .select("*")
-      .or(`qr_code.eq.${code},student_id_number.eq.${code}`)
-      .maybeSingle();
+    try {
+      const response = await fetch("/api/attendance/scan", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ qr_code: code, course_id: selectedCourseId || null }),
+      });
+      const result = (await response.json()) as { ok?: boolean; duplicate?: boolean; message?: string; error?: string };
+      if (!response.ok) {
+        setErrorMessage(result.error || "Attendance could not be recorded.");
+        return;
+      }
 
-    if (!student) {
-      setErrorMessage(`No student matched QR/code "${code}".`);
-      return;
+      setStatusMessage(result.message || (result.duplicate
+        ? "Attendance was already recorded for this course today."
+        : "Attendance recorded."));
+      setQrInput("");
+      await refreshData();
+    } catch {
+      setErrorMessage("Attendance service is temporarily unavailable.");
     }
-
-    const { error } = await supabase.from("attendance").insert({
-      student_id: student.id,
-      course_id: selectedCourseId || null,
-      scanned_by_teacher_id: user?.id ?? null,
-      method,
-    });
-
-    if (error) {
-      setErrorMessage(error.message);
-      return;
-    }
-
-    setStatusMessage(
-      `Recorded attendance for ${student.student_id_number}! (Every 5th scan automatically triggers a reward voucher.)`
-    );
-    setQrInput("");
-    await refreshData();
   }
 
   async function toggleWebcamScanner() {
@@ -117,7 +106,7 @@ export default function MasterOsAttendancePage() {
         { facingMode: "environment" },
         { fps: 10, qrbox: { width: 220, height: 220 } },
         (decodedText) => {
-          void recordScanByPayload(decodedText, "qr");
+          void recordScanByPayload(decodedText);
         },
         () => undefined
       );
@@ -215,7 +204,7 @@ export default function MasterOsAttendancePage() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              void recordScanByPayload(qrInput, "manual");
+              void recordScanByPayload(qrInput);
             }}
             className="space-y-4"
           >

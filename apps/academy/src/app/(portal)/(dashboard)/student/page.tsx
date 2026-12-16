@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Download, GraduationCap, QrCode, Smartphone } from "lucide-react";
 import { useSupabaseAuth } from "@gdi/auth";
-import type { Course, Enrollment, Student } from "@gdi/supabase";
+import { getSafeHttpsUrl, type Course, type Enrollment, type Student } from "@gdi/supabase";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { Badge, StatCard } from "@gdi/ui";
 
@@ -19,9 +19,7 @@ export default function StudentOverviewPage() {
   const [attendanceCount, setAttendanceCount] = useState(0);
   const [voucherCount, setVoucherCount] = useState(0);
 
-  const apkUrl =
-    process.env.NEXT_PUBLIC_COMPANION_APK_URL ||
-    "https://arrfwadhuzzpqveuqyvw.supabase.co/storage/v1/object/public/library-content/gdi-companion-latest.apk";
+  const apkUrl = getSafeHttpsUrl(process.env.NEXT_PUBLIC_COMPANION_APK_URL);
 
   useEffect(() => {
     if (!user) return;
@@ -173,15 +171,19 @@ export default function StudentOverviewPage() {
               Install the Android Companion App to carry your offline QR pass,
               class alerts, and live GDI announcements.
             </p>
-            <a
-              href={apkUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-gem-red !px-5 !py-2.5 !text-xs"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>Download Companion APK</span>
-            </a>
+            {apkUrl ? (
+              <a
+                href={apkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-gem-red !px-5 !py-2.5 !text-xs"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Download Companion APK</span>
+              </a>
+            ) : (
+              <p className="text-xs text-steel">Companion app downloads are not configured for this environment.</p>
+            )}
           </div>
         </div>
       </div>

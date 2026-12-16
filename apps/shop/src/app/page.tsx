@@ -10,7 +10,7 @@ export default function OnlineShopPage() {
           <SectionHeader
             eyebrow="GDI 360° VR Online Shop"
             title="Lab-Certified Gemstones & Bespoke Sri Lankan Jewellery"
-            description="Connected to the shared Supabase project 'GDI Gem and Jewelry Academy' with products, orders, order_items, and voucher redemption provisioned."
+            description="The storefront is a preview only. Product listing, checkout, payment, orders, shipping and refunds are not available until a separately approved Phase 3 release."
           />
         </div>
       </section>
