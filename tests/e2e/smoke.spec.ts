@@ -35,15 +35,28 @@ test("Academy exposes sign-in and recovery while registration stays safely pause
 });
 
 test("Academy course catalog fails safely when its read API is unavailable", async ({ page }) => {
-  await page.route("https://example.supabase.co/rest/v1/courses**", (route) =>
-    route.fulfill({
-      status: 503,
-      contentType: "application/json",
-      body: JSON.stringify({ message: "Synthetic backend unavailable" }),
-    }),
-  );
+  const backendRequests: string[] = [];
+  await page.route("**/*", async (route) => {
+    const url = route.request().url();
+    if (url.includes("/rest/v1/courses")) {
+      backendRequests.push(url);
+      await route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({ message: "Synthetic backend unavailable" }),
+      });
+      return;
+    }
+    await route.continue();
+  });
   await page.goto("/courses");
-  await expect(page.getByRole("alert")).toContainText(/course information is temporarily unavailable/i);
+  try {
+    await expect(page.getByRole("alert")).toContainText(/course information is temporarily unavailable/i);
+  } catch (error) {
+    const pageText = await page.locator("body").innerText();
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`${message}\nURL ${page.url()}; intercepted course reads: ${JSON.stringify(backendRequests)}\nPage text: ${pageText.slice(0, 1200)}`);
+  }
   await expect(page.getByRole("main").getByRole("link", { name: /contact admissions/i })).toHaveAttribute("href", "mailto:admissions@gdigems.lk");
 });
 
