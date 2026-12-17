@@ -1,6 +1,7 @@
 # GDI Academy restoration — production release package
 
-**Prepared:** 2026-12-17  
+**Prepared:** 2026-12-17 UTC
+**Current implementation branch:** `arena/91e3e384-gdigemsjewlry` (based on `main` at `13120e1bdd1450bfdcac43f9260cf06f43837652`; current edits are uncommitted)
 **Target:** `https://gdilk.ceyteq.online`  
 **Hosting owner/operator:** CEYTEQ manages the existing Hetzner Cloud server; GDI is to run as an independent project on that server.  
 **Release decision:** **NO-GO until staging, host access, and final owner approval are verified.**
@@ -16,12 +17,20 @@ This is a code/runbook package, not permission to change the live server or Supa
 - A dedicated Academy Nginx site template at `deploy/nginx/gdi-academy-ceyteq.conf.template`; it proxies the Academy container on loopback port `13000`. The existing server's Nginx include mechanism and certificate paths must be confirmed by CEYTEQ first.
 - A protected, manual-only GitHub deploy workflow. It publishes/deploys Academy only from `main`; production also requires a protected Environment reviewer and `GDI_PRODUCTION_RELEASE_ENABLED=true`. Master OS, Shop and Service Hub remain outside this first site-restoration release.
 
+## Phase 1 public-surface guardrails (2026-12-17)
+
+- The Academy homepage now uses neutral education/heritage copy, removes unverified impact figures and product-specific certification/origin/stock claims, and labels Service Hub and Shop destinations as previews. The gem imagery is explicitly illustrative, not a product listing or certification claim.
+- Integrated Academy and standalone Service Hub/Shop routes are static informational previews. Request/inquiry forms, fake success states, feedback widgets, and transaction controls were removed. The Academic and International Market pages no longer promise Service Hub lab/export services or booking actions. No request, purchase, payment, or contact submission is presented as operational.
+- The ecosystem banner reports whether Supabase configuration variables are present; it does not claim the backend is live or healthy.
+- The user-provided address appears exactly as “No. 265, Akkaravita, Gampaha, Sri Lanka.” in the parent homepage footer and Academy portal footer.
+- Existing admissions/registration links were preserved. Local `/register` remains feature-gated/paused; the external registration destination and submission endpoint remain unverified. No live course or registration records were changed.
+
 ## Local verification boundary (2026-12-17)
 
 - `npm run typecheck`: 8/8 workspaces passed; `npm test`: 11/11 passed; all four app production builds passed with placeholder public Supabase settings.
-- `npm run lint`: 0 errors, 48 warnings (existing Next image/font guidance). `npm audit --audit-level=high`: 0 vulnerabilities at check time.
+- `npm run lint`: 0 errors, 45 warnings (mostly existing Next image/font guidance). `npm audit --audit-level=high`: 0 vulnerabilities at check time. `npm ci --no-audit --no-fund` passed; npm emitted existing ESLint 10/plugin peer-range override warnings.
 - A PostgreSQL parser accepted the migration and read-only verification query. A disposable PGlite database with synthetic baseline schema/data applied the migration twice and passed all 12 readiness checks plus synthetic checks for default-off signup, pending/no-QR registration, token rotation/revocation, role-scoped profile/QR reads, AAL2 staff access, enrollment/class gating and free/restricted library access. This is an offline synthetic-schema smoke test, **not** a Supabase staging rehearsal.
-- `npm run test:e2e`: the two HTTP-only smoke tests passed; eight browser tests did not launch because Google Chrome is absent at `/opt/google/chrome/chrome`. Browser/UI/mobile assertions remain unverified.
+- `npm run test:e2e`: the full 12-test run passed the two HTTP-only checks; ten browser tests could not launch because Google Chrome is absent at `/opt/google/chrome/chrome`. The targeted HTTP-only rerun passed 2/2. A local SSR smoke returned HTTP 200 for `/`, `/service-hub`, `/shop`, `/academic`, `/international-market`, and `/register`, confirmed preview/address/paused-registration text, and found no service/shop form in the rendered HTML. Homepage layout, interactions, image rendering, and responsive behavior remain unverified in a browser.
 - Compose and workflow YAML parse, and deployment shell scripts pass syntax checks. Docker/Compose is unavailable here, so no image/Compose runtime/rollback test occurred.
 
 The missing isolated Supabase stage, CEYTEQ host access, GitHub deployment permission evidence and browser binary remain release gates; these local passes do not change the NO-GO decision.

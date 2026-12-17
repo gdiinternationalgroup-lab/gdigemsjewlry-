@@ -4,9 +4,9 @@ import { isSupabaseConfigured } from "@gdi/supabase";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "GDI Service Hub | Gemological Services & Global Trade",
+  title: "GDI Service Hub Preview | Gem & Jewellery",
   description:
-    "Testing, Certification, Cutting, Jewellery Making & International Trade Shows — Phase 2 of the GDI Ecosystem.",
+    "Informational preview only. Service requests, bookings, quotations, payment, and request tracking are unavailable.",
 };
 
 export default function RootLayout({
@@ -31,8 +31,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-white font-body text-nearblack">
         <EcosystemBanner
           activePlatform="service-hub"
-          supabaseConnected={isSupabaseConfigured()}
-          projectName="GDI Gem and Jewelry Academy"
+          supabaseConfigured={isSupabaseConfigured()}
         />
         <header className="border-b border-sapphire/20 bg-gradient-to-b from-white via-[#F3F8FE] to-[#E7F1FC] py-4 shadow-sm">
           <div className="mx-auto max-w-7xl px-6 lg:px-12">

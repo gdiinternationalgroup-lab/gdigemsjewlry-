@@ -31,11 +31,11 @@ export default function InternationalMarketPage() {
       <div className="mx-auto max-w-7xl space-y-12 px-6 lg:px-12">
         <div className="gem-card grid items-center gap-8 p-7 lg:grid-cols-12 sm:p-10">
           <div className="space-y-3 lg:col-span-7">
-            <Badge tone="sapphire">Global Trade Intelligence</Badge>
+            <Badge tone="sapphire">Market information preview</Badge>
             <SectionHeader
               eyebrow="International Market & Export Corridors"
               title="Ceylon Gemstones in the Global Luxury Market"
-              description="Market insights, international buyer corridors, and export compliance strategies curated by the GDI Trade Desk."
+              description="Information about gem-market corridors and export-related context. This page does not provide trade, export, valuation, or booking services."
             />
           </div>
           <div className="lg:col-span-5">
@@ -104,9 +104,9 @@ export default function InternationalMarketPage() {
                 Export Parcels &amp; Customs Valuation
               </h3>
               <p className="mt-1.5 font-body text-sm leading-relaxed text-steel">
-                GDI trains exporters on insured air-freight parcel preparation,
-                official Sri Lankan valuation sealing, and Carnet exhibition
-                procedures.
+                General information about parcel preparation and exhibition
+                procedures only. This page does not provide training, valuation,
+                or export services.
               </p>
             </div>
           </div>
@@ -114,11 +114,11 @@ export default function InternationalMarketPage() {
             <Sparkles className="h-6 w-6 shrink-0 text-cherry" />
             <div>
               <h3 className="font-display text-lg font-bold text-nearblack">
-                Direct Link to GDI Service Hub
+                Service Hub preview
               </h3>
               <p className="mt-1.5 font-body text-sm leading-relaxed text-steel">
-                Academy alumni can book overseas delegation stalls through the
-                &ldquo;Travel with World&rdquo; program in GDI Service Hub.
+                The Service Hub is an informational preview. Service requests,
+                quotations, and bookings are not available.
               </p>
             </div>
           </div>

@@ -161,8 +161,8 @@
       "permissions": "Business/product owner; payment provider admin only after scope approval; no purchases in audit.",
       "effort": "2-8+ weeks; refine after requirements",
       "production_change_made": false,
-      "implementation_status": "de_scoped_as_incomplete",
-      "implementation_update": "Shop remains present but copy marks commerce workflows planned/unavailable; no checkout, payment, order lifecycle or Phase 2 work added."
+      "implementation_status": "preview_only_routes_no_order_or_inquiry_actions",
+      "implementation_update": "Both integrated Academy /shop and standalone Shop routes are static preview notices. The product gallery/specimen claims, inquiry form, fake dossier-sent state and feedback widget were removed; no product listing, stock, certification, price, order, checkout, payment, shipping, return, or refund action is presented as live. Shop remains de-scoped; owner-approved content and a separate commerce scope are still required."
     },
     {
       "id": "APP-02",
@@ -176,8 +176,8 @@
       "permissions": "Business/product owner and service operations owner.",
       "effort": "2-8+ weeks; refine after requirements",
       "production_change_made": false,
-      "implementation_status": "de_scoped_as_incomplete",
-      "implementation_update": "Service Hub remains present but copy marks service workflows planned/unavailable; no booking/request lifecycle expansion added."
+      "implementation_status": "preview_only_routes_no_service_request_or_booking",
+      "implementation_update": "Both integrated Academy /service-hub and standalone Service Hub routes are static preview notices. The request form, fake request-logged state and feedback widget were removed; requests, bookings, quotations, payments, and tracking are explicitly unavailable. Academic and International Market copy no longer promises Service Hub lab/export services or booking actions. No service workflow was added or enabled; owner-approved scope and operational acceptance remain required."
     },
     {
       "id": "QA-01",
@@ -191,8 +191,8 @@
       "permissions": "Repo maintainer and CI administrator.",
       "effort": "5-10 engineer-days",
       "production_change_made": false,
-      "implementation_status": "ci_lint_type_unit_build_and_9_e2e_passed",
-      "implementation_update": "PR CI run 49746153950 passed npm ci, audit, lint, typecheck, unit tests, all four Next builds, and all 9 Playwright tests on the current HEAD. Local lint remains 0 errors/49 warnings; 8/8 typechecks, 6/6 unit tests and four builds pass. Browser suite now covers app liveness, primary Academy content/local image loading, registration fail-closed, course no-backend SSR error/contact, staff route redirect, planned-workflow notices and 375px overflow on three routes. This is smoke coverage only; no accessibility audit, production Supabase read, Docker/Compose, host, or deployment test."
+      "implementation_status": "local_type_unit_build_lint_passed_browser_e2e_blocked_by_missing_chrome",
+      "implementation_update": "On 2026-12-17, npm ci passed with ESLint peer-range warnings; lint passed with 0 errors/45 warnings; typecheck passed 8/8; unit tests passed 11/11; all four app production builds passed with placeholder Supabase settings/default-off flags; npm audit reported 0 vulnerabilities. The full 12-test Playwright run passed 2 HTTP-only checks; 10 browser tests could not launch because Chrome is absent at /opt/google/chrome/chrome. A targeted rerun of the HTTP-only tests passed 2/2. A local SSR smoke returned HTTP 200 for /, /service-hub, /shop, /academic, /international-market, and /register, confirmed preview/address/paused-registration copy, and found no service/shop form in rendered HTML. Current-branch remote CI, visual browser UI, accessibility, Docker/Compose, and host tests remain unverified."
     },
     {
       "id": "OPS-02",
@@ -221,8 +221,8 @@
       "permissions": "Product owner and frontend maintainer.",
       "effort": "3-6 engineer-days",
       "production_change_made": false,
-      "implementation_status": "targeted_academy_states_added_http_smoke_partial",
-      "implementation_update": "Academy registration/enrollment is fail-closed by default; free-only library queries, retry/error states and narrow-screen nav fix are implemented. No-backend SSR fallbacks are initialized for course/library public pages and confirmed in local HTTP smoke. Responsive browser, image and accessibility checks remain incomplete pending next CI."
+      "implementation_status": "preview_copy_and_noop_success_states_corrected_registration_preserved",
+      "implementation_update": "The Academy home, navigation, metadata, and platform cards now label Service Hub and Shop as previews; illustrative images are not product listings. Integrated preview routes no longer collect data or show fake success. Academic and International Market copy no longer promises Service Hub lab/export services or bookings. Existing admissions/registration links were preserved and local /register remains paused. The external registration endpoint remains unverified. Browser assertions were added but could not run without Chrome; local SSR text/route checks passed."
     },
     {
       "id": "API-01",
@@ -266,8 +266,8 @@
       "permissions": "Frontend QA and accessibility reviewer.",
       "effort": "3-6 engineer-days",
       "production_change_made": false,
-      "implementation_status": "mobile_375px_smoke_passed_accessibility_audit_pending",
-      "implementation_update": "Three Academy routes (home, courses, login) pass 375px horizontal-overflow checks in Playwright CI run 49746153950. Image decode check on the homepage and public errors/CTA are included in the smoke suite. A full accessibility/keyboard/screen-reader audit and cross-device visual review remain outstanding."
+      "implementation_status": "http_route_smoke_passed_browser_ui_unverified_chrome_missing",
+      "implementation_update": "Playwright on 2026-12-17 passed the two HTTP-only checks (app liveness and Academy route status); a targeted rerun of those two checks passed 2/2. A local SSR smoke returned HTTP 200 for /, /service-hub, /shop, /academic, /international-market, and /register and found no service/shop form in rendered HTML. Ten browser checks, including updated preview and responsive assertions, could not launch because Chrome is absent at /opt/google/chrome/chrome. Visual, keyboard, screen-reader, contrast, mobile, and interaction review remain outstanding."
     },
     {
       "id": "GOV-01",
@@ -281,8 +281,8 @@
       "permissions": "Business, legal/compliance and content owner; no production seed performed.",
       "effort": "2-5 engineer-days",
       "production_change_made": false,
-      "implementation_status": "open",
-      "implementation_update": "No seed, hosted records, promotional content or production data changed; business/content/legal owner validation remains outstanding."
+      "implementation_status": "open_owner_content_validation_required_preview_claims_reduced",
+      "implementation_update": "No seed or live course records were edited. An earlier read-only production query returned six active course rows, but activity does not prove owner approval, current availability, or permission to advertise prices/credential claims. Homepage product/certification/impact claims were removed or qualified as illustrative; service/shop flows are previews only. The user-provided address is displayed exactly as “No. 265, Akkaravita, Gampaha, Sri Lanka.” Content, price, credential, image, and availability review remains open."
     },
     {
       "id": "PERF-01",
@@ -301,11 +301,11 @@
     }
   ],
   "implementation_update": {
-    "date_utc": "2026-12-04",
-    "branch": "arena/51e885e6-gdigemsjewlry",
-    "branch_base": "b2b0c1a32c10ad726df0cd7133ed2a09cc9359c9",
-    "validation": "npm ci passed; npm run lint passed (0 errors, 49 warnings); npm run typecheck passed (8/8 workspaces); npm run test passed (6 tests); npm run build passed (4 apps); npm audit --audit-level=high reported 0 vulnerabilities. Playwright liveness HTTP passed but six browser checks blocked by missing Chromium. Docker/Compose and CEYTEQ/staging remain unvalidated.",
-    "production_changes": "None. No hosted Supabase migration, Edge Function deployment, Storage/Auth configuration change, DNS, traffic cutover, or Docker deployment has been performed.",
+    "date_utc": "2026-12-17",
+    "branch": "arena/91e3e384-gdigemsjewlry",
+    "branch_base": "13120e1bdd1450bfdcac43f9260cf06f43837652",
+    "validation": "npm ci --no-audit --no-fund passed with ESLint peer-range override warnings; npm run lint passed with 0 errors/45 warnings; npm run typecheck passed 8/8 workspaces; npm test passed 11/11; all four Next.js app builds passed with placeholder public Supabase settings and default-off flags; npm audit --audit-level=high reported 0 vulnerabilities; the full 12-test npm run test:e2e run passed 2 HTTP-only checks and could not launch the other 10 browser tests because Chrome is missing at /opt/google/chrome/chrome. A targeted HTTP-only rerun passed 2/2. Local SSR returned HTTP 200 for /, /service-hub, /shop, /academic, /international-market and /register, confirmed expected text/no forms on the preview pages; this is not browser UI testing. Docker/Compose, browser UI/accessibility, staging, host and deployment remain unvalidated.",
+    "production_changes": "None. Source and documentation only; no production Supabase writes, migration, Edge Function deployment, Storage/Auth change, real message, DNS/proxy/firewall change, app deployment or merge to main.",
     "hosted_readonly_recheck": {
       "date_utc": "2026-12-04",
       "project_ref": "arrfwadhuzzpqveuqyvw",
@@ -338,6 +338,14 @@
         "Profiles have a broad own-row UPDATE policy; no role-change trigger exists in hosted schema."
       ],
       "schema_comparison": "Hosted library_items has no course_id column. Hosted current_user_role() has no AAL2 check. Hosted handle_new_user() still issues predictable student-number QR tokens."
+    },
+    "current_continuation": {
+      "baseline_head_before_uncommitted_edits": "e7773f4526011bbfbd2149d9fec5a660adf6713a",
+      "branch_comparison_last_checked_before_edits": "15 commits ahead / 0 behind local main and origin/main; no fetch this continuation",
+      "pull_request": "No PR found for the active branch on the last check; PR #23 belongs to an older branch.",
+      "production_readiness": "NO-GO; no isolated staging, host verification, backup/restore evidence, current HTTPS/UI test or final production approval.",
+      "public_registration": "Local /register remains paused and existing links are preserved; external registration destination/submission endpoint remains unverified.",
+      "data_review": "No production course records were changed. Six active records from an earlier read-only query are not proof of approval or availability; the registration spreadsheet contents were not inspected."
     }
   }
 }

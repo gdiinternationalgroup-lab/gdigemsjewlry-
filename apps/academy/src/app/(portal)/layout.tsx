@@ -24,9 +24,8 @@ export default function PortalLayout({
               />
             </Link>
             <p className="max-w-sm text-sm leading-relaxed text-steel">
-              International gemmological science, precision Ceylon sapphire
-              lapidary, 3D jewellery CAD, and NVQ-accredited diploma pathways
-              in Sri Lanka.
+              Explore information about gem and jewellery education and the
+              Academy course options currently shown on this site.
             </p>
           </div>
 
@@ -53,12 +52,12 @@ export default function PortalLayout({
                   href="/service-hub"
                   className="transition hover:text-sapphire"
                 >
-                  Service Hub
+                  Service Hub preview
                 </Link>
               </li>
               <li>
                 <Link href="/shop" className="transition hover:text-sapphire">
-                  360° Gem Shop
+                  Shop preview
                 </Link>
               </li>
             </ul>
@@ -117,7 +116,7 @@ export default function PortalLayout({
               <li className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-cherry" />
                 <span>
-                  GDI International Group · Colombo &amp; Ratnapura, Sri Lanka
+                  No. 265, Akkaravita, Gampaha, Sri Lanka.
                 </span>
               </li>
               <li className="flex items-center gap-2">

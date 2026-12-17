@@ -1,8 +1,15 @@
 # Implementation progress
 
-Updated: 2026-12-04 (UTC); see the appended Command 06 section for the current validation record.
-Current branch: `arena/51e885e6-gdigemsjewlry`
-Audit/implementation PR: #23 — OPEN, unmerged (implementation and Command 05 preflight/template are on the active branch; CI failed at Playwright browser installation; see Command 05 report)
+## Latest continuation — 2026-12-17 UTC
+
+- Active branch: `arena/91e3e384-gdigemsjewlry` (base `13120e1bdd1450bfdcac43f9260cf06f43837652`); baseline HEAD before this continuation's uncommitted edits was `e7773f4526011bbfbd2149d9fec5a660adf6713a`. The last local comparison before edits showed 15 commits ahead / 0 behind `main` and `origin/main`; no fetch or current-branch PR/check query was done this continuation. No PR was found on the last active-branch check; PR #23 is from an older branch.
+- Academy homepage copy now avoids unsupported impact figures and gem certification/stock, campus/laboratory, and sales claims. The integrated and standalone Service Hub/Shop pages are static previews: inquiry/request forms, fake success messages, feedback widgets, and transaction controls were removed. Academic and International Market copy no longer promises Service Hub lab/export services or bookings. The shared banner reports Supabase configuration presence only, not live health.
+- Added the user-provided address exactly as “No. 265, Akkaravita, Gampaha, Sri Lanka.” to parent and Academy footers. Admissions/registration links remain unchanged; `/register` remains paused and the external endpoint is still unverified.
+- No application notes/history schema was added. The earlier read-only query of six active production courses does not establish owner approval, availability, or permission to advertise prices/credentials.
+- **Production remains NO-GO; staging is not ready.** No production data or app changes were made live, no deployment/migration/email/DNS/proxy action was taken, and no merge occurred.
+- Current verification: `npm ci --no-audit --no-fund` passed with ESLint peer-range warnings; typecheck 8/8, unit tests 11/11, lint 0 errors/45 warnings, four app builds passed with placeholder Supabase configuration/default-off flags, and high-severity audit found 0 vulnerabilities. Playwright ran 12 tests: HTTP liveness and route checks passed (2); ten browser tests could not launch because Chrome is missing at `/opt/google/chrome/chrome`. A targeted rerun of those two HTTP-only tests passed 2/2. A local SSR smoke returned HTTP 200 for `/`, `/service-hub`, `/shop`, `/academic`, `/international-market`, and `/register`, checked expected preview/address/paused-registration copy, and found no service/shop form in rendered HTML. See [`CODEX_FINAL_HANDOVER.md`](CODEX_FINAL_HANDOVER.md) for access gates and [`PRODUCTION_RELEASE_PACKAGE.md`](PRODUCTION_RELEASE_PACKAGE.md) for release requirements.
+
+> The detailed workstream, hosting, Supabase, and Command 05/06 entries below preserve the 2026-12-04 historical record. Their branch names and local/remote test snapshots are not current unless repeated in this latest-continuation section.
 
 ## Executive decision
 

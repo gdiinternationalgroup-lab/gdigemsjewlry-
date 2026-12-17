@@ -1,8 +1,18 @@
-# Session handover (2026-12-04)
+# Session handover — latest status (2026-12-17 UTC)
 
-> **Latest continuation:** See [`../handover/2026-12-04-command06-handover.md`](../handover/2026-12-04-command06-handover.md) for Command 06 worktree changes, current test results, and blockers. The older Command 03/05 history below remains historical and is superseded where it conflicts with the appended Command 06 verification record.
+> This page now starts with the latest continuation. The Command 06 and earlier material below is retained as a dated historical record; its branch, PR, and test-status statements are not current unless repeated here.
 
-## Scope and decisions
+## Latest continuation
+
+- **Active branch:** `arena/91e3e384-gdigemsjewlry`, branched from `main` at `13120e1bdd1450bfdcac43f9260cf06f43837652`. Baseline HEAD before this continuation's uncommitted edits: `e7773f4526011bbfbd2149d9fec5a660adf6713a`. Local comparison before edits showed 15 commits ahead and 0 behind `main`/`origin/main`; no fetch was done this continuation. No PR was found for the active branch on the last check; PR #23 belongs to an older branch. Work is uncommitted.
+- **Phase 1 public-surface work:** Academy home copy no longer claims unverified impact figures, gem certifications/stock, campuses/labs, or an operational Shop/Service Hub. Shop and Service Hub pages are labeled as previews; integrated and standalone pages have no inquiry/request forms, fake success states, or feedback widgets. Academic and International Market copy no longer promises Service Hub lab/export services or bookings. The shared banner now says whether Supabase configuration is present, not “Live Cloud.”
+- **Address:** added exactly “No. 265, Akkaravita, Gampaha, Sri Lanka.” to both the parent homepage footer and Academy portal footer.
+- **Registration:** existing AdmissionsLink destinations and local `/register` behavior were preserved. Local registration remains paused. The external registration destination/submission endpoint remains unknown; Drive extraction was truncated, so no endpoint was inferred.
+- **Data/production:** the earlier read-only production course query returned six active rows, but did not establish content approval or availability. No application notes/history model was added. Production remains **NO-GO**; no Supabase writes/deployments, real messages, server access, DNS/proxy changes, app deployment, or merge to `main` occurred.
+- **Local checks:** `npm ci --no-audit --no-fund` passed with existing ESLint peer-range warnings; `npm run typecheck` 8/8; `npm test` 11/11; `npm run lint` 0 errors/45 warnings; four-app `npm run build` passed with placeholders and default-off flags; `npm audit --audit-level=high` found 0 vulnerabilities. `npm run test:e2e` passed the 2 HTTP-only tests in the full 12-test run; the other 10 browser tests could not launch because Chrome is missing at `/opt/google/chrome/chrome`. A targeted rerun of the 2 HTTP-only tests passed 2/2. A local SSR smoke returned HTTP 200 for `/`, `/service-hub`, `/shop`, `/academic`, `/international-market`, and `/register`, confirmed expected page copy, and found no service/shop form in the rendered HTML. Browser rendering, responsive assertions, and interaction checks remain unverified.
+- **Current continuation:** [`CODEX_FINAL_HANDOVER.md`](CODEX_FINAL_HANDOVER.md) lists only owner/access-dependent release gates. [`PRODUCTION_RELEASE_PACKAGE.md`](PRODUCTION_RELEASE_PACKAGE.md) and [`../audit/issue-register.json`](../audit/issue-register.json) contain the current release boundary and issue-level updates.
+
+## Historical Command 06 and earlier state (2026-12-04)
 
 - Current active branch: `arena/51e885e6-gdigemsjewlry` (branched from `b2b0c1a32c10ad726df0cd7133ed2a09cc9359c9`). The requested `feature/gdi-own-server-hosting` name is not the active branch; no branch switch/creation was performed.
 - Commits `80d0777` (implementation) and `d5a1dd5` (progress handover) were pushed to this active branch. Existing audit PR #23 was retitled/re-described for implementation and remains open and unmerged. PR CI later failed at Playwright browser installation; Netlify deploy previews reported ready and Cloudflare Workers Build failed. No merge, production cutover or CEYTEQ deployment was performed.

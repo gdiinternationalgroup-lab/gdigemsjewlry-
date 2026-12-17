@@ -24,7 +24,9 @@ test("Academy routes respond without a Supabase environment", async ({ request }
 
 test("Academy homepage renders its primary content and local images", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /sri lanka's finest gem education/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /gem & jewellery education from sri lanka/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /view shop preview/i }).first()).toHaveAttribute("href", "/shop");
+  await expect(page.getByText("No. 265, Akkaravita, Gampaha, Sri Lanka.", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: /explore academy/i })).toHaveAttribute("href", "/academy");
   await expect(page.getByRole("link", { name: /contact admissions/i }).first()).toHaveAttribute("href", "/#contact");
 
@@ -64,11 +66,41 @@ test("Master OS protects staff routes and offers account recovery", async ({ pag
   await expect(page.getByRole("link", { name: /forgot password/i })).toHaveAttribute("href", "/forgot-password");
 });
 
-test("Shop and Service Hub explicitly state that transaction workflows are not live", async ({ page }) => {
+test("Academy integrated Service Hub and Shop routes are non-operational previews", async ({ page }) => {
+  await page.goto("/service-hub");
+  await expect(page.getByRole("heading", { name: /gem & jewellery service hub/i })).toBeVisible();
+  await expect(page.getByText(/requests, bookings, quotations, payments, and request tracking are not available/i)).toBeVisible();
+  await expect(page.locator("form")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /request|book|submit/i })).toHaveCount(0);
+
+  await page.goto("/shop");
+  await expect(page.getByRole("heading", { name: /online gem shop preview/i })).toBeVisible();
+  await expect(page.getByText(/no gemstones or jewellery are listed for sale/i)).toBeVisible();
+  await expect(page.getByText(/product inquiries, orders, checkout, payment, shipping, returns, and refunds are not available/i)).toBeVisible();
+  await expect(page.locator("form")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /rotate|request dossier|buy|checkout/i })).toHaveCount(0);
+});
+
+test("Academy academic and market pages do not promise unavailable Service Hub actions", async ({ page }) => {
+  await page.goto("/academic");
+  await expect(page.getByRole("heading", { name: /service hub preview/i })).toBeVisible();
+  await expect(page.getByText(/does not accept lab requests, quotations, bookings, or export-service inquiries/i)).toBeVisible();
+
+  await page.goto("/international-market");
+  await expect(page.getByText(/this page does not provide trade, export, valuation, or booking services/i)).toBeVisible();
+  await expect(page.getByText(/service requests, quotations, and bookings are not available/i)).toBeVisible();
+});
+
+test("Standalone Shop and Service Hub state workflows are unavailable", async ({ page }) => {
   await page.goto("http://127.0.0.1:3102/");
-  await expect(page.getByText(/checkout, payment, orders, shipping and refunds are not available/i)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /online gem shop preview/i })).toBeVisible();
+  await expect(page.getByText(/product inquiries, orders, checkout, payment, shipping, returns, and refunds are not available/i)).toBeVisible();
+  await expect(page.locator("form")).toHaveCount(0);
+
   await page.goto("http://127.0.0.1:3103/");
-  await expect(page.getByText(/service requests, booking, quotations, payment and request tracking are not available/i)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /gem & jewellery service hub preview/i })).toBeVisible();
+  await expect(page.getByText(/requests, bookings, quotations, payments, and request tracking are not available/i)).toBeVisible();
+  await expect(page.locator("form")).toHaveCount(0);
 });
 
 test.describe("mobile layout smoke", () => {

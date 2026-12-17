@@ -100,11 +100,12 @@ export default function AcademicPage() {
             <Award className="h-8 w-8 shrink-0 text-sapphire" />
             <div>
               <h3 className="font-display text-lg font-bold text-nearblack">
-                Verified Microscope &amp; Lapidary Lab Hours
+                Course information
               </h3>
               <p className="mt-2 font-body text-sm leading-relaxed text-steel">
-                Every diploma candidate logs verified practical hours tracked
-                via daily QR classroom attendance in GDI Master OS.
+                Review the Academy catalogue for course descriptions and
+                formats currently published on this site. This overview does
+                not verify enrollment eligibility or credential availability.
               </p>
             </div>
           </div>
@@ -112,11 +113,11 @@ export default function AcademicPage() {
             <ShieldCheck className="h-8 w-8 shrink-0 text-cherry" />
             <div>
               <h3 className="font-display text-lg font-bold text-nearblack">
-                Direct Articulation to Service Hub &amp; Global Labs
+                Service Hub preview
               </h3>
               <p className="mt-2 font-body text-sm leading-relaxed text-steel">
-                Top graduates transition directly into GDI certification labs,
-                international export desks, and global auction houses.
+                The Service Hub is an informational preview. It does not accept
+                lab requests, quotations, bookings, or export-service inquiries.
               </p>
             </div>
           </div>

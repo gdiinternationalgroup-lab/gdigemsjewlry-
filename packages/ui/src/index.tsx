@@ -230,26 +230,24 @@ export type EcosystemPlatformId =
 
 export function EcosystemBanner({
   activePlatform,
-  supabaseConnected,
-  projectName = "GDI Gem and Jewelry Academy",
+  supabaseConfigured,
 }: {
   activePlatform: EcosystemPlatformId;
-  supabaseConnected: boolean;
-  projectName?: string;
+  supabaseConfigured: boolean;
 }) {
   const platforms: Array<{
     id: EcosystemPlatformId;
     label: string;
     role: string;
   }> = [
-    { id: "academy", label: "01 · Academy", role: "Courses & NVQ" },
+    { id: "academy", label: "01 · Academy", role: "Academy information" },
     {
       id: "service-hub",
-      label: "02 · Service Hub",
-      role: "Certification & Trade",
+      label: "02 · Service Hub Preview",
+      role: "Preview only · no service requests or bookings",
     },
-    { id: "shop", label: "03 · 360° VR Shop", role: "Fine Gems & Jewellery" },
-    { id: "master-os", label: "04 · Master OS", role: "Unified Control" },
+    { id: "shop", label: "03 · Shop Preview", role: "Preview only · no sales" },
+    { id: "master-os", label: "04 · Master OS", role: "Staff workspace" },
   ];
 
   return (
@@ -280,16 +278,17 @@ export function EcosystemBanner({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div role="group" aria-label="Supabase configuration" className="flex items-center gap-2">
           <span
+            aria-hidden="true"
             className={`h-2 w-2 rounded-full ${
-              supabaseConnected ? "bg-emerald-500" : "bg-sapphire"
+              supabaseConfigured ? "bg-sapphire" : "bg-steel"
             }`}
           />
           <span className="text-steel">
-            Live Cloud:{" "}
+            Supabase configuration:{" "}
             <strong className="font-semibold text-sapphire-deep">
-              {projectName}
+              {supabaseConfigured ? "present" : "not set"}
             </strong>
           </span>
         </div>

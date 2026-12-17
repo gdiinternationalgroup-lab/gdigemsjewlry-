@@ -13,7 +13,7 @@ import {
 export const metadata: Metadata = {
   title: "About GDI | International Academy of Gem & Jewellery",
   description:
-    "Discover GDI’s Sri Lankan gem heritage, educational vision, academic departments and leadership community.",
+    "Explore GDI Academy information and learn about Sri Lanka’s gem heritage. Service Hub and Shop pages are previews only.",
 };
 
 const departments = [
@@ -85,10 +85,9 @@ export default function AboutPage() {
               A gem education shaped by the island that treasures gems.
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-8 text-[#565F6E] sm:text-lg">
-              Founded in Sri Lanka — the gem capital of the world — GDI offers
-              internationally recognized qualifications from NVQ level through
-              to Masters pathway. Our work brings education, gemmological
-              practice and Sri Lanka’s gem heritage together.
+              Explore Academy information and learn about Sri Lanka’s gem
+              heritage. Course credentials, offerings, and current availability
+              should be confirmed through the published course information.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="#founder" className="btn-gem-blue !px-6 !py-3">
@@ -115,7 +114,7 @@ export default function AboutPage() {
               <div className="mt-6 h-px bg-gradient-to-r from-[#1A6FD4]/50 via-[#D6DEE8] to-transparent" />
               <div className="mt-5 flex items-center gap-3 text-sm font-semibold text-[#424B59]">
                 <Award className="h-4 w-4 text-[#1A6FD4]" />
-                Learning · Laboratory · Heritage
+                Education · Gem Heritage · Learning Information
               </div>
             </div>
           </div>
@@ -141,7 +140,7 @@ export default function AboutPage() {
           <div className="relative overflow-hidden rounded-[1.75rem] bg-[#E9EDF2] lg:col-span-6">
             <img
               src="/images/graduation-diploma.jpg"
-              alt="Gemmology education and qualification pathways at GDI"
+              alt="Illustrative image related to gem education"
               className="aspect-[4/3] h-full w-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#252A34]/55 via-transparent to-transparent" />
@@ -245,12 +244,12 @@ export default function AboutPage() {
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-5 px-5 sm:flex-row sm:items-center sm:px-8 lg:px-12">
           <div>
             <p className="font-display text-xl font-bold text-[#252A34]">Continue exploring GDI</p>
-            <p className="mt-1 text-sm text-[#565F6E]">Choose a pathway into learning, gem services or the online collection.</p>
+            <p className="mt-1 text-sm text-[#565F6E]">Explore Academy information or view the Service Hub and Shop previews.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link href="/academy" className="btn-gem-blue !px-5 !py-3">Academy</Link>
-            <Link href="/service-hub" className="btn-ghost !px-5 !py-3">Service Hub</Link>
-            <Link href="/shop" className="btn-ghost !px-5 !py-3">Gem Shop</Link>
+            <Link href="/service-hub" className="btn-ghost !px-5 !py-3">Service Hub preview</Link>
+            <Link href="/shop" className="btn-ghost !px-5 !py-3">Shop preview</Link>
           </div>
         </div>
       </section>

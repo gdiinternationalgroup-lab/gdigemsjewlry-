@@ -33,8 +33,7 @@ export default function RootLayout({
       <body className="flex min-h-screen flex-col bg-ash-light font-body text-nearblack">
         <EcosystemBanner
           activePlatform="master-os"
-          supabaseConnected={isSupabaseConfigured()}
-          projectName="GDI Gem and Jewelry Academy"
+          supabaseConfigured={isSupabaseConfigured()}
         />
         <div className="flex flex-1 flex-col">{children}</div>
       </body>
