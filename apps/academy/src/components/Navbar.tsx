@@ -1,109 +1,178 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { QrCode, UserPlus } from "lucide-react";
-import { useSupabaseAuth } from "@gdi/auth";
-import { isSupabaseConfigured } from "@gdi/supabase";
-import { GdiLogo } from "@gdi/ui";
-import { AdmissionsLink } from "@/components/AdmissionsLink";
+import { Bookmark, ChevronDown, Menu, X } from "lucide-react";
+import { useSavedCourses } from "@/components/SavedCoursesProvider";
 
-const NAV_ITEMS = [
-  { href: "/courses", label: "Course information" },
-  { href: "/academic", label: "Academic information" },
-  { href: "/jobs", label: "Career information" },
-  { href: "/international-market", label: "Market information" },
-  { href: "/government", label: "Regulatory notice" },
-  { href: "/future", label: "Industry outlook" },
-  { href: "/library", label: "Library information" },
-];
+const PRIMARY_LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About Us" },
+  { href: "/academy", label: "Academy" },
+  { href: "/courses", label: "Courses" },
+  { href: "/academic", label: "Academic Info" },
+  { href: "/library", label: "Library" },
+  { href: "/international-market", label: "International Market" },
+  { href: "/#contact", label: "Contact Us" },
+] as const;
+
+const COMING_SOON_LINKS = [
+  { href: "/service-hub", label: "Service Hub · Coming Soon" },
+  { href: "/shop", label: "Online Store · Coming Soon" },
+] as const;
+
+function isCurrentPath(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  if (href.startsWith("/#")) return false;
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function navLinkClass(active: boolean, prominent = false) {
+  return [
+    "site-nav-link",
+    active ? "is-active" : "",
+    prominent ? "site-nav-link--courses" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
 
 export function Navbar() {
   const pathname = usePathname();
-  const { user, profile } = useSupabaseAuth();
-  const supabaseConfigured = isSupabaseConfigured();
+  const { savedCount } = useSavedCourses();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const mobileTrigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  function handleHeaderKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+    if (event.key === "Escape" && mobileOpen) {
+      setMobileOpen(false);
+      mobileTrigger.current?.focus();
+    }
+  }
+
+  function closeDropdown(event: React.MouseEvent<HTMLAnchorElement>) {
+    event.currentTarget.closest("details")?.removeAttribute("open");
+  }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-ash-mid/80 bg-white/95 shadow-[0_6px_22px_-10px_rgba(21,25,34,0.1)] backdrop-blur-xl">
-      <div className="mx-auto flex h-[82px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-12">
-        <Link href="/academy" className="shrink-0">
-          <GdiLogo lightText={false} />
+    <header className="site-header" onKeyDown={handleHeaderKeyDown}>
+      <a className="site-skip-link" href="#main-content">Skip to content</a>
+      <div className="site-header__inner">
+        <Link href="/" className="site-brand" aria-label="GDI Academy home">
+          <span className="site-brand__crest">
+            <Image
+              src="/images/gdi-crest.webp"
+              alt=""
+              width={520}
+              height={328}
+              priority
+              className="h-11 w-[68px] object-contain"
+            />
+          </span>
+          <span className="site-brand__wordmark">
+            <span className="site-brand__eyebrow">GDI International</span>
+            <span className="site-brand__name">Academy of Gem &amp; Jewellery</span>
+          </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 xl:flex">
-          {NAV_ITEMS.map((item) => {
-            const active =
-              pathname === item.href || pathname.startsWith(`${item.href}/`);
+        <nav aria-label="Main navigation" className="site-primary-nav">
+          {PRIMARY_LINKS.map((item) => {
+            const active = isCurrentPath(pathname, item.href);
+            const isCourses = item.href === "/courses";
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-lg px-3 py-2 font-display text-[13.5px] font-semibold transition ${
-                  active
-                    ? "border border-sapphire/25 bg-[#F1F4F9] text-sapphire-deep"
-                    : "text-nearblack/80 hover:bg-[#F3F5F8] hover:text-sapphire-deep"
-                }`}
+                aria-current={active ? "page" : undefined}
+                className={navLinkClass(active, isCourses)}
               >
                 {item.label}
               </Link>
             );
           })}
+          <details className="site-nav-dropdown">
+            <summary className="site-nav-link site-nav-dropdown__summary">
+              More <ChevronDown className="h-3 w-3" aria-hidden="true" />
+            </summary>
+            <div className="site-nav-dropdown__menu">
+              {COMING_SOON_LINKS.map((item) => (
+                <Link key={item.href} href={item.href} onClick={closeDropdown}>
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </details>
         </nav>
 
-        <div className="flex items-center gap-2.5">
+        <div className="site-header__actions">
           <Link
-            href="/"
-            className="hidden rounded-lg border border-ash-mid/80 bg-[#F5F7FA] px-3 py-2 font-display text-xs font-semibold text-steel transition hover:border-sapphire/40 hover:text-sapphire-deep md:inline-flex"
+            href="/courses?saved=1"
+            className="site-saved-link"
+            aria-label={`Saved courses, ${savedCount} saved`}
           >
-            ← Main Home
+            <Bookmark className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden 2xl:inline">Saved</span>
+            <span className="site-saved-link__count" aria-live="polite">{savedCount}</span>
           </Link>
-          {user ? (
-            <Link
-              href="/student"
-              className="btn-gem-blue !px-5 !py-2.5 !text-xs"
-            >
-              <QrCode className="h-4 w-4" />
-              <span>{profile?.full_name || "Student Portal"}</span>
-            </Link>
-          ) : (
-            <>
-              {supabaseConfigured ? (
-                <Link
-                  href="/login"
-                  className="btn-ghost hidden !px-4 !py-2.5 !text-xs sm:inline-flex"
-                >
-                  Login
-                </Link>
-              ) : null}
-              <AdmissionsLink className="hidden sm:!inline-flex btn-gem-red !px-5 !py-2.5 !text-xs">
-                <UserPlus className="h-3.5 w-3.5" />
-                <span>Admissions information</span>
-              </AdmissionsLink>
-            </>
-          )}
+          <button
+            ref={mobileTrigger}
+            type="button"
+            className="site-mobile-trigger"
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMobileOpen((current) => !current)}
+          >
+            {mobileOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile / Tablet Navigation Strip */}
-      <div className="flex gap-2 overflow-x-auto border-t border-ash-mid/60 bg-[#F5F7FA] px-4 py-2 text-xs xl:hidden">
-        {NAV_ITEMS.map((item) => {
-          const active =
-            pathname === item.href || pathname.startsWith(`${item.href}/`);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`shrink-0 rounded-lg px-3 py-1.5 font-display font-semibold ${
-                active
-                  ? "border border-sapphire/25 bg-white text-sapphire-deep shadow-sm"
-                  : "bg-white/80 text-nearblack/80"
-              }`}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
-      </div>
+      <nav
+        id="mobile-navigation"
+        aria-label="Mobile navigation"
+        className={`site-mobile-nav ${mobileOpen ? "is-open" : ""}`}
+        hidden={!mobileOpen}
+      >
+        <div className="site-mobile-nav__links">
+          {PRIMARY_LINKS.map((item) => {
+            const active = isCurrentPath(pathname, item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={navLinkClass(active, item.href === "/courses")}
+                onClick={() => setMobileOpen(false)}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+          <details className="site-nav-dropdown site-mobile-nav__more">
+            <summary className="site-nav-link site-nav-dropdown__summary">
+              More <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+            </summary>
+            <div className="site-nav-dropdown__menu">
+              {COMING_SOON_LINKS.map((item) => (
+                <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)}>
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </details>
+        </div>
+        <Link href="/courses?saved=1" className="site-mobile-nav__saved" onClick={() => setMobileOpen(false)}>
+          <Bookmark className="h-4 w-4" aria-hidden="true" />
+          Saved courses <span>{savedCount}</span>
+        </Link>
+      </nav>
     </header>
   );
 }

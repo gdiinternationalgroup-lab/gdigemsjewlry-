@@ -1,84 +1,119 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin, Users } from "lucide-react";
-import { Badge } from "@gdi/ui";
+import { ArrowRight, BookOpen, MapPin, ShieldAlert, Users } from "lucide-react";
+import { COURSE_CATEGORIES } from "@/lib/courses";
 
 export const metadata: Metadata = {
   title: "About GDI | International Academy of Gem & Jewellery",
   description:
-    "GDI Academy public profile. Institutional history, staff, campus, and program details are being reviewed before publication.",
+    "Verified public information about GDI Academy, its course-guide subjects and outstanding institutional details awaiting owner approval.",
 };
+
+const reviewItems = [
+  { title: "Vision and mission", text: "No owner-approved vision or mission statement was supplied in the materials reviewed." },
+  { title: "Institutional history", text: "A verified founding date, history and institutional profile were not supplied." },
+  { title: "People and campus", text: "Staff biographies, faculty qualifications, campus information and facility access await confirmation." },
+  { title: "Qualifications", text: "The course guide states that certification terms were not supplied; no accreditation or qualification is claimed." },
+];
 
 export default function AboutPage() {
   return (
-    <main className="surface-ash-blue min-h-screen py-14 sm:py-20">
-      <div className="mx-auto max-w-5xl space-y-10 px-6 lg:px-12">
-        <section className="gem-card grid items-center gap-8 p-7 sm:p-10 md:grid-cols-[auto_1fr]">
-          <img
-            src="/images/gdi-logo.png"
-            alt="GDI — International Academy of Gem and Jewellery"
-            className="mx-auto h-36 w-auto object-contain md:mx-0"
-          />
-          <div className="space-y-4">
-            <Badge tone="sapphire">About GDI</Badge>
-            <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-nearblack sm:text-4xl">
-              GDI International Academy of Gem &amp; Jewellery
-            </h1>
-            <p className="font-body text-base leading-7 text-steel">
-              This page is the public profile for the Academy. Detailed
-              organizational history, campus information, program offerings,
-              and staff credentials are being checked with GDI before they are
-              published here.
-            </p>
-          </div>
-        </section>
-
-        <section className="grid gap-5 sm:grid-cols-2">
-          <article className="gem-card space-y-4 p-6 sm:p-7">
-            <MapPin className="h-6 w-6 text-cherry" aria-hidden="true" />
-            <h2 className="font-display text-xl font-bold text-nearblack">
-              Published postal address
-            </h2>
-            <address className="not-italic text-sm leading-6 text-steel">
-              No. 265, Akkaravita, Gampaha, Sri Lanka.
-            </address>
-            <p className="text-xs leading-5 text-steel">
-              This is the postal address supplied for this website. Other
-              contact channels have not been verified for publication.
-            </p>
-          </article>
-
-          <article id="lecturers" className="gem-card scroll-mt-28 space-y-4 p-6 sm:p-7">
-            <Users className="h-6 w-6 text-sapphire" aria-hidden="true" />
-            <h2 className="font-display text-xl font-bold text-nearblack">
-              Lecturer and staff profiles
-            </h2>
-            <p className="text-sm leading-6 text-steel">
-              No individual names, titles, biographies, qualifications, or
-              portraits are published until GDI-approved materials and image
-              permissions are available.
-            </p>
-          </article>
-        </section>
-
-        <section className="gem-card flex flex-col items-start justify-between gap-5 p-6 sm:flex-row sm:items-center sm:p-8">
+    <main className="academy-page">
+      <section className="about-hero">
+        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1fr_280px] lg:items-center lg:px-12 lg:py-24">
           <div>
-            <h2 className="font-display text-xl font-bold text-nearblack">
-              More public information
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-steel">
-              Course and academic details remain under review; no applications
-              or enrollment actions are available through these pages.
+            <p className="eyebrow">About GDI · Verified public information</p>
+            <h1 className="mt-4 max-w-4xl font-editorial text-4xl leading-[1.05] text-nearblack sm:text-6xl">
+              An academy identity, presented with care.
+            </h1>
+            <p className="mt-5 max-w-3xl text-base leading-7 text-steel sm:text-lg">
+              The supplied guide identifies GDI International Academy of Gem and Jewelry and presents twelve proposed learning outlines. Institutional history, official vision and mission, staff details and campus information have not been confirmed in the reviewed materials.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/courses" className="btn-jewel">Explore course outlines <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+              <Link href="/#contact" className="btn-jewel btn-jewel--light">Contact information</Link>
+            </div>
+          </div>
+          <div className="about-crest-frame">
+            <span className="about-preview__orbit" aria-hidden="true" />
+            <Image src="/images/gdi-crest.webp" alt="Original GDI crest, shown without alteration" width={520} height={328} className="relative z-10 w-52 object-contain sm:w-60" />
+            <span className="mt-4 text-[10px] font-bold uppercase tracking-[0.18em] text-champagne-deep">Original GDI mark</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
+        <div className="grid gap-5 md:grid-cols-2">
+          {reviewItems.map((item, index) => (
+            <article key={item.title} className="about-review-card">
+              <span className="about-review-card__index">0{index + 1}</span>
+              <h2 className="mt-5 font-editorial text-2xl text-nearblack">{item.title}</h2>
+              <p className="mt-2 text-sm leading-6 text-steel">{item.text}</p>
+              <span className="mt-4 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-champagne-deep"><ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />Owner review required</span>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="bg-[#F0EEE8] py-14 sm:py-20">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:items-start lg:px-12">
+          <div>
+            <p className="eyebrow">Educational themes in the supplied guide</p>
+            <h2 className="mt-3 font-editorial text-3xl leading-tight text-nearblack sm:text-4xl">A field that moves from observation to making.</h2>
+            <p className="mt-4 text-sm leading-7 text-steel">
+              Course titles and draft outlines span gemstone observation and responsible disclosure, trading documentation, lapidary concepts, manual and digital jewellery design, production, setting and decorative finishes. This is a summary of the supplied guide, not a verified description of current teaching or facilities.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/courses" className="btn-gem-blue">Course information</Link>
-            <Link href="/academic" className="btn-ghost">
-              Academic notice <ArrowRight className="h-4 w-4" />
-            </Link>
+          <div className="about-theme-grid">
+            {COURSE_CATEGORIES.map((category, index) => (
+              <div key={category} className="about-theme-item">
+                <span>0{index + 1}</span>
+                <h3>{category}</h3>
+              </div>
+            ))}
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-7xl gap-8 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:px-12">
+        <div className="about-image-frame">
+          <Image
+            src="/images/academy-lab.webp"
+            alt="Illustrative gem-learning scene with a loupe and microscope; not GDI staff or premises."
+            fill
+            sizes="(max-width: 1023px) 100vw, 40vw"
+            className="object-cover"
+          />
+          <span className="course-photo-label">Illustrative image</span>
+        </div>
+        <div>
+          <div className="flex items-center gap-3"><BookOpen className="h-5 w-5 text-sapphire" aria-hidden="true" /><p className="eyebrow">Practical learning · proposed only</p></div>
+          <h2 className="mt-3 font-editorial text-3xl leading-tight text-nearblack sm:text-4xl">What the guide says—and what it does not.</h2>
+          <p className="mt-4 text-sm leading-7 text-steel">
+            The document proposes supervised observation, reference comparisons, worksheets, case studies, design exercises and instructor-led demonstrations for selected outlines. It explicitly says lecturer approval is required and that delivery, equipment access, entry requirements, assessment and certification terms are not yet confirmed.
+          </p>
+          <p className="mt-3 text-sm leading-7 text-steel">
+            No separate lesson sequence, online or in-person delivery method, language of instruction, official learning philosophy or recognized qualification is supplied. Those details remain for GDI owner review.
+          </p>
+        </div>
+      </section>
+
+      <section className="bg-[#10233C] py-12 sm:py-16">
+        <div className="mx-auto grid max-w-7xl gap-8 px-5 sm:px-8 md:grid-cols-[1fr_auto] md:items-center lg:px-12">
+          <div>
+            <div className="flex items-center gap-3"><MapPin className="h-5 w-5 text-champagne-light" aria-hidden="true" /><p className="eyebrow eyebrow--on-dark">Published postal address</p></div>
+            <address className="mt-3 not-italic font-editorial text-2xl text-white sm:text-3xl">No. 265, Akkaravita, Gampaha, Sri Lanka.</address>
+            <p className="mt-2 text-xs leading-5 text-white/60">The existing site uses “Akkaravita,” and the handover identifies the postal address as the only verified public contact. The supplied PDF spells the locality “Akarawita”; ask the owner to reconcile this discrepancy before changing the address. The PDF phone, email and website details are not verified for publication.</p>
+          </div>
+          <div className="flex items-center gap-3 text-white/60"><Users className="h-5 w-5 text-champagne-light" aria-hidden="true" /><span className="max-w-48 text-xs leading-5">No unverified staff names, titles or portraits are shown.</span></div>
+        </div>
+      </section>
+
+      <section className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
+        <p className="text-sm leading-6 text-steel">Institutional statements and course delivery details should be added only after owner approval.</p>
+        <Link href="/courses" className="btn-jewel btn-jewel--light shrink-0">Review the course guide <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+      </section>
     </main>
   );
 }

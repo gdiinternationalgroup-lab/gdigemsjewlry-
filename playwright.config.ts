@@ -1,4 +1,38 @@
+import { accessSync, constants } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+
+const browserCandidates = [
+  process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+  process.env.CHROME_BIN,
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+  "/usr/bin/google-chrome",
+  "/usr/bin/google-chrome-stable",
+  "/opt/google/chrome/chrome",
+  "/tmp/chromium",
+].filter((candidate): candidate is string => Boolean(candidate));
+
+const chromiumExecutable = browserCandidates.find((candidate) => {
+  try {
+    accessSync(candidate, constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+});
+
+const chromiumArgs = process.env.PLAYWRIGHT_CHROMIUM_ARGS
+  ? (JSON.parse(process.env.PLAYWRIGHT_CHROMIUM_ARGS) as string[])
+  : undefined;
+
+const browserLaunchConfig = chromiumExecutable
+  ? {
+      launchOptions: {
+        executablePath: chromiumExecutable,
+        ...(chromiumArgs ? { args: chromiumArgs } : {}),
+      },
+    }
+  : { channel: "chrome" as const };
 
 const apps = [
   { name: "academy", port: 3100, app: "academy" },
@@ -17,7 +51,7 @@ export default defineConfig({
   expect: { timeout: 7_500 },
   use: {
     ...devices["Desktop Chrome"],
-    channel: "chrome",
+    ...browserLaunchConfig,
     baseURL: "http://127.0.0.1:3100",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",

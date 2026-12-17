@@ -239,7 +239,7 @@ export default function RegisterPage() {
         <div className="space-y-6 lg:col-span-5">
           <div className="gem-card space-y-5 p-7 text-center">
             <img
-              src="/images/gdi-logo.png"
+              src="/images/gdi-logo.webp"
               alt="GDI — International Academy of Gem and Jewellery"
               className="mx-auto h-36 w-auto object-contain drop-shadow-[0_12px_24px_rgba(13,62,138,0.2)]"
             />
@@ -256,7 +256,7 @@ export default function RegisterPage() {
 
           <div className="overflow-hidden rounded-2xl border-2 border-white shadow-card">
             <img
-              src="/images/hero-students-lab.jpg"
+              src="/images/hero-students-lab.webp"
               alt="GDI Gemology Lab Students"
               className="aspect-[16/10] w-full object-cover"
             />

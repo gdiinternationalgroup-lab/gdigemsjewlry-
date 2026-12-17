@@ -47,7 +47,7 @@ export default function LoginPage() {
       <div className="mx-auto max-w-md space-y-6 px-6">
         <div className="space-y-3 text-center">
           <img
-            src="/images/gdi-logo.png"
+            src="/images/gdi-logo.webp"
             alt="GDI — International Academy of Gem and Jewellery"
             className="mx-auto h-36 w-auto object-contain drop-shadow-[0_12px_24px_rgba(13,62,138,0.2)]"
           />

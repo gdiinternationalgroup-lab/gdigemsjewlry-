@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import AcademyHomeClient from "@/components/AcademyHomeClient";
 
 export const metadata: Metadata = {
-  title: "GDI Academy | Public Information",
+  title: "Academy Overview | GDI International Academy",
   description:
-    "Public information for GDI Academy. Course, campus, lecturer, intake, and credential details are being confirmed before publication.",
+    "Explore twelve proposed GDI Academy gemmology and jewellery course outlines prepared for private academic review.",
 };
 
 export default function AcademyPage() {
