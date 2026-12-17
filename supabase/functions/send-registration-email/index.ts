@@ -5,12 +5,10 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
 };
-const DEFAULT_APK_URL = "https://academy.gdigems.lk/downloads/gdi-companion.apk";
-
 function jsonResponse(body: Record<string, unknown>, status: number, origin?: string) {
   const headers = new Headers({ ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" });
   if (origin) headers.set("Access-Control-Allow-Origin", origin);
-  return new Response(JSON.stringify(body), { status, headers });
+  return new Response(status === 204 ? null : JSON.stringify(body), { status, headers });
 }
 
 function escapeHtml(value: string): string {
@@ -39,6 +37,9 @@ Deno.serve(async (request: Request) => {
   if (origin === null) return jsonResponse({ error: "Origin not allowed" }, 403);
   if (request.method === "OPTIONS") return jsonResponse({ ok: true }, 204, origin);
   if (request.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405, origin);
+  if (Deno.env.get("GDI_ENABLE_STUDENT_REGISTRATION") !== "true") {
+    return jsonResponse({ error: "Registration email is paused pending reviewed account controls" }, 503, origin);
+  }
 
   const contentLength = Number(request.headers.get("content-length") ?? "0");
   if (!Number.isFinite(contentLength) || contentLength > 1024) {
@@ -67,6 +68,14 @@ Deno.serve(async (request: Request) => {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user?.email || !user.email_confirmed_at || !isValidEmail(user.email)) {
       return jsonResponse({ error: "A verified account is required" }, 403, origin);
+    }
+
+    const { data: emailEnabled, error: featureError } = await supabase.rpc(
+      "gdi_feature_enabled",
+      { p_feature: "registration_email" },
+    );
+    if (featureError || emailEnabled !== true) {
+      return jsonResponse({ error: "Registration email is disabled pending approved security verification" }, 503, origin);
     }
 
     const rawBody = await request.text();
@@ -110,8 +119,7 @@ Deno.serve(async (request: Request) => {
         <h2>Welcome to GDI Gems &amp; Jewelry Academy</h2>
         <p>Dear ${displayName},</p>
         <p>Your student registration has been received. Your GDI Student ID is <strong>${studentNumber}</strong>.</p>
-        <p>Use the Academy portal to access your student pass and learning resources.</p>
-        <p><a href="${DEFAULT_APK_URL}" rel="noopener">Download the GDI Companion App</a></p>
+        <p>Student passes and learning resources become available after admission approval.</p>
       </div>`;
 
     const response = await fetch("https://api.resend.com/emails", {

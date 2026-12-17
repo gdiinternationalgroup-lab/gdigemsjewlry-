@@ -16,10 +16,12 @@ import {
   type Course,
   type OnlineClass,
 } from "@gdi/supabase";
+import { getSafeHttpsUrl } from "@gdi/supabase/security";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { Badge } from "@gdi/ui";
 import { getCourseImage } from "@/components/CourseCard";
 import { AdmissionsLink } from "@/components/AdmissionsLink";
+import { studentOnlineClassesEnabled } from "@/lib/features";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -91,7 +93,7 @@ export default function CourseDetailPage({
 
         const status = enrollmentRow?.status ?? null;
         setEnrollmentStatus(status);
-        if (status === "active") {
+        if (status === "active" && studentOnlineClassesEnabled) {
           const { data: classRows } = await supabase
             .from("online_classes")
             .select("*")
@@ -236,21 +238,21 @@ export default function CourseDetailPage({
                         </p>
                       </div>
                       <div className="flex gap-2">
-                        {cls.zoom_link ? (
+                        {getSafeHttpsUrl(cls.zoom_link) ? (
                           <a
-                            href={cls.zoom_link}
+                            href={getSafeHttpsUrl(cls.zoom_link)!}
                             target="_blank"
-                            rel="noreferrer"
+                            rel="noopener noreferrer"
                             className="btn-gem-blue !px-3.5 !py-2 !text-xs"
                           >
                             Join Zoom
                           </a>
                         ) : null}
-                        {cls.whatsapp_group ? (
+                        {getSafeHttpsUrl(cls.whatsapp_group) ? (
                           <a
-                            href={cls.whatsapp_group}
+                            href={getSafeHttpsUrl(cls.whatsapp_group)!}
                             target="_blank"
-                            rel="noreferrer"
+                            rel="noopener noreferrer"
                             className="btn-ghost !px-3.5 !py-2 !text-xs"
                           >
                             WhatsApp Group
@@ -260,6 +262,11 @@ export default function CourseDetailPage({
                     </div>
                   ))}
                 </div>
+              ) : null}
+              {enrollmentStatus === "active" && !studentOnlineClassesEnabled ? (
+                <p role="status" className="rounded-xl border border-amber-500/30 bg-amber-50 p-4 font-body text-xs text-amber-900">
+                  Online class links are temporarily unavailable while enrollment and private-access controls are verified.
+                </p>
               ) : null}
             </div>
           </div>

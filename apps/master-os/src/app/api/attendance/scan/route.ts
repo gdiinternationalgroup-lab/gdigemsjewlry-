@@ -49,6 +49,9 @@ export async function POST(request: Request) {
     if (!profile || !["teacher", "admin"].includes(profile.role)) {
       return json({ error: "You are not authorized to record attendance." }, 403);
     }
+    if (process.env.GDI_ENABLE_ATTENDANCE_SCANNER !== "true") {
+      return json({ error: "Attendance scanning is paused pending the reviewed database routine and rate-limit controls." }, 503);
+    }
 
     const { data, error } = await supabase.rpc("record_attendance_once", {
       p_qr_token: qrToken,

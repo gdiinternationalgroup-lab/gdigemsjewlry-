@@ -1,38 +1,59 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { ALL_USER_ROLES, ROLE_LABELS, useSupabaseAuth } from "@gdi/auth";
 import type { Profile, UserRole } from "@gdi/supabase";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { Badge, SectionHeader } from "@gdi/ui";
 
+const roleManagementEnabled = process.env.NEXT_PUBLIC_ENABLE_ROLE_MANAGEMENT === "true";
+type EmployeeProfile = Pick<Profile, "id" | "full_name" | "phone" | "role">;
+
 export default function MasterOsEmployeesPage() {
-  const { profile: currentProfile } = useSupabaseAuth();
-  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const { profile: currentProfile, loading: authLoading } = useSupabaseAuth();
+  const [profiles, setProfiles] = useState<EmployeeProfile[]>([]);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
 
-  async function loadProfiles() {
+  const canViewProfiles =
+    currentProfile?.role === "admin" || currentProfile?.role === "employee_hr_finance";
+
+  const loadProfiles = useCallback(async () => {
+    if (!canViewProfiles) return;
     const supabase = createBrowserSupabaseClient();
-    const { data, error } = await supabase
+    let query = supabase
       .from("profiles")
-      .select("*")
-      .order("created_at", { ascending: false });
+      .select("id,full_name,phone,role");
+    if (currentProfile?.role === "employee_hr_finance") {
+      query = query.in("role", ["admin", "teacher", "employee_hr_finance", "employee_marketing"]);
+    }
+    const { data, error } = await query;
     if (error) {
-      setErrorMessage("Profiles could not be loaded. Check your administrator access and retry.");
+      setErrorMessage("Profiles could not be loaded. Check your authorized access and retry.");
+      setProfiles([]);
       return;
     }
     setProfiles(data ?? []);
     setErrorMessage(null);
-  }
+  }, [canViewProfiles, currentProfile?.role]);
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!canViewProfiles) {
+      setProfiles([]);
+      setErrorMessage("This directory is restricted to administrators and HR staff.");
+      return;
+    }
     void loadProfiles();
-  }, []);
+  }, [authLoading, canViewProfiles, loadProfiles]);
 
   async function updateRole(profileId: string, newRole: UserRole) {
+    if (!roleManagementEnabled) {
+      setErrorMessage("Role changes are paused until the database routine and self-service role-update policy are verified.");
+      return;
+    }
     if (currentProfile?.role !== "admin" || profileId === currentProfile.id || savingId) {
       setErrorMessage("Only an administrator may change another user’s role.");
       return;
@@ -61,7 +82,7 @@ export default function MasterOsEmployeesPage() {
       <SectionHeader
         eyebrow="Administrator-only RBAC"
         title="Employee & Role Management"
-        description="Only an administrator can assign roles. Profile and employee records are updated atomically by a restricted database function."
+        description="Role changes remain paused until the restricted database function and self-service role-update policy are verified. Profile data is limited to authorized administrators and HR staff."
       />
 
       {statusMessage ? (
@@ -70,9 +91,11 @@ export default function MasterOsEmployeesPage() {
         </div>
       ) : null}
       {errorMessage ? <p role="alert" className="rounded-xl border border-cherry/30 bg-cherry/10 p-4 font-body text-xs font-semibold text-cherry">{errorMessage}</p> : null}
-      {currentProfile?.role !== "admin" ? (
-        <p className="rounded-xl border border-amber-500/30 bg-amber-50 p-4 font-body text-xs font-semibold text-amber-900">
-          Read-only access. Role changes are restricted to administrators.
+      {currentProfile?.role !== "admin" || !roleManagementEnabled ? (
+        <p role="status" className="rounded-xl border border-amber-500/30 bg-amber-50 p-4 font-body text-xs font-semibold text-amber-900">
+          {roleManagementEnabled
+            ? "Read-only access. Role changes are restricted to administrators."
+            : "Role changes are paused until the database role function and self-update protections are verified."}
         </p>
       ) : null}
 
@@ -91,7 +114,7 @@ export default function MasterOsEmployeesPage() {
                   <select
                     aria-label={`Role for ${profile.full_name || profile.id}`}
                     value={profile.role}
-                    disabled={currentProfile?.role !== "admin" || profile.id === currentProfile.id || savingId !== null}
+                    disabled={!roleManagementEnabled || currentProfile?.role !== "admin" || profile.id === currentProfile.id || savingId !== null}
                     onChange={(event) => void updateRole(profile.id, event.target.value as UserRole)}
                     className="rounded-lg border border-ash-mid bg-ash-light px-3 py-1.5 font-body text-xs font-medium text-nearblack focus:border-sapphire focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                   >

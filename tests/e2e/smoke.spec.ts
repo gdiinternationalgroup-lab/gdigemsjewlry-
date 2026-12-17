@@ -8,6 +8,20 @@ test("all four application servers expose liveness responses", async ({ request 
   }
 });
 
+test("Academy routes respond without a Supabase environment", async ({ request }) => {
+  const routes = [
+    "/", "/about", "/academic", "/academy", "/courses", "/courses/no-such-course",
+    "/future", "/government", "/international-market", "/jobs", "/library",
+    "/library/no-such-item", "/service-hub", "/shop", "/login", "/register",
+    "/forgot-password", "/update-password", "/student", "/student/attendance", "/student/qr",
+  ];
+
+  for (const route of routes) {
+    const response = await request.get(`http://127.0.0.1:3100${route}`);
+    expect(response.status(), route).toBe(200);
+  }
+});
+
 test("Academy homepage renders its primary content and local images", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /sri lanka's finest gem education/i })).toBeVisible();
@@ -32,6 +46,10 @@ test("Academy exposes sign-in and recovery while registration stays safely pause
   await expect(page.getByRole("heading", { name: /online registration is temporarily unavailable/i })).toBeVisible();
   await expect(page.getByRole("main").getByRole("link", { name: /contact admissions/i })).toHaveAttribute("href", "mailto:admissions@gdigems.lk");
   await expect(page.locator("form")).toHaveCount(0);
+
+  await page.goto("/student/qr");
+  await expect(page.getByRole("heading", { name: /private qr access is being verified/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: /generate|refresh secure pass/i })).toHaveCount(0);
 });
 
 test("Academy course catalog fails safely with no backend configuration", async ({ page }) => {

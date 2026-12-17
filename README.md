@@ -49,7 +49,7 @@ The repository CI workflow supplies placeholder Supabase values and synthetic/lo
 
 ## Own-server deployment
 
-A secure Compose package, Nginx include template, immutable GHCR image workflow, protected production Environment gate, isolated staging overlay, read-only preflight and health-gated rollback script are in [`deploy/README.md`](deploy/README.md). This is a prepared package, **not a CEYTEQ server validation or authorization to deploy**. It requires CEYTEQ owner preflight and a separately provisioned staging Supabase project before any staging deployment. Cloudflare can remain DNS/CDN but is not a runtime dependency; GitHub Pages is not used as a dynamic Next.js runtime.
+GDI is prepared to run as an independent Compose project on CEYTEQ's existing Hetzner-managed server, with Academy targeted at `https://gdilk.ceyteq.online`. The Compose/Nginx package is in [`deploy/README.md`](deploy/README.md), and the approval-first migration/release checklist is [`docs/deployment/PRODUCTION_RELEASE_PACKAGE.md`](docs/deployment/PRODUCTION_RELEASE_PACKAGE.md). This remains code-only preparation, **not a CEYTEQ server validation or authorization to deploy**. It requires read-only host preflight, access/runner verification, isolated Supabase staging, and final owner approval before production. Cloudflare may remain DNS/CDN; GitHub Pages is not a dynamic Next.js runtime.
 
 ## Security / review
 

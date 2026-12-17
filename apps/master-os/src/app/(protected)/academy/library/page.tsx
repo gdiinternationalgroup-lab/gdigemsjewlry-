@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Plus, Trash2, Upload } from "lucide-react";
 import { useSupabaseAuth } from "@gdi/auth";
 import { getSafeHttpsUrl, type Course, type LibraryItem, type LibraryItemType } from "@gdi/supabase";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { Badge, SectionHeader } from "@gdi/ui";
 
+const libraryStorageEnabled = process.env.NEXT_PUBLIC_ENABLE_LIBRARY_STORAGE === "true";
+
 export default function MasterOsLibraryPage() {
-  const { profile } = useSupabaseAuth();
+  const { profile, loading: authLoading } = useSupabaseAuth();
+  const canManageLibrary = profile?.role === "admin" || profile?.role === "employee_marketing";
   const [courses, setCourses] = useState<Course[]>([]);
   const [courseId, setCourseId] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -23,20 +26,38 @@ export default function MasterOsLibraryPage() {
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
 
-  async function loadItems() {
+  const loadItems = useCallback(async () => {
+    if (!canManageLibrary) {
+      setItems([]);
+      setCourses([]);
+      return;
+    }
     const supabase = createBrowserSupabaseClient();
-    const [{ data: itemData, error: itemError }, { data: courseData }] = await Promise.all([
+    const [{ data: itemData, error: itemError }, { data: courseData, error: courseError }] = await Promise.all([
       supabase.from("library_items").select("*").order("created_at", { ascending: false }),
       supabase.from("courses").select("*").eq("is_active", true).order("title"),
     ]);
-    if (itemError) setErrorMessage("Library items could not be loaded.");
+    if (itemError || courseError) {
+      setErrorMessage("Library content could not be loaded. Check your authorized staff access and retry.");
+      setItems([]);
+      setCourses([]);
+      return;
+    }
+    setErrorMessage(null);
     setItems(itemData ?? []);
     setCourses(courseData ?? []);
-  }
+  }, [canManageLibrary]);
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!canManageLibrary) {
+      setItems([]);
+      setCourses([]);
+      setErrorMessage("The library manager is restricted to administrators and marketing staff.");
+      return;
+    }
     void loadItems();
-  }, []);
+  }, [authLoading, canManageLibrary, loadItems]);
 
   async function handlePublish(event: React.FormEvent) {
     event.preventDefault();
@@ -44,8 +65,16 @@ export default function MasterOsLibraryPage() {
       setErrorMessage("Only administrators and marketing staff may publish library content.");
       return;
     }
+    if (file && !libraryStorageEnabled) {
+      setErrorMessage("File uploads are paused until private storage policies are verified.");
+      return;
+    }
     if (!isFree && !courseId) {
-      setErrorMessage("Select the course that grants access to this restricted item.");
+      setErrorMessage("Select the course that would grant access to this restricted item.");
+      return;
+    }
+    if (!isFree) {
+      setErrorMessage("Restricted library items remain paused until course-enrollment read policies are verified.");
       return;
     }
     if (file && (file.size > 20 * 1024 * 1024 || !["application/pdf", "image/png", "image/jpeg"].includes(file.type))) {
@@ -95,7 +124,7 @@ export default function MasterOsLibraryPage() {
       setVideoUrl("");
       setFile(null);
       setCourseId("");
-      setSuccessMessage("Library item published with private file storage.");
+      setSuccessMessage("Library item published.");
       await loadItems();
     } catch {
       setErrorMessage("The item could not be published. Check access, course mapping and file type.");
@@ -105,9 +134,24 @@ export default function MasterOsLibraryPage() {
   }
 
   async function removeItem(id: string) {
-    const supabase = createBrowserSupabaseClient();
-    await supabase.from("library_items").delete().eq("id", id);
-    await loadItems();
+    if (!canManageLibrary || saving) {
+      setErrorMessage("Only administrators and marketing staff may remove library content.");
+      return;
+    }
+    setSaving(true);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    try {
+      const supabase = createBrowserSupabaseClient();
+      const { error } = await supabase.from("library_items").delete().eq("id", id);
+      if (error) throw error;
+      setSuccessMessage("Library item removed.");
+      await loadItems();
+    } catch {
+      setErrorMessage("The library item could not be removed. Confirm authorized access and retry.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -115,11 +159,16 @@ export default function MasterOsLibraryPage() {
       <SectionHeader
         eyebrow="Knowledge Vault"
         title="Online Library Content Manager"
-        description="Uploads are private by default. Restricted publications require an active course mapping; public items must be explicitly marked free."
+        description="File uploads remain paused until private storage policies are verified. Publish only approved public text content; restricted items require a reviewed course-access policy."
       />
 
       {errorMessage ? <p role="alert" className="rounded-xl border border-cherry/30 bg-cherry/10 p-4 text-xs font-semibold text-cherry">{errorMessage}</p> : null}
       {successMessage ? <p role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-50 p-4 text-xs font-semibold text-emerald-700">{successMessage}</p> : null}
+      {!libraryStorageEnabled ? (
+        <p role="status" className="rounded-xl border border-amber-500/30 bg-amber-50 p-4 text-xs text-amber-900">
+          Library file uploads are disabled until the hosted bucket is private and signed-download policies are tested.
+        </p>
+      ) : null}
 
       <form onSubmit={handlePublish} className="gem-card space-y-4 p-6">
         <div className="grid gap-3 sm:grid-cols-3">
@@ -169,6 +218,7 @@ export default function MasterOsLibraryPage() {
               type="file"
               accept="application/pdf,image/png,image/jpeg"
               className="hidden"
+              disabled={!libraryStorageEnabled}
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             />
           </label>
@@ -221,13 +271,17 @@ export default function MasterOsLibraryPage() {
                 {item.title}
               </h3>
             </div>
-            <button
-              type="button"
-              onClick={() => removeItem(item.id)}
-              className="rounded-lg border border-cherry/30 bg-cherry/10 p-2 text-cherry hover:bg-cherry/20"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
+            {canManageLibrary ? (
+              <button
+                type="button"
+                aria-label={`Remove library item ${item.title}`}
+                disabled={saving}
+                onClick={() => void removeItem(item.id)}
+                className="rounded-lg border border-cherry/30 bg-cherry/10 p-2 text-cherry hover:bg-cherry/20 disabled:opacity-60"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            ) : null}
           </div>
         ))}
       </div>

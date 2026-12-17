@@ -7,7 +7,7 @@ import { CheckCircle2, QrCode, Smartphone, UserPlus } from "lucide-react";
 import { isSupabaseConfigured, type Course } from "@gdi/supabase";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { Badge } from "@gdi/ui";
-import { studentRegistrationEnabled } from "@/lib/features";
+import { courseSelfEnrollmentEnabled, studentRegistrationEnabled } from "@/lib/features";
 
 function RegisterFormInner() {
   const router = useRouter();
@@ -22,13 +22,10 @@ function RegisterFormInner() {
   const [selectedCourseId, setSelectedCourseId] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [successInfo, setSuccessInfo] = useState<{
-    studentCode: string;
-    emailConfirmationRequired: boolean;
-  } | null>(null);
+  const [successInfo, setSuccessInfo] = useState(false);
 
   useEffect(() => {
-    if (!isSupabaseConfigured()) return;
+    if (!isSupabaseConfigured() || !courseSelfEnrollmentEnabled) return;
     const supabase = createBrowserSupabaseClient();
     supabase
       .from("courses")
@@ -74,7 +71,7 @@ function RegisterFormInner() {
       if (data.session && data.user) {
         const { data: studentRow, error: studentLookupError } = await supabase
           .from("students")
-          .select("*")
+          .select("id")
           .eq("profile_id", data.user.id)
           .maybeSingle();
 
@@ -83,28 +80,20 @@ function RegisterFormInner() {
           return;
         }
 
-        if (selectedCourseId) {
+        if (selectedCourseId && courseSelfEnrollmentEnabled) {
           const { error: enrollmentError } = await supabase.rpc("enroll_current_student", {
             p_course_id: selectedCourseId,
           });
           if (enrollmentError) {
-            setError("Your account was created, but course enrollment is pending. Sign in and retry or contact support.");
+            setError("Your account was created, but course interest could not be recorded. Contact Admissions before retrying.");
             return;
           }
         }
-
-        const { error: qrError } = await supabase.functions.invoke("generate-student-qr", {
-          body: { student_id: studentRow.id },
-        });
-        if (qrError) setError("Account created. Generate your secure pass from the student dashboard.");
         router.push("/student");
         return;
       }
 
-      setSuccessInfo({
-        studentCode: "Generated automatically upon verification",
-        emailConfirmationRequired: true,
-      });
+      setSuccessInfo(true);
     } catch {
       setError("Registration could not be completed. Retry shortly or contact support.");
     } finally {
@@ -120,9 +109,7 @@ function RegisterFormInner() {
           Registration Submitted
         </h2>
         <p className="font-body text-sm leading-relaxed text-steel">
-          Please check <strong>{email}</strong> to confirm your email address,
-          then sign in to access your QR Student ID and Mobile Companion App
-          download.
+          Please check <strong>{email}</strong> to confirm your email address. Your admission is reviewed by Academy staff; QR passes and course access are available only after approval.
         </p>
         <Link href="/login" className="btn-gem-blue">
           Proceed to Sign In
@@ -194,30 +181,35 @@ function RegisterFormInner() {
         </div>
       </div>
 
-      <div>
-        <label className="mb-1.5 block font-body text-xs font-bold uppercase tracking-wider text-nearblack">
-          Preferred Course Track (Optional)
-        </label>
-        <select
-          value={selectedCourseId}
-          onChange={(e) => setSelectedCourseId(e.target.value)}
-          className="w-full rounded-xl border border-ash-mid bg-[#ECEEF3] px-3.5 py-2.5 font-body text-sm text-nearblack focus:border-sapphire focus:outline-none"
-        >
-          <option value="">Select a course to enroll immediately…</option>
-          {courses.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.title} ({c.duration || c.category})
-            </option>
-          ))}
-        </select>
-      </div>
+      {courseSelfEnrollmentEnabled ? (
+        <div>
+          <label className="mb-1.5 block font-body text-xs font-bold uppercase tracking-wider text-nearblack">
+            Preferred Course Track (Optional)
+          </label>
+          <select
+            value={selectedCourseId}
+            onChange={(e) => setSelectedCourseId(e.target.value)}
+            className="w-full rounded-xl border border-ash-mid bg-[#ECEEF3] px-3.5 py-2.5 font-body text-sm text-nearblack focus:border-sapphire focus:outline-none"
+          >
+            <option value="">Select a course for pending review…</option>
+            {courses.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.title} ({c.duration || c.category})
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : (
+        <p role="status" className="rounded-xl border border-amber-500/30 bg-amber-50 p-3.5 font-body text-xs text-amber-900">
+          Course selection is paused while enrollment safeguards are verified. Admissions can help you choose a course.
+        </p>
+      )}
 
       {error ? (
-        <div className="rounded-xl border border-cherry/30 bg-cherry/10 p-3.5 font-body text-xs font-semibold text-cherry">
+        <div role="alert" className="rounded-xl border border-cherry/30 bg-cherry/10 p-3.5 font-body text-xs font-semibold text-cherry">
           {error}
         </div>
       ) : null}
-
       <button type="submit" disabled={loading} className="btn-gem-red w-full">
         <UserPlus className="h-4 w-4" />
         <span>
@@ -274,13 +266,13 @@ export default function RegisterPage() {
             <div className="flex items-center gap-3 rounded-xl border border-sapphire/15 bg-white p-3.5 shadow-sm">
               <QrCode className="h-6 w-6 shrink-0 text-sapphire" />
               <p className="font-body text-xs font-medium text-steel">
-                Instant QR Code pass for microscope &amp; cutting labs.
+                QR passes follow admission approval and verified private-access controls.
               </p>
             </div>
             <div className="flex items-center gap-3 rounded-xl border border-sapphire/15 bg-white p-3.5 shadow-sm">
               <Smartphone className="h-6 w-6 shrink-0 text-cherry" />
               <p className="font-body text-xs font-medium text-steel">
-                Direct GDI Mobile Companion APK access.
+                Mobile-app details are shared after admission approval.
               </p>
             </div>
           </div>

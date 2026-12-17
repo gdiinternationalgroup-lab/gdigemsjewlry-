@@ -7,14 +7,20 @@ import { useSupabaseAuth } from "@gdi/auth";
 import { getSafeHttpsUrl, type Course, type Enrollment, type Student } from "@gdi/supabase";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { Badge, StatCard } from "@gdi/ui";
+import { studentQrEnabled } from "@/lib/features";
 
 interface EnrollmentWithCourse extends Enrollment {
   courses: Course | null;
 }
 
+type StudentOverviewRecord = Pick<
+  Student,
+  "id" | "profile_id" | "student_id_number" | "status" | "enrolled_at"
+>;
+
 export default function StudentOverviewPage() {
   const { user } = useSupabaseAuth();
-  const [student, setStudent] = useState<Student | null>(null);
+  const [student, setStudent] = useState<StudentOverviewRecord | null>(null);
   const [enrollments, setEnrollments] = useState<EnrollmentWithCourse[]>([]);
   const [attendanceCount, setAttendanceCount] = useState(0);
   const [voucherCount, setVoucherCount] = useState(0);
@@ -28,7 +34,7 @@ export default function StudentOverviewPage() {
     async function load() {
       const { data: studentRow } = await supabase
         .from("students")
-        .select("*")
+        .select("id,profile_id,student_id_number,status,enrolled_at")
         .eq("profile_id", user!.id)
         .maybeSingle();
 
@@ -152,12 +158,18 @@ export default function StudentOverviewPage() {
               </h3>
             </div>
             <p className="font-body text-xs leading-relaxed text-steel">
-              Present your QR code at the GDI reception or microscope lab
-              scanner to log daily attendance and unlock milestone vouchers.
+              Once secure passes are available, present yours at GDI reception
+              or the microscope lab scanner to record attendance.
             </p>
-            <Link href="/student/qr" className="btn-gem-blue !px-5 !py-2.5 !text-xs">
-              View &amp; Download QR Pass →
-            </Link>
+            {studentQrEnabled ? (
+              <Link href="/student/qr" className="btn-gem-blue !px-5 !py-2.5 !text-xs">
+                View &amp; Download QR Pass →
+              </Link>
+            ) : (
+              <p role="status" className="rounded-xl border border-amber-500/30 bg-amber-50 p-3 font-body text-xs text-amber-900">
+                QR passes are temporarily paused while private access controls are verified.
+              </p>
+            )}
           </div>
 
           <div className="gem-card space-y-4 p-6">

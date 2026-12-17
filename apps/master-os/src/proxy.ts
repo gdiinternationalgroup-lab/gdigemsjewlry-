@@ -6,6 +6,7 @@ import {
   type Database,
   type UserRole,
 } from "@gdi/supabase";
+import { canAccessMasterOsRoute } from "@/lib/route-access";
 
 const STAFF_ROLES: UserRole[] = [
   "admin",
@@ -79,6 +80,9 @@ export async function proxy(request: NextRequest) {
       .maybeSingle();
     if (profileError) return SERVICE_UNAVAILABLE();
     if (!profile || !STAFF_ROLES.includes(profile.role)) {
+      return NextResponse.rewrite(new URL("/unauthorized", request.url), { status: 403 });
+    }
+    if (!canAccessMasterOsRoute(pathname, profile.role)) {
       return NextResponse.rewrite(new URL("/unauthorized", request.url), { status: 403 });
     }
 

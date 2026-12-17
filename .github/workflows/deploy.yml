@@ -1,8 +1,6 @@
 name: Build and deploy GDI ecosystem
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       target:
@@ -21,7 +19,7 @@ concurrency:
 jobs:
   verify:
     name: Verify source before publishing/deployment
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -32,7 +30,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm audit --audit-level=high
-      - run: npx playwright install --with-deps chromium
+      - name: Verify runner-installed Chrome
+        run: google-chrome --version
       - run: npm run ci:verify
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
@@ -40,9 +39,9 @@ jobs:
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-public-placeholder-not-a-secret
 
   build:
-    name: Build and publish four app images
+    name: Build and publish release images
     needs: verify
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' && 'production' || 'staging' }}
     permissions:
@@ -51,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [academy, master-os, shop, service-hub]
+        app: [academy]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -59,6 +58,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Fail closed unless production deployment is explicitly enabled
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' }}
+        shell: bash
+        env:
+          PRODUCTION_RELEASE_ENABLED: ${{ vars.GDI_PRODUCTION_RELEASE_ENABLED }}
+        run: |
+          if [[ "$PRODUCTION_RELEASE_ENABLED" != "true" ]]; then
+            echo "::error::Production deployment is disabled. Configure the production Environment with required reviewers, then set its GDI_PRODUCTION_RELEASE_ENABLED variable to true only after owner approval."
+            exit 1
+          fi
       - name: Verify deployment build configuration
         shell: bash
         env:
@@ -90,16 +99,22 @@ jobs:
             NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
             NEXT_PUBLIC_COMPANION_APK_URL=${{ vars.NEXT_PUBLIC_COMPANION_APK_URL }}
             NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION=false
+            NEXT_PUBLIC_ENABLE_COURSE_SELF_ENROLLMENT=false
+            NEXT_PUBLIC_ENABLE_STUDENT_QR=false
+            NEXT_PUBLIC_ENABLE_STUDENT_ONLINE_CLASSES=false
+            NEXT_PUBLIC_ENABLE_LIBRARY_STORAGE=false
+            NEXT_PUBLIC_ENABLE_ROLE_MANAGEMENT=false
+            NEXT_PUBLIC_ENABLE_ATTENDANCE_SCANNER=false
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
   deploy:
-    name: Deploy approved release on CEYTEQ host
+    name: Deploy approved Academy release on dedicated GDI host
     needs: build
     if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'workflow_dispatch' && inputs.target == 'staging' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'workflow_dispatch' && inputs.target == 'production' && github.ref == 'refs/heads/main')
+      github.event_name == 'workflow_dispatch' &&
+      (inputs.target == 'staging' || inputs.target == 'production') &&
+      github.ref == 'refs/heads/main'
     runs-on: [self-hosted, linux, x64, gdi-deploy]
     environment: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' && 'production' || 'staging' }}
     permissions:

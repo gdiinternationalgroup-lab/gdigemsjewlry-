@@ -4,12 +4,20 @@ import { useState } from "react";
 import { ExternalLink, FileText } from "lucide-react";
 import { getLibraryStoragePath } from "@gdi/supabase/security";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
+import { libraryStorageEnabled } from "@/lib/features";
 
 export function LibraryDownloadButton({ fileRef }: { fileRef: string | null }) {
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   if (!fileRef) return null;
+  if (!libraryStorageEnabled) {
+    return (
+      <p role="status" className="text-xs text-steel">
+        Downloads are temporarily paused while private storage access is verified.
+      </p>
+    );
+  }
 
   const path = getLibraryStoragePath(fileRef);
   if (!path) {
