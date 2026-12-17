@@ -4,7 +4,7 @@ import { isSupabaseConfigured } from "@gdi/supabase";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "GDI Service Hub Preview | Gem & Jewellery",
+  title: "GDI Service Hub — Coming Soon | Gem & Jewellery",
   description:
     "Informational preview only. Service requests, bookings, quotations, payment, and request tracking are unavailable.",
 };

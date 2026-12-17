@@ -4,7 +4,7 @@ import { isSupabaseConfigured } from "@gdi/supabase";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "GDI Online Shop Preview | Gem & Jewellery",
+  title: "GDI Online Store — Coming Soon | Gem & Jewellery",
   description:
     "Concept preview only. No products are listed for sale, and purchase, payment, shipping, or refund workflows are unavailable.",
 };

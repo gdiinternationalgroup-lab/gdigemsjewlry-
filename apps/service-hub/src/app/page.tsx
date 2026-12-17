@@ -7,9 +7,9 @@ export default function ServiceHubPage() {
     <main className="min-h-[70vh] bg-gradient-to-b from-white to-ash-light py-16 sm:py-24">
       <section className="mx-auto max-w-5xl px-6 lg:px-12">
         <div className="max-w-3xl space-y-6">
-          <Badge tone="sapphire">Platform 02 · Preview only</Badge>
+          <Badge tone="sapphire">Platform 02 · Coming Soon</Badge>
           <h1 className="font-display text-4xl font-extrabold tracking-[-0.04em] text-nearblack sm:text-5xl">
-            Gem &amp; Jewellery Service Hub Preview
+            Gem &amp; Jewellery Service Hub — Coming Soon
           </h1>
           <p className="text-base leading-8 text-steel sm:text-lg">
             This page is an informational preview. It does not offer or confirm

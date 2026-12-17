@@ -108,7 +108,7 @@ export default function StudentQrPage() {
             QR generation and downloads are unavailable until the deployed function and private storage controls are verified.
             Contact Academy support if you need attendance assistance.
           </p>
-          <a href="mailto:admissions@gdigems.lk" className="btn-ghost">Contact Academy support</a>
+          <a href="/#contact" className="btn-ghost">View published contact information</a>
         </div>
       </div>
     );

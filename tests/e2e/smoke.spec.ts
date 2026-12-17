@@ -8,12 +8,11 @@ test("all four application servers expose liveness responses", async ({ request 
   }
 });
 
-test("Academy routes respond without a Supabase environment", async ({ request }) => {
+test("Academy public information routes respond without Supabase configuration", async ({ request }) => {
   const routes = [
-    "/", "/about", "/academic", "/academy", "/courses", "/courses/no-such-course",
+    "/", "/about", "/academic", "/academy", "/courses", "/courses/unreviewed-course",
     "/future", "/government", "/international-market", "/jobs", "/library",
-    "/library/no-such-item", "/service-hub", "/shop", "/login", "/register",
-    "/forgot-password", "/update-password", "/student", "/student/attendance", "/student/qr",
+    "/library/unreviewed-item", "/service-hub", "/shop",
   ];
 
   for (const route of routes) {
@@ -22,13 +21,28 @@ test("Academy routes respond without a Supabase environment", async ({ request }
   }
 });
 
-test("Academy homepage renders its primary content and local images", async ({ page }) => {
+test("public-only server blocks authentication, dashboards, and non-health APIs", async ({ request }) => {
+  for (const route of ["/login", "/register", "/forgot-password", "/update-password", "/auth/callback", "/student", "/student/attendance", "/student/qr"]) {
+    const response = await request.get(`http://127.0.0.1:3100${route}`, { maxRedirects: 0 });
+    expect(response.status(), route).toBe(307);
+    expect(response.headers().location).toContain("/#contact");
+  }
+
+  for (const route of ["/api", "/api/health/supabase"]) {
+    const api = await request.get(`http://127.0.0.1:3100${route}`, { maxRedirects: 0 });
+    expect(api.status(), route).toBe(404);
+    expect(await api.json(), route).toMatchObject({ error: expect.stringContaining("public-only site") });
+  }
+});
+
+test("Academy homepage renders approved public copy and local images", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /gem & jewellery education from sri lanka/i })).toBeVisible();
-  await expect(page.getByRole("link", { name: /view shop preview/i }).first()).toHaveAttribute("href", "/shop");
+  await expect(page.getByRole("link", { name: /online store · coming soon/i }).first()).toHaveAttribute("href", "/shop");
   await expect(page.getByText("No. 265, Akkaravita, Gampaha, Sri Lanka.", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: /explore academy/i })).toHaveAttribute("href", "/academy");
-  await expect(page.getByRole("link", { name: /contact admissions/i }).first()).toHaveAttribute("href", "/#contact");
+  await expect(page.getByRole("link", { name: /explore academy/i }).first()).toHaveAttribute("href", "/academy");
+  await expect(page.getByText(/course, staff, campus, qualification, regulatory, and market details are being reviewed/i)).toBeVisible();
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
 
   await page.evaluate(async () => Promise.all(Array.from(document.images).map((image) => image.decode().catch(() => undefined))));
   const brokenLocalImages = await page.locator("img").evaluateAll((images) =>
@@ -39,25 +53,50 @@ test("Academy homepage renders its primary content and local images", async ({ p
   expect(brokenLocalImages).toEqual([]);
 });
 
-test("Academy exposes sign-in and recovery while registration stays safely paused", async ({ page }) => {
-  await page.goto("/login");
-  await expect(page.getByRole("heading", { name: /sign in to gdi academy/i })).toBeVisible();
-  await expect(page.getByRole("link", { name: /forgot password/i })).toHaveAttribute("href", "/forgot-password");
-
+test("registration is blocked on the public-only site", async ({ page }) => {
   await page.goto("/register");
-  await expect(page.getByRole("heading", { name: /online registration is temporarily unavailable/i })).toBeVisible();
-  await expect(page.getByRole("main").getByRole("link", { name: /contact admissions/i })).toHaveAttribute("href", "mailto:admissions@gdigems.lk");
+  await expect(page).toHaveURL(/\/#contact$/);
   await expect(page.locator("form")).toHaveCount(0);
-
-  await page.goto("/student/qr");
-  await expect(page.getByRole("heading", { name: /private qr access is being verified/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /generate|refresh secure pass/i })).toHaveCount(0);
 });
 
-test("Academy course catalog fails safely with no backend configuration", async ({ page }) => {
+test("course, academic, and market routes publish no unapproved details", async ({ page }) => {
   await page.goto("/courses");
-  await expect(page.getByRole("alert")).toContainText(/course information is temporarily unavailable/i);
-  await expect(page.getByRole("main").locator('a[href="mailto:admissions@gdigems.lk"]')).toBeVisible();
+  await expect(page.getByRole("heading", { name: /gdi academy course information/i })).toBeVisible();
+  await expect(page.getByText(/no current course listing or accreditation claim is advertised/i)).toBeVisible();
+  await expect(page.locator("form")).toHaveCount(0);
+
+  await page.goto("/academic");
+  await expect(page.getByRole("heading", { name: /gdi academy academic information/i })).toBeVisible();
+  await expect(page.getByText(/this page makes no accreditation, nvq, diploma, or postgraduate-pathway claim/i)).toBeVisible();
+
+  await page.goto("/international-market");
+  await expect(page.getByRole("heading", { name: /international market information/i })).toBeVisible();
+  await expect(page.getByText(/no trade, export, valuation, brokerage, or booking service is offered/i)).toBeVisible();
+});
+
+test("lecturer and public library details remain withheld pending approval", async ({ page }) => {
+  await page.goto("/about#lecturers");
+  await expect(page.getByRole("heading", { name: /lecturer and staff profiles/i })).toBeVisible();
+  await expect(page.getByText(/no individual names, titles, biographies, qualifications, or portraits are published/i)).toBeVisible();
+
+  await page.goto("/library");
+  await expect(page.getByRole("heading", { name: /gdi academy library/i })).toBeVisible();
+  await expect(page.getByText(/restricted publications and downloads are not available/i)).toBeVisible();
+});
+
+test("Academy Service Hub and Online Store are clearly Coming Soon and non-operational", async ({ page }) => {
+  await page.goto("/service-hub");
+  await expect(page.getByRole("heading", { name: /gem & jewellery service hub.*coming soon/i })).toBeVisible();
+  await expect(page.getByText(/requests, bookings, quotations, payments, and request tracking are not available/i)).toBeVisible();
+  await expect(page.locator("form")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /request|book|submit/i })).toHaveCount(0);
+
+  await page.goto("/shop");
+  await expect(page.getByRole("heading", { name: /online store.*coming soon/i })).toBeVisible();
+  await expect(page.getByText(/no gemstones or jewellery are listed for sale/i)).toBeVisible();
+  await expect(page.getByText(/product inquiries, orders, checkout, payment, shipping, returns, and refunds are not available/i)).toBeVisible();
+  await expect(page.locator("form")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /rotate|request dossier|buy|checkout/i })).toHaveCount(0);
 });
 
 test("Master OS protects staff routes and offers account recovery", async ({ page }) => {
@@ -66,39 +105,14 @@ test("Master OS protects staff routes and offers account recovery", async ({ pag
   await expect(page.getByRole("link", { name: /forgot password/i })).toHaveAttribute("href", "/forgot-password");
 });
 
-test("Academy integrated Service Hub and Shop routes are non-operational previews", async ({ page }) => {
-  await page.goto("/service-hub");
-  await expect(page.getByRole("heading", { name: /gem & jewellery service hub/i })).toBeVisible();
-  await expect(page.getByText(/requests, bookings, quotations, payments, and request tracking are not available/i)).toBeVisible();
-  await expect(page.locator("form")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /request|book|submit/i })).toHaveCount(0);
-
-  await page.goto("/shop");
-  await expect(page.getByRole("heading", { name: /online gem shop preview/i })).toBeVisible();
-  await expect(page.getByText(/no gemstones or jewellery are listed for sale/i)).toBeVisible();
-  await expect(page.getByText(/product inquiries, orders, checkout, payment, shipping, returns, and refunds are not available/i)).toBeVisible();
-  await expect(page.locator("form")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /rotate|request dossier|buy|checkout/i })).toHaveCount(0);
-});
-
-test("Academy academic and market pages do not promise unavailable Service Hub actions", async ({ page }) => {
-  await page.goto("/academic");
-  await expect(page.getByRole("heading", { name: /service hub preview/i })).toBeVisible();
-  await expect(page.getByText(/does not accept lab requests, quotations, bookings, or export-service inquiries/i)).toBeVisible();
-
-  await page.goto("/international-market");
-  await expect(page.getByText(/this page does not provide trade, export, valuation, or booking services/i)).toBeVisible();
-  await expect(page.getByText(/service requests, quotations, and bookings are not available/i)).toBeVisible();
-});
-
-test("Standalone Shop and Service Hub state workflows are unavailable", async ({ page }) => {
+test("Standalone Shop and Service Hub remain non-operational previews", async ({ page }) => {
   await page.goto("http://127.0.0.1:3102/");
-  await expect(page.getByRole("heading", { name: /online gem shop preview/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /online store.*coming soon/i })).toBeVisible();
   await expect(page.getByText(/product inquiries, orders, checkout, payment, shipping, returns, and refunds are not available/i)).toBeVisible();
   await expect(page.locator("form")).toHaveCount(0);
 
   await page.goto("http://127.0.0.1:3103/");
-  await expect(page.getByRole("heading", { name: /gem & jewellery service hub preview/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /gem & jewellery service hub.*coming soon/i })).toBeVisible();
   await expect(page.getByText(/requests, bookings, quotations, payments, and request tracking are not available/i)).toBeVisible();
   await expect(page.locator("form")).toHaveCount(0);
 });
@@ -106,7 +120,7 @@ test("Standalone Shop and Service Hub state workflows are unavailable", async ({
 test.describe("mobile layout smoke", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  for (const route of ["/", "/courses", "/login"]) {
+  for (const route of ["/", "/about", "/academy", "/courses", "/academic", "/international-market"]) {
     test(`Academy ${route} fits a 375px viewport`, async ({ page }) => {
       await page.goto(route);
       await expect(page.locator("body")).toBeVisible();

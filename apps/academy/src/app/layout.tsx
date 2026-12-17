@@ -6,7 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "GDI — International Academy of Gem and Jewellery | Sri Lanka",
   description:
-    "Explore GDI Academy information and learn about Sri Lanka’s gem heritage. The Service Hub and Shop pages are informational previews only.",
+    "Explore public information about GDI Academy and Sri Lanka’s gem heritage. The Service Hub and Online Store are marked Coming Soon and are not operational.",
 };
 
 export default function RootLayout({

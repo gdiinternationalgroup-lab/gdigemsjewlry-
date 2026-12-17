@@ -7,9 +7,9 @@ export default function OnlineGemShopPage() {
     <section className="bg-gradient-to-b from-white to-[#F3F6FA] py-16 sm:py-24">
       <div className="mx-auto max-w-5xl px-6 lg:px-12">
         <div className="max-w-3xl space-y-6">
-          <Badge tone="cherry">Platform 03 · Preview only</Badge>
+          <Badge tone="cherry">Platform 03 · Coming Soon</Badge>
           <h1 className="font-display text-4xl font-extrabold tracking-[-0.04em] text-[#0A1428] sm:text-5xl">
-            Online Gem Shop Preview
+            Online Store — Coming Soon
           </h1>
           <p className="text-base leading-8 text-steel sm:text-lg">
             This is a concept preview, not a storefront. No gemstones or jewellery

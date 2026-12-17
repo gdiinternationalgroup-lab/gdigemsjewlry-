@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin, Phone } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { AdmissionsLink } from "@/components/AdmissionsLink";
 
@@ -24,8 +24,8 @@ export default function PortalLayout({
               />
             </Link>
             <p className="max-w-sm text-sm leading-relaxed text-steel">
-              Explore information about gem and jewellery education and the
-              Academy course options currently shown on this site.
+              Explore public information about GDI Academy. Course, staff,
+              campus, and qualification details are clearly marked while under review.
             </p>
           </div>
 
@@ -52,12 +52,12 @@ export default function PortalLayout({
                   href="/service-hub"
                   className="transition hover:text-sapphire"
                 >
-                  Service Hub preview
+                  Service Hub · Coming Soon
                 </Link>
               </li>
               <li>
                 <Link href="/shop" className="transition hover:text-sapphire">
-                  Shop preview
+                  Online Store · Coming Soon
                 </Link>
               </li>
             </ul>
@@ -73,7 +73,7 @@ export default function PortalLayout({
                   href="/courses"
                   className="transition hover:text-sapphire"
                 >
-                  Courses
+                  Course information
                 </Link>
               </li>
               <li>
@@ -81,7 +81,7 @@ export default function PortalLayout({
                   href="/academic"
                   className="transition hover:text-sapphire"
                 >
-                  Academic
+                  Academic information
                 </Link>
               </li>
               <li>
@@ -89,20 +89,17 @@ export default function PortalLayout({
                   href="/library"
                   className="transition hover:text-sapphire"
                 >
-                  Online Library
+                  Library information
                 </Link>
               </li>
               <li>
                 <Link href="/jobs" className="transition hover:text-sapphire">
-                  Jobs
+                  Career information
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/student"
-                  className="transition hover:text-sapphire"
-                >
-                  Student QR Pass
+                <Link href="/about" className="transition hover:text-sapphire">
+                  About GDI
                 </Link>
               </li>
             </ul>
@@ -110,7 +107,7 @@ export default function PortalLayout({
 
           <div className="space-y-4 lg:col-span-3">
             <h3 className="font-display text-xs font-bold uppercase tracking-[0.14em] text-nearblack">
-              Admissions Office
+              Contact information
             </h3>
             <ul className="space-y-2.5 text-sm text-steel">
               <li className="flex items-start gap-2">
@@ -119,13 +116,12 @@ export default function PortalLayout({
                   No. 265, Akkaravita, Gampaha, Sri Lanka.
                 </span>
               </li>
-              <li className="flex items-center gap-2">
-                <Phone className="h-4 w-4 shrink-0 text-sapphire" />
-                <span>admissions@gdigems.lk</span>
+              <li className="text-xs leading-5">
+                Other contact channels have not been verified for publication.
               </li>
             </ul>
             <AdmissionsLink className="btn-gem-red !px-5 !py-3 !text-xs">
-              Register Now →
+              Admissions information
             </AdmissionsLink>
           </div>
         </div>

@@ -143,7 +143,7 @@ function RegisterFormInner() {
             required
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="+94 77 123 4567"
+            placeholder="Enter phone number"
             className="w-full rounded-xl border border-sapphire/20 bg-white px-3.5 py-2.5 font-body text-sm text-nearblack placeholder-steel/60 focus:border-sapphire focus:outline-none"
           />
         </div>
@@ -299,9 +299,9 @@ export default function RegisterPage() {
                 and email safeguards are being verified. No account will be
                 created from this page.
               </p>
-              <a href="mailto:admissions@gdigems.lk" className="btn-gem-blue">
-                Contact Admissions
-              </a>
+              <Link href="/#contact" className="btn-gem-blue">
+                View published contact information
+              </Link>
             </div>
           )}
         </div>

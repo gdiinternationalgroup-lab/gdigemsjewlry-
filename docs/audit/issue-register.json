@@ -32,17 +32,17 @@
     {
       "id": "SEC-02",
       "severity": "High",
-      "status": "Confirmed code + function metadata; deployed reachability/secret unverified",
+      "status": "JWT configuration updated; deployed function body/runtime unverified",
       "area": "Security / Email",
-      "title": "Registration-email function disables JWT verification and accepts arbitrary recipients",
-      "evidence": "supabase/functions/send-registration-email/index.ts:1-5, 13-24, 30-52 interpolates caller values and dispatches to any `email`; connector metadata reports verify_jwt=false.",
-      "impact": "Potential email abuse, phishing, HTML injection or cost/misdelivery if deployed with Resend secret; actual dispatch configuration was not tested and no email was sent.",
-      "remediation": "Disable public dispatch until protected; require verified user/authorized server-side registration claim, bind recipient to Auth user, allowlist validated fields/URLs, HTML escape, rate-limit/bot protect, idempotency, audit logs without PII and mock-mail tests.",
+      "title": "Registration-email workflow has no verified safe operational path",
+      "evidence": "The earlier deployed `send-registration-email` source accepted caller-controlled recipient/content with `verify_jwt=false`. A later Supabase connector update reports both functions active at v3 with `verify_jwt=true` and submitted fail-closed handlers; deployed bodies/runtime behavior were not read back.",
+      "impact": "The original handler posed email-abuse, phishing, HTML-injection, and cost/misdelivery risk. The submitted v3 handler is intended to fail closed, but no deployed body/runtime verification or end-to-end delivery test confirms current behavior; no email was sent.",
+      "remediation": "Verify the deployed v3 source/config and prove fail-closed behavior; keep delivery disabled until authorization, server-derived/verified recipient binding, validated and escaped content, rate limits, idempotency, and isolated fake-mail tests pass. No real recipients during testing.",
       "permissions": "Supabase function owner/admin, security owner, Resend admin for configuration only; test via isolated sink.",
       "effort": "3-7 engineer-days",
-      "production_change_made": false,
-      "implementation_status": "live_function_jwt_disabled_source_hardened_not_deployed",
-      "implementation_update": "Read-only recheck confirms `send-registration-email` is ACTIVE with `verify_jwt=false`; local config/source now requires JWT, server-derived recipient, verification, request size/origin controls and a DB throttle. No function deployed and no email sent. Owner approval and isolated sink tests remain required."
+      "production_change_made": true,
+      "implementation_status": "jwt_enabled_v3_fail_closed_stub_reported_runtime_unverified",
+      "implementation_update": "Supabase connector later reported `send-registration-email` and `generate-student-qr` active at v3 with `verify_jwt=true`; the submitted handlers return 503 for POST, 204 for OPTIONS, and 405 otherwise. Deployed bodies/runtime were not read back, and no successful workflow or real email was tested. Keep workflows unavailable until owner verification and isolated fake-sink tests pass."
     },
     {
       "id": "OPS-01",
@@ -107,7 +107,7 @@
     {
       "id": "AUTH-01",
       "severity": "Medium",
-      "status": "Confirmed configuration/source observation",
+      "status": "Confirmed configuration/source gaps; signup disabled as temporary mitigation",
       "area": "Authentication",
       "title": "Six-character password minimum and no visible password reset flow",
       "evidence": "Supabase get_auth_config reports minimum 6; Academy login/register source reviewed, no reset-password route/UI located.",
@@ -115,9 +115,9 @@
       "remediation": "Owner approves password/MFA policy, implement/test secure recovery/reset and staff MFA enforcement, review redirect/callback list and lockout/rate protection.",
       "permissions": "Supabase Auth admin and product/security owner; callback changes require domain/hosting owner.",
       "effort": "3-6 engineer-days",
-      "production_change_made": false,
-      "implementation_status": "app_mfa_source_and_db_draft_live_policy_not_enforced",
-      "implementation_update": "Current Auth metadata confirms TOTP enrollment/verification enabled but password minimum is 6, allowed redirects still include Netlify wildcard and localhost, and hosted role helper does not enforce AAL2. App MFA/recovery flows and unapplied DB AAL2 guard are prepared; no hosted Auth settings or SQL changed."
+      "production_change_made": true,
+      "implementation_status": "signup_disabled_auth_policy_and_recovery_gaps_remain",
+      "implementation_update": "Read-only Auth metadata confirms TOTP enrollment/verification enabled but password minimum is 6, approved-domain redirect allow-list remains stale (Netlify wildcard and localhost), and the hosted role helper does not enforce AAL2. The Supabase connector set `disable_signup=true` on project `arrfwadhuzzpqveuqyvw` and read back the disabled state; do not mistake this for completing Auth/RLS hardening. App MFA/recovery flows and the DB AAL2 guard remain source-only; no SQL, redirect, password-policy, or MFA setting was changed."
     },
     {
       "id": "DB-02",
@@ -304,8 +304,8 @@
     "date_utc": "2026-12-17",
     "branch": "arena/91e3e384-gdigemsjewlry",
     "branch_base": "13120e1bdd1450bfdcac43f9260cf06f43837652",
-    "validation": "npm ci --no-audit --no-fund passed with ESLint peer-range override warnings; npm run lint passed with 0 errors/45 warnings; npm run typecheck passed 8/8 workspaces; npm test passed 11/11; all four Next.js app builds passed with placeholder public Supabase settings and default-off flags; npm audit --audit-level=high reported 0 vulnerabilities; the full 12-test npm run test:e2e run passed 2 HTTP-only checks and could not launch the other 10 browser tests because Chrome is missing at /opt/google/chrome/chrome. A targeted HTTP-only rerun passed 2/2. Local SSR returned HTTP 200 for /, /service-hub, /shop, /academic, /international-market and /register, confirmed expected text/no forms on the preview pages; this is not browser UI testing. Docker/Compose, browser UI/accessibility, staging, host and deployment remain unvalidated.",
-    "production_changes": "None. Source and documentation only; no production Supabase writes, migration, Edge Function deployment, Storage/Auth change, real message, DNS/proxy/firewall change, app deployment or merge to main.",
+    "validation": "Current 2026-12-17 checks: npm run typecheck passed 8/8; npm test passed 11/11; npm run lint passed with 0 errors/23 warnings; all four app builds passed, with Academy rebuilt after latest proxy/content changes. Three HTTP-only Playwright tests passed and a standalone production-server smoke verified public routes, protected page redirects, API 404s and live-health exception. A second standalone asset check verified public copy/no-form/no-mailto responses and seven local image URLs returned HTTP 200 with image MIME types (not browser-decoded). PyYAML parsed both Compose files and both workflows; deploy env-validation positive/negative synthetic cases, bash -n deploy/scripts/*.sh, JSON parsing and git diff --check passed. Browser UI tests remain blocked by missing Chrome; Docker/Compose runtime, GitHub Actions, CEYTEQ host, rollback, staging and production remain unverified. Earlier npm audit reported 0 vulnerabilities; not rerun for these edits.",
+    "production_changes": "Supabase connector set Auth disable_signup=true and read back the disabled state; both Edge Functions were updated to active v3 with verify_jwt=true and submitted fail-closed handlers (POST 503, OPTIONS 204, other methods 405), but deployed bodies/runtime were not read back. No database migration, Storage change, production data change, user creation, or real email was performed. Public-only Academy source/config changes are on this active branch; no app deployment, DNS/proxy/firewall change or merge to main occurred.",
     "hosted_readonly_recheck": {
       "date_utc": "2026-12-04",
       "project_ref": "arrfwadhuzzpqveuqyvw",
@@ -344,8 +344,25 @@
       "branch_comparison_last_checked_before_edits": "15 commits ahead / 0 behind local main and origin/main; no fetch this continuation",
       "pull_request": "No PR found for the active branch on the last check; PR #23 belongs to an older branch.",
       "production_readiness": "NO-GO; no isolated staging, host verification, backup/restore evidence, current HTTPS/UI test or final production approval.",
-      "public_registration": "Local /register remains paused and existing links are preserved; external registration destination/submission endpoint remains unverified.",
-      "data_review": "No production course records were changed. Six active records from an earlier read-only query are not proof of approval or availability; the registration spreadsheet contents were not inspected."
+      "public_registration": "With GDI_PUBLIC_SITE_ONLY=true, /register and auth/student pages redirect to /#contact; the source registration form remains feature-gated. External registration destination/submission endpoint remains unverified.",
+      "data_review": "No production course records were changed. Six active records from an earlier read-only query are not proof of approval or availability; the registration spreadsheet contents were not inspected.",
+      "supabase_updates": "disable_signup=true was set/read back; both Edge Functions are reported active v3 with verify_jwt=true and fail-closed submitted handlers, but deployed runtime bodies were not read back.",
+      "workspace_status": "Public-only Academy content, proxy, Compose/deploy configuration, tests and handover changes are on this active branch and not deployed."
+    },
+    "current_hosted_updates_2026-12-17": {
+      "auth": {
+        "disable_signup": true,
+        "read_back": true,
+        "password_minimum": 6,
+        "totp_enrollment_and_verification": true,
+        "redirects_still_include": "Netlify wildcard and localhost"
+      },
+      "edge_functions": {
+        "status": "active v3 reported",
+        "verify_jwt": true,
+        "submitted_handlers": "fail-closed: POST 503, OPTIONS 204, other methods 405",
+        "deployed_body_runtime_verified": false
+      }
     }
   }
 }

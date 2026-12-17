@@ -1,51 +1,51 @@
-# Codex final handover — owner-access-dependent release gates
+# GDI Academy — final handover and remaining release gates
 
 **Prepared:** 2026-12-17 UTC  
 **Active branch:** `arena/91e3e384-gdigemsjewlry`  
-**Branch base:** `main` at `13120e1bdd1450bfdcac43f9260cf06f43837652`  
-**Baseline HEAD before this continuation's uncommitted edits:** `e7773f4526011bbfbd2149d9fec5a660adf6713a`  
-**Release decision:** **Production NO-GO. Staging is not ready.**
+**Base:** `main` at `13120e1bdd1450bfdcac43f9260cf06f43837652`
+**Pushed Phase 1 commit:** `e167e1af1873f8f9047067728846f6b2ca4ff013`
+**Current follow-up:** public-only site, proxy, deployment, test, and documentation changes on this branch; not deployed
+**Release decision:** **Production NO-GO. CEYTEQ staging is not ready.**
 
-This handover is limited to follow-up work that requires explicit owner authorization, provider/host access, or business approval. It is not deployment approval. Do not request or place passwords, API keys, SSH private keys, service-role keys, or MFA codes in chat or repository files. Use Arena's authorized integrations or the owner's approved secure access process.
+This handover is not deployment approval. Do not request or place passwords, API keys, SSH private keys, service-role keys, or MFA codes in chat or repository files. Use the owner's approved secure access process.
 
-## Work completed in this continuation
+## Current implementation
 
-- Replaced the Academy homepage's unsupported impact figures, product-specific gem claims, campus/laboratory claims, and operational Shop/Service Hub copy with neutral Academy information and explicit preview-only labels.
-- Changed the integrated Academy Service Hub and Shop routes and the standalone app landing pages to static previews. Removed the service-request form, fake request-success state, product inquiry form, fake dossier-success state, and feedback widgets from those preview surfaces. Updated Academic and International Market copy so it does not promise Service Hub lab/export services or bookings. No Service Hub or Shop request/purchase action is presented as operational.
-- Changed the ecosystem banner from “Live Cloud” to a Supabase-configuration indicator; configuration presence does not claim service health.
-- Added the user-provided contact address exactly as **“No. 265, Akkaravita, Gampaha, Sri Lanka.”** to the parent and Academy footers.
-- Preserved existing registration/admissions links and the paused local `/register` route. The external registration destination/submission endpoint remains unverified; do not replace existing links or enable local registration based on the Drive HTML read.
-- Updated the release package, session handover, implementation progress, and 19-issue register. No application notes/history schema was added.
+- Replaced unverified Academy course, credential, staff, campus, market, regulatory, job, and placement claims with neutral public information and explicit review notices. Service Hub and Online Store surfaces are informational and labeled Coming Soon; request, purchase, payment, inquiry, and booking actions are not presented as operational.
+- Updated the Academy homepage/navigation and footer. Added the user-provided address exactly as **“No. 265, Akkaravita, Gampaha, Sri Lanka.”** to the parent homepage and Academy portal footer. Removed unverified public admissions email references and changed contact labels.
+- Public-only release mode is set with `GDI_PUBLIC_SITE_ONLY=true`. `apps/academy/src/proxy.ts` skips Supabase session refresh, redirects login/registration/student routes to `/#contact`, returns JSON 404 for API paths, and keeps only `/api/health/live` available. The public-only image build and protected runtime env must contain no Supabase URL/key. Sensitive feature flags remain false. The external registration destination/submission endpoint is still unknown.
+- `.github/workflows/deploy.yml` builds Academy without Supabase build credentials and validates a protected mode-0600 env file, unique keys, public-only mode, exact runtime env-file path, empty Supabase settings, disabled feature flags, and expected image prefix. This workflow has not run in GitHub Actions.
+- Supabase connector actions: Auth `disable_signup=true` was set on project `arrfwadhuzzpqveuqyvw` and read back; both Edge Functions were updated to active v3 with `verify_jwt=true`. The submitted handlers are fail-closed stubs (POST 503, OPTIONS 204, other methods 405), but deployed function bodies/runtime behavior were not read back. No database migration, Storage change, production data change, user creation, or real email was performed. Auth redirects remain stale (Netlify wildcard and localhost), and backend security issues remain open.
+- No CEYTEQ host login, proxy/DNS/TLS/firewall change, application deployment, or merge to `main` occurred. The site remains code-only and production remains **NO-GO**.
 
-## Local verification on 2026-12-17
+## Verification completed for current follow-up edits (2026-12-17)
 
-- `npm ci --no-audit --no-fund`: passed; npm emitted existing ESLint 10/plugin peer-range override warnings.
 - `npm run typecheck`: passed, 8/8 workspaces.
 - `npm test`: passed, 11/11 unit tests.
-- `npm run lint`: passed with 0 errors and 45 warnings (mostly existing Next.js `<img>` and font guidance).
-- `npm run build`: passed for all four apps using placeholder public Supabase settings and default-off feature flags.
-- `npm audit --audit-level=high`: 0 vulnerabilities reported.
-- `npm run test:e2e`: the full 12-test run passed the two HTTP-only checks; the other ten browser tests could not launch because Chrome is absent at `/opt/google/chrome/chrome`. A targeted rerun of the two HTTP-only checks passed 2/2. A local SSR smoke returned HTTP 200 for `/`, `/service-hub`, `/shop`, `/academic`, `/international-market`, and `/register`, checked expected preview/address/paused-registration text, and found no service/shop form in the rendered HTML. Browser rendering, interactions, and responsive assertions remain unverified.
-- Docker/Compose, actual-host routing/TLS, production HTTPS, Supabase staging, backup/restore, and production approval remain unverified.
+- `npm run lint`: passed, 0 errors and 23 warnings, chiefly existing Next.js image/font guidance.
+- `npm run build`: passed for all four apps. After the last Academy proxy/content edits, `npm run build:academy` passed again; the other app sources were unchanged after the four-app build.
+- Three HTTP-only Playwright tests passed: liveness on all four development servers, public Academy routes without Supabase configuration, and protected auth/registration/student/API behavior.
+- A standalone production-server smoke passed for `/`, `/courses`, `/login`, `/register`, `/student/qr`, `/auth/callback`, `/api`, `/api/health/supabase`, and `/api/health/live`: public routes and liveness returned 200, protected page routes returned 307 to `/#contact`, and gated APIs returned JSON 404. A second standalone check verified homepage/course/Service Hub/Shop copy, no rendered forms or public `mailto:` link, and seven local image URLs returning 200 with image MIME types. This reproduces the Dockerfile's public/static asset copy but is not a Docker image or browser-decode test.
+- PyYAML parsed both Compose files and both GitHub workflow files. `bash -n deploy/scripts/*.sh` and `git diff --check` passed. The deploy workflow's inline env-file gate passed a synthetic positive case and rejected duplicate keys, non-empty Supabase/publishable/service-role values, a mismatched env-file path, enabled registration, and mode `0644`. GHCR image prefix/tag formatting was aligned for this repository slug. An earlier `npm audit --audit-level=high` reported 0 vulnerabilities; it was not rerun for these edits.
 
-## Do not assume
+## Not verified
 
-- One earlier read-only query against production project `arrfwadhuzzpqveuqyvw` returned six active course rows. These database records are not proof of owner approval, current availability, credential/accreditation authorization, or permission to advertise prices. No course records were modified.
-- A spreadsheet titled `GDI Academy – Student Registration Database` was found by metadata search; its contents were not inspected or imported.
-- The Drive `register.html` extraction was wrapper-truncated. It exposed conditional endpoint logic, but not the endpoint value. The external registration flow is still unknown.
-- Source-level auth, MFA, RLS, and application controls do not verify hosted Supabase configuration or effective authorization.
-- Local builds/tests and synthetic PGlite results are not staging, production, browser, or host validation.
+- Browser-rendered visual layout, image decoding, interactions, mobile overflow, accessibility, and full browser E2E: Chrome is absent at `/opt/google/chrome/chrome` in this workspace. Browser tests remain outstanding.
+- Docker image build, Docker Compose interpolation/runtime, GHCR publish/pull, health/rollback in a container, and CI/GitHub Actions execution: Docker/Compose is unavailable here; no current-branch CI check was run.
+- CEYTEQ server identity/access, current site process, Nginx ownership/include path, capacity, port/network collisions, TLS, DNS, monitoring, backup/restore, and staging or production routing.
+- A genuinely isolated Supabase staging project, full hosted schema/policy reconciliation, migration rehearsal, function tests, RLS/storage tests, backup/PITR restore, and resolved Realtime health. These remain mandatory for backend/security changes and any sensitive feature; the public-only Academy image itself must stay disconnected from Supabase.
+- Owner approval of all public claims/images/contact information, external registration destination, deployment scope, and production release.
 
-## Tasks requiring authorized access or owner decisions
+## Outstanding security facts and owner actions
 
-1. **Supabase project owner / DBA:** provision or identify a genuinely isolated staging project with synthetic data; reconcile the hosted migration ledger and complete schema/policies with the checked-in migrations; investigate the Realtime `db_connected=false` / `replication_connected=false` discrepancy; approve and prove backup/PITR restore. No production SQL, migration, seed, function deployment, Auth/storage change, or data mutation is authorized by this handover.
-2. **Privacy / storage owner:** classify existing `student-qrs` and `library-content` objects without exporting student PII; verify access, CDN/cache behavior, private-bucket/signed-URL design, and an approved synthetic staging plan. No object download or bucket change was performed.
-3. **Edge Function owner:** inspect the deployed `send-registration-email` function and configuration through the authorized control plane; its last read-only metadata showed it active with `verify_jwt=false`. Keep real mail disabled until recipient binding, authorization, rate limits, escaping, and fake-sink tests are reviewed. No email was sent and the hardened source was not deployed.
-4. **CEYTEQ / host owner:** authorize a read-only host preflight using `deploy/scripts/server-readonly-preflight.sh`; verify host identity, current site process, proxy include ownership, capacity, ports, DNS, TLS, monitoring, and rollback. No SSH login, current HTTPS check, DNS/proxy/firewall change, or deployment was made. Do not disturb other CEYTEQ workloads.
-5. **GitHub owner:** verify protected staging/production Environments, required production reviewers, main-only deploy policy, self-hosted runner isolation, and GHCR permissions. Earlier Actions permission queries returned 403; current-branch PR/check status was not rechecked in this continuation. Do not merge or deploy without explicit review and approval.
-6. **Product/content/legal owners:** approve course titles, credentials, prices, availability, images, any accreditation/campus claims, and user-facing admissions copy. Keep Shop and Service Hub preview-only until there is a separately approved scope and end-to-end acceptance; do not build or enable checkout, service booking, payments, inquiries, or tracking in this Phase 1 pass.
-7. **Admissions owner:** provide an authorized, complete inspection path for the existing external registration endpoint and confirm the approved user journey. Preserve the existing links and local paused route until verified; do not scrape or infer the endpoint from truncated output.
+1. **Supabase owner/DBA:** confirm the live `disable_signup=true` setting remains in force; investigate stale Auth redirects, password policy/MFA enforcement, the Realtime `db_connected=false` / `replication_connected=false` discrepancy, hosted migration aliases/schema drift, broad class/library access, and Storage exposure. Provide a separate isolated project with synthetic data and a fake mail sink before any backend remediation rehearsal. No additional production migration/function/Storage changes without a reviewed plan and verified backup/restore.
+2. **Privacy/content owner:** classify `student-qrs` and `library-content` objects without exporting student PII; review public copy, imagery, address, and publication permissions. No bucket or object changes have been made.
+3. **Edge Function owner:** verify deployed `send-registration-email` and QR function bodies/configuration. The connector reported active v3 with `verify_jwt=true` for both and submitted fail-closed handlers, but deployed bodies/runtime behavior were not read back. Keep email/QR workflows unavailable until recipient binding, authorization, rate limits, and isolated fake-sink tests are independently proven. No real email was sent.
+4. **CEYTEQ/platform owner:** run `deploy/scripts/server-readonly-preflight.sh` from an approved checkout; confirm the existing host, app/proxy topology, ports, capacity, TLS/DNS, Nginx include mechanism, backups, monitoring, and safe rollback. Do not replace the main proxy configuration or disturb other CEYTEQ workloads.
+5. **GitHub owner:** verify the dedicated `gdi-deploy` runner, private GHCR permissions, protected `staging`/`production` Environments, required production reviewers, and main-only deployment policy. Earlier Actions permission queries returned 403; these items are not verified.
+6. **Repo maintainer:** run browser E2E on a browser-capable CI runner, review selectors and responsive/accessibility behavior, test the workflow's env-file validation, then validate Compose/image/rollback only on approved isolated staging. Do not deploy or merge without review and explicit owner approval.
+7. **Admissions owner:** provide a complete authorized inspection path for the external registration endpoint and confirm the user journey. Keep public-only mode enabled and registration blocked until verified.
 
 ## Safe next step
 
-Obtain the relevant owner approvals and isolated access, then perform read-only inventories first. Record evidence and update `docs/audit/issue-register.json`. Any staging migration or deployment must be separately approved, use synthetic data and a fake mail sink, and follow `docs/deployment/PRODUCTION_RELEASE_PACKAGE.md`. Production remains **NO-GO** until all listed gates and final owner approval are evidenced.
+Continue repository-only review and tests. Once access and written approvals exist, perform read-only host preflight first, then separately validate the public-only Academy staging deployment with no Supabase configuration. Rehearse backend security changes only against isolated synthetic staging. Update `docs/audit/issue-register.json` and this handover with evidence. Do not deploy to production, change DNS/proxy, run production SQL, or enable sensitive workflows until every gate is closed and final owner approval is recorded.

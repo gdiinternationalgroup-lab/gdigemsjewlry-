@@ -4,22 +4,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { QrCode, UserPlus } from "lucide-react";
 import { useSupabaseAuth } from "@gdi/auth";
+import { isSupabaseConfigured } from "@gdi/supabase";
 import { GdiLogo } from "@gdi/ui";
 import { AdmissionsLink } from "@/components/AdmissionsLink";
 
 const NAV_ITEMS = [
-  { href: "/courses", label: "Courses" },
-  { href: "/academic", label: "Academic" },
-  { href: "/jobs", label: "Jobs" },
-  { href: "/international-market", label: "International Market" },
-  { href: "/government", label: "Government" },
-  { href: "/future", label: "Future" },
-  { href: "/library", label: "Online Library" },
+  { href: "/courses", label: "Course information" },
+  { href: "/academic", label: "Academic information" },
+  { href: "/jobs", label: "Career information" },
+  { href: "/international-market", label: "Market information" },
+  { href: "/government", label: "Regulatory notice" },
+  { href: "/future", label: "Industry outlook" },
+  { href: "/library", label: "Library information" },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
   const { user, profile } = useSupabaseAuth();
+  const supabaseConfigured = isSupabaseConfigured();
 
   return (
     <header className="sticky top-0 z-50 border-b border-ash-mid/80 bg-white/95 shadow-[0_6px_22px_-10px_rgba(21,25,34,0.1)] backdrop-blur-xl">
@@ -65,15 +67,17 @@ export function Navbar() {
             </Link>
           ) : (
             <>
-              <Link
-                href="/login"
-                className="btn-ghost hidden !px-4 !py-2.5 !text-xs sm:inline-flex"
-              >
-                Login
-              </Link>
+              {supabaseConfigured ? (
+                <Link
+                  href="/login"
+                  className="btn-ghost hidden !px-4 !py-2.5 !text-xs sm:inline-flex"
+                >
+                  Login
+                </Link>
+              ) : null}
               <AdmissionsLink className="hidden sm:!inline-flex btn-gem-red !px-5 !py-2.5 !text-xs">
                 <UserPlus className="h-3.5 w-3.5" />
-                <span>Register</span>
+                <span>Admissions information</span>
               </AdmissionsLink>
             </>
           )}

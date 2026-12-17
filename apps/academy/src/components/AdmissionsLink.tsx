@@ -9,12 +9,12 @@ type AdmissionsLinkProps = {
   disabledLabel?: string;
 };
 
-/** Fail closed to the public contact section until registration is explicitly approved. */
+/** Fail closed to published contact details until registration is explicitly approved. */
 export function AdmissionsLink({
   href = "/register",
   className,
   children,
-  disabledLabel = "Contact Admissions",
+  disabledLabel = "View published contact information",
 }: AdmissionsLinkProps) {
   return (
     <Link

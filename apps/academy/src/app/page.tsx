@@ -1,16 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import { useSupabaseAuth } from "@gdi/auth";
 import { AdmissionsLink } from "@/components/AdmissionsLink";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Academy", href: "/academy" },
-  { label: "Service Hub Preview", href: "/service-hub" },
-  { label: "Shop Preview", href: "/shop" },
+  { label: "Service Hub · Coming Soon", href: "/service-hub" },
+  { label: "Online Store · Coming Soon", href: "/shop" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/#contact" },
 ];
@@ -27,20 +26,20 @@ const PLATFORM_CARDS = [
   },
   {
     icon: "💎",
-    tag: "Platform 02 · Preview only",
+    tag: "Platform 02 · Coming Soon",
     title: "Gem & Jewellery Service Hub",
     description:
-      "Information preview only. Service requests, bookings, quotations, payments, and tracking are not available.",
-    cta: "View Preview →",
+      "Coming soon. This information preview does not accept service requests, bookings, quotations, payments, or tracking requests.",
+    cta: "Coming Soon information →",
     href: "/service-hub",
   },
   {
     icon: "🛍️",
-    tag: "Platform 03 · Preview only",
-    title: "Online Gem Shop",
+    tag: "Platform 03 · Coming Soon",
+    title: "Online Store",
     description:
-      "Concept preview only. No products are listed for sale, and purchase or inquiry workflows are unavailable.",
-    cta: "View Preview →",
+      "Coming soon. No products are listed for sale, and inquiry, purchase, payment, or order workflows are unavailable.",
+    cta: "Coming Soon information →",
     href: "/shop",
   },
 ];
@@ -48,8 +47,8 @@ const PLATFORM_CARDS = [
 const FOCUS_AREAS = [
   "Academy learning",
   "Sri Lankan gem heritage",
-  "Service Hub preview only",
-  "Shop preview only",
+  "Service Hub · Coming Soon",
+  "Online Store · Coming Soon",
 ];
 
 const GEM_IMAGES = [
@@ -61,7 +60,6 @@ const GEM_IMAGES = [
 
 export default function EntranceHomePage() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { user, profile } = useSupabaseAuth();
 
   return (
     <div id="top" className="min-h-screen flex flex-col bg-white text-[#161922]">
@@ -114,20 +112,11 @@ export default function EntranceHomePage() {
             })}
           </nav>
 
-          {/* Right: Register Blue Gem Button */}
+          {/* Admissions remains paused until its destination and workflow are approved. */}
           <div className="flex items-center gap-3">
-            {user ? (
-              <Link
-                href="/student"
-                className="btn-gem-blue !px-5 !py-2.5 !text-xs sm:!text-sm"
-              >
-                {profile?.full_name || "Student Portal"}
-              </Link>
-            ) : (
-              <AdmissionsLink className="btn-gem-blue !px-6 !py-2.5 !text-xs sm:!text-sm">
-                Register
-              </AdmissionsLink>
-            )}
+            <AdmissionsLink className="btn-gem-blue !px-6 !py-2.5 !text-xs sm:!text-sm">
+              Admissions information
+            </AdmissionsLink>
 
             <button
               type="button"
@@ -181,7 +170,7 @@ export default function EntranceHomePage() {
               </h1>
 
               <p className="mx-auto max-w-xl font-body text-base sm:text-lg lg:text-[19px] font-normal leading-relaxed text-[#20242B]">
-                Explore the Academy and information about Sri Lanka’s gem heritage. The Service Hub and Shop are previews only.
+                Explore the Academy and information about Sri Lanka’s gem heritage. The Service Hub and Online Store are coming soon.
               </p>
 
               {/* Two Primary CTA Buttons */}
@@ -196,7 +185,7 @@ export default function EntranceHomePage() {
                   href="/shop"
                   className="btn-gem-red !px-8 !py-4 !text-sm sm:!text-[15px]"
                 >
-                  View Shop Preview
+                  Online Store · Coming Soon
                 </Link>
               </div>
 
@@ -205,44 +194,20 @@ export default function EntranceHomePage() {
           </div>
         </section>
 
-        {/* ━━━ SRI LANKA TO THE WORLD · INTERNATIONAL GEM MARKETS ━━━ */}
+        {/* Public information stays factual and marks unapproved topics clearly. */}
         <section className="relative overflow-hidden border-y border-[#DDE2E8] bg-gradient-to-r from-[#ECEFF3] via-white to-[#E8EDF3] py-12 sm:py-16">
-          <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
-            <div className="lg:col-span-6">
-              <p className="font-display text-xs font-extrabold uppercase tracking-[0.22em] text-[#145CA6]">Sri Lanka to the world</p>
-              <h2 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.04em] text-[#252A34] sm:text-4xl">Ceylon gems. A worldwide story.</h2>
-              <p className="mt-4 max-w-2xl text-sm leading-7 text-[#565F6E] sm:text-base">Explore information about Sri Lanka’s gem heritage and the wider gem trade. The destinations below are drawn from cited public sources; their inclusion does not imply GDI activity or affiliation.</p>
-              <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-[#424B59]">
-                <span className="rounded-full border border-[#D9DEE6] bg-white/80 px-3 py-1.5">Sri Lankan gem heritage</span>
-                <span className="rounded-full border border-[#D9DEE6] bg-white/80 px-3 py-1.5">Public market data</span>
-                <span className="rounded-full border border-[#D9DEE6] bg-white/80 px-3 py-1.5">No representation implied</span>
-              </div>
+          <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
+            <div className="lg:col-span-7">
+              <p className="font-display text-xs font-extrabold uppercase tracking-[0.22em] text-[#145CA6]">Public information</p>
+              <h2 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.04em] text-[#252A34] sm:text-4xl">GDI Academy information</h2>
+              <p className="mt-4 max-w-2xl text-sm leading-7 text-[#565F6E] sm:text-base">
+                Course, staff, campus, qualification, regulatory, and market details are being reviewed before publication. This site does not provide enrollment, trade, valuation, or regulatory services.
+              </p>
             </div>
-            <div className="lg:col-span-6">
-              <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#687281]">Global gem markets in focus</p>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  "United States",
-                  "Thailand",
-                  "China",
-                  "Hong Kong",
-                  "India",
-                  "Switzerland",
-                  "United Arab Emirates",
-                  "Singapore",
-                  "France",
-                  "United Kingdom",
-                ].map((country) => (
-                  <span key={country} className="rounded-full border border-white bg-white/75 px-3 py-2 text-xs font-bold text-[#424B59] shadow-[0_8px_22px_-18px_rgba(37,42,52,0.45)]">
-                    {country}
-                  </span>
-                ))}
-              </div>
-              <p className="mt-3 text-[11px] leading-5 text-[#687281]">Ten selected gem destinations, informed by Sri Lanka NGJA 2023 export data and EDB-listed major markets. Market representation does not imply formal affiliation.</p>
-              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                <a href="https://ngja.gov.lk/wp-content/uploads/2020/07/EXPORT-DATA-2023.pdf" target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-[#145CA6] underline decoration-[#145CA6]/30 underline-offset-2 hover:decoration-[#145CA6]">NGJA export data ↗</a>
-                <a href="https://www.srilankabusiness.com/gem-diamond-and-jewellery/main-export-markets.html" target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-[#145CA6] underline decoration-[#145CA6]/30 underline-offset-2 hover:decoration-[#145CA6]">EDB gem markets ↗</a>
-              </div>
+            <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
+              <Link href="/about" className="btn-gem-blue">About GDI</Link>
+              <Link href="/courses" className="btn-ghost">Course information</Link>
+              <Link href="/international-market" className="btn-ghost">Market information notice</Link>
             </div>
           </div>
         </section>
@@ -395,7 +360,7 @@ export default function EntranceHomePage() {
                 </h2>
 
                 <p className="font-body text-base sm:text-lg leading-relaxed text-[#4A5568]">
-                  Explore the Academy and information about gem and jewellery learning. Review current course details in the Academy catalogue before making application decisions.
+                  Course and institutional details are being confirmed with GDI before publication. No course listing or credential claim is made here.
                 </p>
 
                 <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2">
@@ -404,15 +369,15 @@ export default function EntranceHomePage() {
                       Academy
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-[#5B6472]">
-                      Browse the Academy pages for course information currently presented on this site.
+                      Course names, availability, qualifications, and campus details are being reviewed.
                     </p>
                   </div>
                   <div className="rounded-xl border border-[#E5E8EE] bg-[#F8FAFC] p-4">
                     <p className="font-display text-xs font-bold uppercase tracking-wider text-[#0A1428]">
-                      Service Hub &amp; Shop
+                      Coming Soon platforms
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-[#5B6472]">
-                      These are informational previews only. Service and purchase workflows are not available.
+                      These pages are informational previews. The Service Hub and Online Store are coming soon; service and purchase workflows are not available.
                     </p>
                   </div>
                 </div>
@@ -452,7 +417,7 @@ export default function EntranceHomePage() {
               </div>
             </Link>
             <p className="font-display text-sm sm:text-base font-semibold tracking-wide text-[#9AD4FF]">
-              Empowering Gem Excellence Worldwide
+              Public information from GDI
             </p>
           </div>
 
@@ -469,7 +434,7 @@ export default function EntranceHomePage() {
                     href="/academy"
                     className="transition hover:text-[#5BB8FF]"
                   >
-                    Academy Portal
+                    Academy information
                   </Link>
                 </li>
                 <li>
@@ -477,7 +442,7 @@ export default function EntranceHomePage() {
                     href="/courses"
                     className="transition hover:text-[#5BB8FF]"
                   >
-                    Course Catalogue
+                    Course information
                   </Link>
                 </li>
                 <li>
@@ -493,7 +458,7 @@ export default function EntranceHomePage() {
                     href="/library"
                     className="transition hover:text-[#5BB8FF]"
                   >
-                    Online Gemmological Library
+                    Library information
                   </Link>
                 </li>
                 <li>
@@ -501,7 +466,7 @@ export default function EntranceHomePage() {
                     href="/jobs"
                     className="transition hover:text-[#5BB8FF]"
                   >
-                    Global Career Placements
+                    Career information
                   </Link>
                 </li>
               </ul>
@@ -514,12 +479,12 @@ export default function EntranceHomePage() {
               <ul className="space-y-3 text-sm text-slate-300">
                 <li>
                   <Link href="/service-hub" className="transition hover:text-[#5BB8FF]">
-                    Service Hub preview
+                    Service Hub · Coming Soon
                   </Link>
                 </li>
                 <li>
                   <Link href="/shop" className="transition hover:text-[#5BB8FF]">
-                    Shop preview
+                    Online Store · Coming Soon
                   </Link>
                 </li>
                 <li>
@@ -538,13 +503,8 @@ export default function EntranceHomePage() {
               <ul className="space-y-3 text-sm text-slate-300">
                 <li>GDI International Group</li>
                 <li>No. 265, Akkaravita, Gampaha, Sri Lanka.</li>
-                <li>
-                  <a
-                    href="mailto:admissions@gdigems.lk"
-                    className="transition hover:text-[#5BB8FF]"
-                  >
-                    admissions@gdigems.lk
-                  </a>
+                <li className="text-xs leading-5 text-slate-400">
+                  Other contact channels have not been verified for publication.
                 </li>
                 <li className="pt-2">
                   <AdmissionsLink className="btn-gem-blue !px-5 !py-2.5 !text-xs">
@@ -563,10 +523,10 @@ export default function EntranceHomePage() {
                 Academy
               </Link>
               <Link href="/service-hub" className="hover:text-white transition">
-                Service Hub preview
+                Service Hub · Coming Soon
               </Link>
               <Link href="/shop" className="hover:text-white transition">
-                Shop preview
+                Online Store · Coming Soon
               </Link>
             </div>
           </div>

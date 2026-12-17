@@ -243,10 +243,10 @@ export function EcosystemBanner({
     { id: "academy", label: "01 · Academy", role: "Academy information" },
     {
       id: "service-hub",
-      label: "02 · Service Hub Preview",
-      role: "Preview only · no service requests or bookings",
+      label: "02 · Service Hub Coming Soon",
+      role: "Coming soon · no service requests or bookings",
     },
-    { id: "shop", label: "03 · Shop Preview", role: "Preview only · no sales" },
+    { id: "shop", label: "03 · Online Store Coming Soon", role: "Coming soon · no sales" },
     { id: "master-os", label: "04 · Master OS", role: "Staff workspace" },
   ];
 

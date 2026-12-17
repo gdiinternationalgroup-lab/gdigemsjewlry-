@@ -68,14 +68,8 @@ jobs:
             echo "::error::Production deployment is disabled. Configure the production Environment with required reviewers, then set its GDI_PRODUCTION_RELEASE_ENABLED variable to true only after owner approval."
             exit 1
           fi
-      - name: Verify deployment build configuration
-        shell: bash
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-        run: |
-          test -n "$NEXT_PUBLIC_SUPABASE_URL"
-          test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY"
+      - name: Verify public-only Academy release
+        run: echo "Academy will be built without Supabase URL/key; protected routes and APIs are disabled in public-only mode."
       - uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
       - uses: docker/login-action@5e57cd118135c172c3672efd75eb46360885c0ef # v3.6.0
         with:
@@ -90,13 +84,12 @@ jobs:
           provenance: true
           sbom: true
           platforms: linux/amd64
-          tags: ghcr.io/${{ github.repository }}-${{ matrix.app }}:${{ github.event_name == 'workflow_dispatch' && inputs.target || 'staging' }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          tags: ghcr.io/${{ github.repository }}${{ matrix.app }}:${{ github.event_name == 'workflow_dispatch' && inputs.target || 'staging' }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           build-args: |
             APP_DIR=apps/${{ matrix.app }}
             APP_PACKAGE=@gdi/${{ matrix.app }}
             APP_PORT=${{ matrix.app == 'academy' && '3000' || matrix.app == 'master-os' && '3001' || matrix.app == 'shop' && '3002' || '3003' }}
-            NEXT_PUBLIC_SUPABASE_URL=${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-            NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+            GDI_PUBLIC_SITE_ONLY=true
             NEXT_PUBLIC_COMPANION_APK_URL=${{ vars.NEXT_PUBLIC_COMPANION_APK_URL }}
             NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION=false
             NEXT_PUBLIC_ENABLE_COURSE_SELF_ENROLLMENT=false
@@ -122,28 +115,44 @@ jobs:
       packages: read
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - name: Require deployment host setup and isolated env
+      - name: Require public-only deployment host configuration
         shell: bash
         env:
           DEPLOY_ROOT: ${{ vars.GDI_DEPLOY_ROOT }}
           TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'staging' }}
-          SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-          SUPABASE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
         run: |
           set -euo pipefail
           test -n "$DEPLOY_ROOT"
-          test -n "$SUPABASE_URL"
-          test -n "$SUPABASE_KEY"
           test -x "$DEPLOY_ROOT/shared"
           env_file="$DEPLOY_ROOT/shared/$TARGET.env"
           test -r "$env_file"
           test "$(stat -c '%a' "$env_file")" = 600
-          runtime_url="$(grep -m1 '^NEXT_PUBLIC_SUPABASE_URL=' "$env_file" | cut -d= -f2-)"
-          runtime_key="$(grep -m1 '^NEXT_PUBLIC_SUPABASE_ANON_KEY=' "$env_file" | cut -d= -f2-)"
-          image_prefix="$(grep -m1 '^GDI_IMAGE_PREFIX=' "$env_file" | cut -d= -f2-)"
-          test "$runtime_url" = "$SUPABASE_URL"
-          test "$runtime_key" = "$SUPABASE_KEY"
-          test "$image_prefix" = "ghcr.io/${GITHUB_REPOSITORY}-"
+          if ! awk -F= '/^[A-Za-z_][A-Za-z0-9_]*=/ { if (++seen[$1] > 1) { print "Duplicate environment key: " $1 > "/dev/stderr"; bad = 1 } } END { exit bad }' "$env_file"; then
+            echo "::error::Deployment env file must not contain duplicate keys."
+            exit 1
+          fi
+          public_only="$(grep '^GDI_PUBLIC_SITE_ONLY=' "$env_file" | cut -d= -f2-)"
+          runtime_env_file="$(grep '^GDI_RUNTIME_ENV_FILE=' "$env_file" | cut -d= -f2-)"
+          image_prefix="$(grep '^GDI_IMAGE_PREFIX=' "$env_file" | cut -d= -f2-)"
+          test "$public_only" = "true"
+          test "$runtime_env_file" = "$env_file"
+          if grep -Eq '^[[:space:]]*(NEXT_PUBLIC_)?SUPABASE_[A-Z0-9_]*(=.+)?[[:space:]]*$' "$env_file"; then
+            echo "::error::Public-only Academy deployments must not include Supabase variables with values or host-environment pass-throughs."
+            exit 1
+          fi
+          for flag in \
+            NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION \
+            NEXT_PUBLIC_ENABLE_COURSE_SELF_ENROLLMENT \
+            NEXT_PUBLIC_ENABLE_STUDENT_QR \
+            NEXT_PUBLIC_ENABLE_STUDENT_ONLINE_CLASSES \
+            NEXT_PUBLIC_ENABLE_LIBRARY_STORAGE \
+            NEXT_PUBLIC_ENABLE_ROLE_MANAGEMENT \
+            NEXT_PUBLIC_ENABLE_ATTENDANCE_SCANNER \
+            GDI_ENABLE_ATTENDANCE_SCANNER; do
+            value="$(grep -m1 "^${flag}=" "$env_file" | cut -d= -f2-)"
+            test "$value" = "false"
+          done
+          test "$image_prefix" = "ghcr.io/${GITHUB_REPOSITORY}"
       - name: Authenticate to GHCR only for this job
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
