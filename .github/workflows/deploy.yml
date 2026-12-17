@@ -123,36 +123,8 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$DEPLOY_ROOT"
-          test -x "$DEPLOY_ROOT/shared"
           env_file="$DEPLOY_ROOT/shared/$TARGET.env"
-          test -r "$env_file"
-          test "$(stat -c '%a' "$env_file")" = 600
-          if ! awk -F= '/^[A-Za-z_][A-Za-z0-9_]*=/ { if (++seen[$1] > 1) { print "Duplicate environment key: " $1 > "/dev/stderr"; bad = 1 } } END { exit bad }' "$env_file"; then
-            echo "::error::Deployment env file must not contain duplicate keys."
-            exit 1
-          fi
-          public_only="$(grep '^GDI_PUBLIC_SITE_ONLY=' "$env_file" | cut -d= -f2-)"
-          runtime_env_file="$(grep '^GDI_RUNTIME_ENV_FILE=' "$env_file" | cut -d= -f2-)"
-          image_prefix="$(grep '^GDI_IMAGE_PREFIX=' "$env_file" | cut -d= -f2-)"
-          test "$public_only" = "true"
-          test "$runtime_env_file" = "$env_file"
-          if grep -Eq '^[[:space:]]*(NEXT_PUBLIC_)?SUPABASE_[A-Z0-9_]*(=.+)?[[:space:]]*$' "$env_file"; then
-            echo "::error::Public-only Academy deployments must not include Supabase variables with values or host-environment pass-throughs."
-            exit 1
-          fi
-          for flag in \
-            NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION \
-            NEXT_PUBLIC_ENABLE_COURSE_SELF_ENROLLMENT \
-            NEXT_PUBLIC_ENABLE_STUDENT_QR \
-            NEXT_PUBLIC_ENABLE_STUDENT_ONLINE_CLASSES \
-            NEXT_PUBLIC_ENABLE_LIBRARY_STORAGE \
-            NEXT_PUBLIC_ENABLE_ROLE_MANAGEMENT \
-            NEXT_PUBLIC_ENABLE_ATTENDANCE_SCANNER \
-            GDI_ENABLE_ATTENDANCE_SCANNER; do
-            value="$(grep -m1 "^${flag}=" "$env_file" | cut -d= -f2-)"
-            test "$value" = "false"
-          done
-          test "$image_prefix" = "ghcr.io/${GITHUB_REPOSITORY}"
+          ./deploy/scripts/validate-env.sh "$TARGET" "$env_file" "$GITHUB_REPOSITORY" "$DEPLOY_ROOT"
       - name: Authenticate to GHCR only for this job
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

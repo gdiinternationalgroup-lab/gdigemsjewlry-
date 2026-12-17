@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Award, Clock, Layers } from "lucide-react";
 import type { Course, CourseCategory } from "@gdi/supabase";
-import { Badge } from "@gdi/ui";
 
 const COURSE_CATEGORY_IMAGES: Record<CourseCategory, string> = {
   online: "/images/course-online-cohort.jpg",
@@ -13,12 +12,12 @@ const COURSE_CATEGORY_IMAGES: Record<CourseCategory, string> = {
 };
 
 const CATEGORY_LABELS: Record<CourseCategory, string> = {
-  online: "Online Cohort",
-  "20-day": "20-Day Intensive",
-  "full-time": "Full-Time Diploma",
-  weekend: "Weekend Executive",
-  residential: "Field & Campus",
-  "vip-1-on-1": "1-on-1 Mentorship",
+  online: "Online format",
+  "20-day": "Short format",
+  "full-time": "Full-time format",
+  weekend: "Weekend format",
+  residential: "Residential format",
+  "vip-1-on-1": "Individual format",
 };
 
 export function getCourseImage(course: Course): string {
@@ -59,15 +58,12 @@ export function CourseCard({ course }: { course: Course }) {
             <span className="rounded-md border border-white/70 bg-white/95 px-2.5 py-1 font-display text-[11px] font-bold tracking-[0.04em] text-sapphire-deep shadow-sm backdrop-blur">
               {categoryLabel}
             </span>
-            {course.nvq_level ? (
-              <Badge tone="cherry">{course.nvq_level}</Badge>
-            ) : null}
           </div>
 
           <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs font-medium text-white">
             <span className="inline-flex items-center gap-1.5 rounded-md bg-[#0B224B]/70 px-2.5 py-1 backdrop-blur-sm">
               <Clock className="h-3.5 w-3.5 text-sapphire-ice" />
-              {course.duration || "Structured Intake"}
+              {course.duration || "Details under review"}
             </span>
           </div>
         </Link>
@@ -95,9 +91,7 @@ export function CourseCard({ course }: { course: Course }) {
             <div className="flex items-center gap-2">
               <Award className="h-3.5 w-3.5 shrink-0 text-cherry" />
               <span className="font-medium text-nearblack/85">
-                {course.nvq_level
-                  ? `${course.nvq_level} & GDI Official Credential`
-                  : "GDI Accredited Academic Certificate"}
+                Qualification and accreditation details under review
               </span>
             </div>
           </div>
@@ -108,7 +102,7 @@ export function CourseCard({ course }: { course: Course }) {
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-emerald-500" />
           <span className="font-display text-xs font-semibold text-nearblack">
-            Program Information
+            Course details under review
           </span>
         </div>
 
@@ -116,7 +110,7 @@ export function CourseCard({ course }: { course: Course }) {
           href={href}
           className="inline-flex items-center gap-1.5 font-display text-[13px] font-bold text-sapphire transition group-hover:translate-x-0.5 group-hover:text-cherry"
         >
-          <span>View Program</span>
+          <span>Review information</span>
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>

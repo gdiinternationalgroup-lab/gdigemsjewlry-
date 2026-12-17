@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 TARGET="${1:-}"
 RELEASE_TAG="${2:-}"
 SERVICE="${3:-academy}"
@@ -14,7 +15,14 @@ SHARED="$ROOT/shared"
 REPO="${GDI_DEPLOY_REPO:-$ROOT/repository}"
 ENV_FILE="$SHARED/$TARGET.env"
 STATE_FILE="$SHARED/$TARGET-$SERVICE-current-release"
-COMPOSE=(docker compose --project-directory "$REPO" --env-file "$ENV_FILE" -f "$REPO/docker-compose.yml")
+# Trust the protected target env file for Compose interpolation, not ambient runner variables.
+COMPOSE=(env \
+  -u GDI_COMPOSE_PROJECT -u GDI_NETWORK_NAME -u GDI_IMAGE_PREFIX \
+  -u GDI_APP_MEMORY_LIMIT -u GDI_APP_CPUS \
+  -u ACADEMY_BIND_PORT -u MASTER_OS_BIND_PORT -u SHOP_BIND_PORT -u SERVICE_HUB_BIND_PORT \
+  -u NEXT_PUBLIC_COMPANION_APK_URL -u COMPOSE_FILE -u COMPOSE_ENV_FILES -u COMPOSE_PROFILES -u COMPOSE_PROJECT_NAME \
+  -u DOCKER_HOST -u DOCKER_CONTEXT \
+  docker compose --project-directory "$REPO" --env-file "$ENV_FILE" -f "$REPO/docker-compose.yml")
 [[ "$TARGET" == staging ]] && COMPOSE+=( -f "$REPO/docker-compose.staging.yml" )
 
 for f in "$ENV_FILE" "$REPO/docker-compose.yml" "$REPO/docker-compose.staging.yml"; do
@@ -22,8 +30,11 @@ for f in "$ENV_FILE" "$REPO/docker-compose.yml" "$REPO/docker-compose.staging.ym
 done
 [[ -r "$ENV_FILE" ]] || { echo "Cannot read $ENV_FILE" >&2; exit 1; }
 [[ "$(stat -c '%a' "$ENV_FILE")" == 600 ]] || { echo "Require $ENV_FILE mode 0600 (owner-only)" >&2; exit 1; }
-mkdir -p "$SHARED"
-chmod 700 "$SHARED"
+[[ ! -L "$SHARED" ]] || { echo "Refusing symlinked protected deployment directory: $SHARED" >&2; exit 1; }
+mkdir -p -- "$SHARED"
+[[ -d "$SHARED" && ! -L "$SHARED" ]] || { echo "Protected deployment directory is missing or symlinked: $SHARED" >&2; exit 1; }
+chmod 700 -- "$SHARED"
+"$SCRIPT_DIR/validate-env.sh" "$TARGET" "$ENV_FILE" "gdiinternationalgroup-lab/gdigemsjewlry-" "$ROOT"
 
 export GDI_RELEASE_TAG="$RELEASE_TAG"
 "${COMPOSE[@]}" config --quiet

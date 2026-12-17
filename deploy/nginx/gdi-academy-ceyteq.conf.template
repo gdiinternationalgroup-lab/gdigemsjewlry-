@@ -1,8 +1,13 @@
 # GDI Academy site-specific template for gdilk.ceyteq.online.
 # DO NOT install or reload until the server owner verifies the host, existing proxy,
 # DNS target, TLS certificate paths, loopback port, and approves public exposure.
-# Add as an isolated include under the current Nginx sites-enabled mechanism;
-# never replace nginx.conf or another CEYTEQ site's configuration.
+# Include inside the existing Nginx http{} context using the owner's sites-enabled
+# mechanism; never replace nginx.conf or another CEYTEQ site's configuration.
+
+map $http_upgrade $gdi_academy_connection_upgrade {
+  default upgrade;
+  ''      close;
+}
 
 upstream gdi_academy_ceyteq {
   server 127.0.0.1:13000;
@@ -33,7 +38,7 @@ server {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto https;
     proxy_set_header Upgrade $http_upgrade;
-    proxy_set_header Connection "upgrade";
+    proxy_set_header Connection $gdi_academy_connection_upgrade;
     proxy_read_timeout 90s;
   }
 }

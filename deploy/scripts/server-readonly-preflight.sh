@@ -66,8 +66,7 @@ section 'Outbound HTTPS reachability (unauthenticated health only)'
 if command -v curl >/dev/null 2>&1; then
   for label_url in \
     'github=https://github.com' \
-    'ghcr=https://ghcr.io/v2/' \
-    'supabase=https://arrfwadhuzzpqveuqyvw.supabase.co/auth/v1/health'; do
+    'ghcr=https://ghcr.io/v2/'; do
     label="${label_url%%=*}"; url="${label_url#*=}"
     printf '%s ' "$label"
     curl --silent --show-error --location --connect-timeout 5 --max-time 10 \
