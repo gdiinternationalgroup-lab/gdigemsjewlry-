@@ -8,15 +8,28 @@ import {
 } from "./leadership-content";
 
 describe("owner-supplied public leadership profiles", () => {
-  it("keeps directors in the requested order and adds no biographies or executive titles", () => {
+  it("keeps the supplied director order, short names, roles and separate company associations", () => {
     expect(BOARD_OF_DIRECTORS.map(({ name }) => name)).toEqual([
-      "Makalandana Appuhamilage Sunil Premasiri",
-      "Makalandana Appuhamilage Gayan Dhanushka Premasiri",
-      "Haputhanthrige Lakmini Thilani Caldera",
+      "M.A.S. Premasiri",
+      "M.A.G.D. Premasiri",
+      "H. L. Thilani Caldera",
     ]);
-    expect(BOARD_OF_DIRECTORS.every(({ roles }) => roles.length === 1 && roles[0] === "Director, GDI Group")).toBe(true);
+    expect(BOARD_OF_DIRECTORS.map(({ roles }) => roles)).toEqual([
+      ["Managing Director, GDI Group"],
+      ["Director, GDI Group"],
+      ["Director, GDI Group"],
+    ]);
+    expect(BOARD_OF_DIRECTORS.map(({ groupCompanies }) => groupCompanies)).toEqual([
+      ["GDI Sweet", "GDI Bakery", "GDI Royal Ride", "GDI Super Pvt Ltd"],
+      [
+        "GDI Royal Green Pvt Ltd",
+        "GDI Royal Ride",
+        "GDI International Academy of Gem and Jewelry",
+        "GDI Globe Media",
+      ],
+      ["GDI Royal Green Pvt Ltd", "GDI Super Pvt Ltd", "GDI Royal Ride"],
+    ]);
     expect(BOARD_OF_DIRECTORS.every(({ shortBiography, fullBiography }) => !shortBiography && !fullBiography)).toBe(true);
-    expect(BOARD_OF_DIRECTORS[0]?.reviewNotes?.[0]).toMatch(/provisional/i);
   });
 
   it("reuses one Sathyajith profile for business partnership and the Main Lecturer role", () => {
@@ -31,13 +44,24 @@ describe("owner-supplied public leadership profiles", () => {
     expect(SATHYAJITH_PROFILE.education?.[0]).toContain("not an earned research doctorate");
   });
 
-  it("maps the supplied portraits to the named profiles and leaves two director placeholders", () => {
-    expect(BOARD_OF_DIRECTORS[0]?.portrait).toEqual({
-      status: "approved",
-      src: "/images/leadership/sunil-premasiri.webp",
-      alt: "Sunil Premasiri, Director — GDI Group.",
-    });
-    expect(BOARD_OF_DIRECTORS.slice(1).every(({ portrait }) => portrait.status === "pending")).toBe(true);
+  it("maps all three new director portraits to their named profiles", () => {
+    expect(BOARD_OF_DIRECTORS.map(({ portrait }) => portrait)).toEqual([
+      {
+        status: "approved",
+        src: "/images/leadership/sunil-premasiri.webp",
+        alt: "M.A.S. Premasiri, Managing Director of GDI Group.",
+      },
+      {
+        status: "approved",
+        src: "/images/leadership/gayan-dhanushka-premasiri.webp",
+        alt: "M.A.G.D. Premasiri, Director of GDI Group.",
+      },
+      {
+        status: "approved",
+        src: "/images/leadership/lakmini-thilani-caldera.webp",
+        alt: "H. L. Thilani Caldera, Director of GDI Group.",
+      },
+    ]);
 
     expect(SATHYAJITH_PROFILE.portrait).toEqual({
       status: "approved",

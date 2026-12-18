@@ -1045,7 +1045,7 @@ body {
   .portfolio-category-index a { font-size: 8px; }
 }
 
-/* Leadership profiles use only owner-approved portraits; pending assets stay neutral. */
+/* Leadership portraits use supplied assets; any pending portrait remains a neutral placeholder. */
 .leadership-section {
   width: min(calc(100% - 48px), 1192px);
   margin-inline: auto;
@@ -1068,6 +1068,7 @@ body {
 .leadership-profile-card__roles { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .leadership-profile-card__roles li { border: 1px solid rgba(26, 111, 212, .16); border-radius: 99px; padding: 6px 8px; background: #F0F4F8; color: var(--gdi-public-sapphire-deep); font-size: 8px; font-weight: 740; line-height: 1.35; }
 .leadership-profile-card__body h3 { margin: 12px 0 0; color: var(--gdi-public-graphite); font-size: clamp(17px, 1.8vw, 22px); font-weight: 730; letter-spacing: -.045em; line-height: 1.2; overflow-wrap: anywhere; }
+.leadership-profile-card--director .leadership-profile-card__body h3 { width: fit-content; max-width: 100%; padding-bottom: 7px; color: var(--gdi-public-sapphire-deep); background: linear-gradient(var(--gdi-public-sapphire), var(--gdi-public-sapphire)) left bottom / 42px 3px no-repeat; }
 .leadership-profile-card__title { margin: 7px 0 0; color: #465365; font-size: 11px; font-weight: 700; line-height: 1.55; }
 .leadership-profile-card__focus { margin: 7px 0 0; color: #68707C; font-size: 10px; line-height: 1.65; }
 .leadership-profile-card__focus strong { color: #4A5665; }
@@ -1088,6 +1089,7 @@ body {
 .leadership-profile-facts { display: grid; gap: 10px; margin-top: 15px; border-top: 1px solid #E3E7ED; padding-top: 13px; }
 .leadership-profile-facts h4 { margin: 0; color: var(--gdi-public-graphite); font-size: 12px; font-weight: 780; letter-spacing: -.02em; }
 .leadership-profile-facts h5 { margin: 0 0 5px; color: #4D5A69; font-size: 9px; font-weight: 780; }
+.leadership-profile-facts__note { margin: -5px 0 0; color: #77818D; font-size: 8px; line-height: 1.5; }
 .leadership-profile-facts ul { display: grid; gap: 4px; margin: 0; padding-left: 15px; color: #64707E; font-size: 9px; line-height: 1.55; }
 .leadership-section__review-note { margin: 18px 0 0; border: 1px solid rgba(26,111,212,.15); border-left: 3px solid var(--gdi-public-sapphire); border-radius: 12px; padding: 14px 16px; background: #F5F8FB; color: #596675; font-size: 10px; line-height: 1.7; }
 

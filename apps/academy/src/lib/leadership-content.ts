@@ -15,6 +15,7 @@ export type PublicPersonProfile = {
   roles: readonly string[];
   professionalTitle?: string;
   focus?: readonly string[];
+  groupCompanies?: readonly string[];
   shortBiography?: string;
   fullBiography?: string;
   portrait: PortraitAsset;
@@ -24,39 +25,47 @@ export type PublicPersonProfile = {
   reviewNotes?: readonly string[];
 };
 
-const PORTRAIT_PENDING: PortraitAsset = {
-  status: "pending",
-  note: "No owner-approved professional portrait has been supplied for this profile.",
-};
-
 export const LEADERSHIP_PUBLICATION_NOTICE =
-  "Leadership details are included for preview from owner-supplied information. Confirm name spelling, role wording, biographies, qualifications, affiliations and current appointment status before release. The three supplied portraits are mapped as requested; neutral placeholders remain for the other two Board members.";
+  "Leadership profiles, roles, portraits and business associations are shown from owner-supplied information for preview. Confirm name spelling, current appointment status, qualifications and corporate relationships before public release. No unverified director biographies or qualifications have been added.";
 
 export const BOARD_OF_DIRECTORS: readonly PublicPersonProfile[] = [
   {
     id: "sunil-premasiri",
-    name: "Makalandana Appuhamilage Sunil Premasiri",
-    roles: ["Director, GDI Group"],
+    name: "M.A.S. Premasiri",
+    roles: ["Managing Director, GDI Group"],
+    groupCompanies: ["GDI Sweet", "GDI Bakery", "GDI Royal Ride", "GDI Super Pvt Ltd"],
     portrait: {
       status: "approved",
       src: "/images/leadership/sunil-premasiri.webp",
-      alt: "Sunil Premasiri, Director — GDI Group.",
+      alt: "M.A.S. Premasiri, Managing Director of GDI Group.",
     },
-    reviewNotes: [
-      "English spelling is provisional; confirm the name with the owner before public release.",
-    ],
   },
   {
     id: "gayan-dhanushka-premasiri",
-    name: "Makalandana Appuhamilage Gayan Dhanushka Premasiri",
+    name: "M.A.G.D. Premasiri",
     roles: ["Director, GDI Group"],
-    portrait: PORTRAIT_PENDING,
+    groupCompanies: [
+      "GDI Royal Green Pvt Ltd",
+      "GDI Royal Ride",
+      "GDI International Academy of Gem and Jewelry",
+      "GDI Globe Media",
+    ],
+    portrait: {
+      status: "approved",
+      src: "/images/leadership/gayan-dhanushka-premasiri.webp",
+      alt: "M.A.G.D. Premasiri, Director of GDI Group.",
+    },
   },
   {
     id: "lakmini-thilani-caldera",
-    name: "Haputhanthrige Lakmini Thilani Caldera",
+    name: "H. L. Thilani Caldera",
     roles: ["Director, GDI Group"],
-    portrait: PORTRAIT_PENDING,
+    groupCompanies: ["GDI Royal Green Pvt Ltd", "GDI Super Pvt Ltd", "GDI Royal Ride"],
+    portrait: {
+      status: "approved",
+      src: "/images/leadership/lakmini-thilani-caldera.webp",
+      alt: "H. L. Thilani Caldera, Director of GDI Group.",
+    },
   },
 ];
 

@@ -161,23 +161,37 @@ test("About page shows the ordered Board and Business Partners with review-safe 
   const directors = page.locator(".leadership-profile-grid--directors .leadership-profile-card__body h3");
   await expect(page.getByRole("heading", { name: "Board of Directors" })).toBeVisible();
   await expect(directors).toHaveText([
-    "Makalandana Appuhamilage Sunil Premasiri",
-    "Makalandana Appuhamilage Gayan Dhanushka Premasiri",
-    "Haputhanthrige Lakmini Thilani Caldera",
+    "M.A.S. Premasiri",
+    "M.A.G.D. Premasiri",
+    "H. L. Thilani Caldera",
   ]);
-  await expect(page.getByText(/English spelling is provisional/i)).toBeVisible();
+  await expect(page.getByText(/confirm name spelling, current appointment status, qualifications and corporate relationships/i)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "GDI Group companies", exact: true })).toHaveCount(3);
+  await expect(page.locator('ul[aria-label="M.A.S. Premasiri associated GDI Group businesses"]')).toHaveText([
+    "GDI Sweet", "GDI Bakery", "GDI Royal Ride", "GDI Super Pvt Ltd",
+  ]);
+  await expect(page.locator('ul[aria-label="M.A.G.D. Premasiri associated GDI Group businesses"]')).toHaveText([
+    "GDI Royal Green Pvt Ltd", "GDI Royal Ride", "GDI International Academy of Gem and Jewelry", "GDI Globe Media",
+  ]);
+  await expect(page.locator('ul[aria-label="H. L. Thilani Caldera associated GDI Group businesses"]')).toHaveText([
+    "GDI Royal Green Pvt Ltd", "GDI Super Pvt Ltd", "GDI Royal Ride",
+  ]);
 
   const partners = page.locator(".leadership-profile-grid--partners .leadership-profile-card__body h3");
   await expect(page.getByRole("heading", { name: "Business Partners" })).toBeVisible();
   await expect(partners).toHaveText(["Sathyajith Dharmapriya Buthpitiya", "S M S Nilan"]);
   await expect(page.locator(".leadership-profile-grid--directors .leadership-profile-card")).toHaveCount(3);
   await expect(page.locator(".leadership-profile-grid--partners .leadership-profile-card")).toHaveCount(2);
-  await expect(page.locator(".leadership-portrait__placeholder")).toHaveCount(2);
+  await expect(page.locator(".leadership-portrait__placeholder")).toHaveCount(0);
 
-  const directorPortrait = page.locator(".leadership-profile-grid--directors .leadership-portrait__image");
-  await expect(directorPortrait).toHaveCount(1);
-  await expect(directorPortrait).toHaveAttribute("alt", "Sunil Premasiri, Director — GDI Group.");
-  await expect(directorPortrait).toHaveAttribute("src", /sunil-premasiri\.webp/);
+  const directorPortraits = page.locator(".leadership-profile-grid--directors .leadership-portrait__image");
+  await expect(directorPortraits).toHaveCount(3);
+  await expect(directorPortraits.nth(0)).toHaveAttribute("alt", "M.A.S. Premasiri, Managing Director of GDI Group.");
+  await expect(directorPortraits.nth(0)).toHaveAttribute("src", /sunil-premasiri\.webp/);
+  await expect(directorPortraits.nth(1)).toHaveAttribute("alt", "M.A.G.D. Premasiri, Director of GDI Group.");
+  await expect(directorPortraits.nth(1)).toHaveAttribute("src", /gayan-dhanushka-premasiri\.webp/);
+  await expect(directorPortraits.nth(2)).toHaveAttribute("alt", "H. L. Thilani Caldera, Director of GDI Group.");
+  await expect(directorPortraits.nth(2)).toHaveAttribute("src", /lakmini-thilani-caldera\.webp/);
   const partnerPortraits = page.locator(".leadership-profile-grid--partners .leadership-portrait__image");
   await expect(partnerPortraits).toHaveCount(2);
   await expect(partnerPortraits.nth(0)).toHaveAttribute("alt", "Sathyajith Dharmapriya Buthpitiya, Business Partner and Senior Lecturer.");
