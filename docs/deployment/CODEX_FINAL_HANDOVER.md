@@ -4,7 +4,7 @@
 **Repository:** `gdiinternationalgroup-lab/gdigemsjewlry-`
 **Branch:** `arena/91e3e384-gdigemsjewlry`
 **Latest reviewed source commit:** `2f7ddd67a604aa0f1dc8a9fd4f163ac2dbd5c1e1`
-**Pull request:** [#24 — Complete GDI public site and leadership profiles](https://github.com/gdiinternationalgroup-lab/gdigemsjewlry-/pull/24)
+**Follow-up pull request:** [#27 — Update GDI board profiles and portraits](https://github.com/gdiinternationalgroup-lab/gdigemsjewlry-/pull/27)
 **Final domain:** `https://gdilk.ceyteq.online`
 **Production state:** **NOT DEPLOYED / NOT AUTHORIZED BY THIS HANDOVER.** No server login, DNS/TLS/proxy change, merge to `main`, backend replacement, or production deployment was performed.
 
@@ -12,7 +12,7 @@ This handover was updated after the director-profile implementation commit above
 
 ## 1. Handover summary
 
-The repository is the single source of truth for the existing GDI Digital Ecosystem. It is an npm/Turborepo monorepo containing four Next.js applications and shared Supabase/auth/UI packages. The website work is on the existing feature branch and PR #24; do not create a second repository or duplicate PR.
+The repository is the single source of truth for the existing GDI Digital Ecosystem. It is an npm/Turborepo monorepo containing four Next.js applications and shared Supabase/auth/UI packages. The public-site baseline was merged through PR #24. This post-merge director update is tracked in follow-up PR #27 on the same branch; do not create a duplicate repository or parallel rewrite.
 
 The complete public-site/leadership implementation and all required profile assets are committed and pushed. The three director portraits are mapped to the three owner-supplied short names; the two existing Business Partner portraits remain unchanged. Required public-site source, profile data, styles, components and optimized images are in Git. The supplied GDI crest is byte-identical to the already tracked `apps/academy/public/images/gdi-logo.png` (with its WebP derivative); it was not duplicated. Raw leadership prompt material and source attachments containing unapproved/private material are not included in the repository.
 
@@ -102,7 +102,7 @@ npm run ci:verify             # lint, typecheck, unit tests, build, E2E
 - `npm run lint`: 0 errors and 11 existing image/font warnings.
 - `npm run build -w @gdi/academy`: passed; 42 routes generated.
 - The updated Playwright About-page test was attempted locally but could not start Chromium: `/tmp/chromium` is missing the system library `libnspr4.so`. This is an environment limitation, not a test pass. The earlier 36/36 E2E run and 12 responsive browser checks apply to the earlier commit `18c4c77`, not this new profile update.
-- `git diff --check` passed for the implementation commit. GitHub PR checks will rerun after this update is pushed.
+- `git diff --check` passed for the implementation commit. PR #27 is open on this branch; review its GitHub CI and preview checks before any merge decision.
 
 QA screenshots under `artifacts/gdi-*` remain local-only review evidence; they are not source assets and are not included in the PR.
 
@@ -170,7 +170,7 @@ No SSH connection, server inventory, Docker build/pull, installation, proxy test
 - `deploy/scripts/validate-env.sh` validates the owner-protected target env file, allowlisted keys, public-only flags, empty Supabase values and GHCR image prefix.
 - `deploy/scripts/preflight.sh <staging|production>` validates the host/Compose configuration without starting or stopping containers.
 - `deploy/scripts/update.sh <target> <immutable-release-tag>` and `deploy/scripts/rollback.sh` operate through the documented deployment wrapper/health gate. Read `deploy/README.md` before using them.
-- `.github/workflows/deploy.yml` is manual-only, `main`-only, Academy-only and uses a dedicated `gdi-deploy` self-hosted runner. Production is additionally gated by the protected `production` Environment/reviewer configuration and `GDI_PRODUCTION_RELEASE_ENABLED=true`. PR #24 is a feature branch, so this workflow cannot deploy it as-is. This handover does not authorize merging to `main`; the owner/Codex must choose and authorize a release path before any deployment.
+- `.github/workflows/deploy.yml` is manual-only, `main`-only, Academy-only and uses a dedicated `gdi-deploy` self-hosted runner. Production is additionally gated by the protected `production` Environment/reviewer configuration and `GDI_PRODUCTION_RELEASE_ENABLED=true`. PR #27 is a feature branch, so this workflow cannot deploy it as-is. This handover does not authorize merging to `main`; the owner/Codex must choose and authorize a release path before any deployment.
 
 ### Owner-authorized server connection requirements
 
@@ -181,10 +181,10 @@ Before Codex on the existing server does anything beyond reading this repository
 3. Have CEYTEQ confirm the isolated project/network names, production/staging ports, existing domain vhost and certificate paths. Stop if there is any collision or proxy ownership ambiguity.
 4. If the existing GitHub deployment workflow is to be used, the repository owner must authorize an isolated dedicated runner labelled `gdi-deploy`, verify private GHCR permissions, configure protected staging/production Environments and production reviewers, and decide how an approved release reaches the workflow's `main`-only gate. Do not bypass that gate or merge without separate owner approval.
 5. Keep `/opt/gdi-ecosystem/shared/<target>.env` owner-protected (`0700` directory, `0600` file), follow the public-only template, keep Supabase settings empty and sensitive flags false, and validate it before Compose. Never copy credentials into Git or the app container.
-6. Only after a separately explicit go-ahead may the owner/Codex install the app, run health checks, and coordinate any reverse-proxy/DNS/TLS cutover. Use immutable release tags and the documented rollback procedure. No production action is authorized by opening PR #24 or by this document.
+6. Only after a separately explicit go-ahead may the owner/Codex install the app, run health checks, and coordinate any reverse-proxy/DNS/TLS cutover. Use immutable release tags and the documented rollback procedure. No production action is authorized by opening PR #27 or by this document.
 
 ## 9. Workspace/repository completeness
 
 All required public-site source changes and all three mapped director portrait WebPs, together with the two existing partner portraits, are in the pushed branch/PR. No required website source or approved image is intentionally left only in `/tmp` or another Arena-only location. The original crest is already tracked, and the raw prompt/course-guide attachments are not required runtime files; only approved public information was transcribed into source.
 
-The workspace also contains local-only, non-release items that are intentionally not part of PR #24: an Arena preview-origin edit in `apps/master-os/next.config.ts` and QA screenshots under untracked `artifacts/gdi-*` directories. They are not required for production, and this handover does not stage or claim them as shipped project source. Review them separately if needed; do not fold them into CEYTEQ OS or production changes.
+The workspace also contains local-only, non-release items that are intentionally not part of PR #27: an Arena preview-origin edit in `apps/master-os/next.config.ts` and QA screenshots under untracked `artifacts/gdi-*` directories. They are not required for production, and this handover does not stage or claim them as shipped project source. Review them separately if needed; do not fold them into CEYTEQ OS or production changes.
