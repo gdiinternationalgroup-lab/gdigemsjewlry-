@@ -99,11 +99,11 @@ npm run ci:verify             # lint, typecheck, unit tests, build, E2E
 - Local `npm test`: passed (30/30 tests); leadership tests assert the exact supplied copy, corrected display names, profile sharing and portrait mappings.
 - Local `npm --workspace @gdi/academy run typecheck`: passed. Local Academy lint: 0 errors and 6 existing image warnings.
 - Local `npm run build:academy`: passed; 42 routes generated. The full GitHub CI `npm run build` also passed on source/test commit `2a0c27b` (4/4 apps).
-- GitHub CI run `50369029694` passed on `2a0c27b`, including lint, typecheck, unit tests, build and browser smoke/E2E (36 passed). Arena Academy checks run `50369015861` also passed (8 browser checks).
+- GitHub CI run `50369029694` passed on source commit `2a0c27b`, including lint, typecheck, unit tests, build and browser smoke/E2E (36 passed). The full CI workflow was rerun on final handover head `52ded34` as run `50372473966` and passed again. Arena Academy checks passed on both commits (`50369015861` and `50372465474`, 8 browser checks each).
 - `npm run test:e2e -- --list` found 36 tests. Local Chromium execution remains unavailable because this environment lacks `libnspr4.so`; the remote CI/browser-smoke run is the E2E pass.
 - Local Academy preview returned HTTP 200 for `/about` and `/academy`; rendered content includes the corrected director names, partner names and supplied profile sections. The dev preview was not a production deployment. Earlier manual responsive checks (12 widths) apply to commit `18c4c77`; the current profile update was not manually screenshot-checked at multiple viewport widths.
-- Netlify Academy/Master OS deploy-preview, header and redirect checks passed; Pages-changed checks were skipped as appropriate. At the last check, the separate Cloudflare “Workers Builds: gdigemsjewlry” status remained pending despite all application/preview checks passing; no action was taken on that external status.
-- `git diff --check` passed. No merge or production deployment occurred.
+- On the final PR head, Netlify Academy/Master OS deploy-preview, header and redirect checks passed; Pages-changed checks were skipped as appropriate. No external deployment action was taken.
+- `git diff --check` passed. PR #27 remains open; no merge or production deployment occurred.
 
 QA screenshots under `artifacts/gdi-*` remain local-only review evidence; they are not source assets and are not included in the PR.
 
