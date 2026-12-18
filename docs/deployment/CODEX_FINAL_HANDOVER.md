@@ -1,49 +1,55 @@
-# GDI Academy — final public-only hosting handover
+# GDI Academy — remaining Hetzner installation steps
 
 **Prepared:** 2026-12-17 UTC
-**Active branch:** `arena/91e3e384-gdigemsjewlry`
-**Base:** `main` at `13120e1bdd1450bfdcac43f9260cf06f43837652`
-**Target:** `https://gdilk.ceyteq.online` on the existing CEYTEQ-managed Hetzner server
-**Release state:** repository preparation complete and pushed on this branch; not installed, host-verified, merged, or deployed
-**Production decision:** **NO-GO until owner-authorized host verification and final approval.**
+**Reviewed website release:** `d1ba2ff4b9e4cf6de1686437a15ae7a7704295ce` (`d1ba2ff`)
+**Release branch:** `arena/91e3e384-gdigemsjewlry`
+**Preview for owner review:** <https://3210-imwisdd7gjtdtq1psgs1.e2b.app/>
+**Target:** <https://gdilk.ceyteq.online> (HTTP should redirect to HTTPS once the owner verifies TLS)
+**State:** reviewed and build-verified locally; no server connection, host verification, installation, merge, or deployment has occurred. This session has not published or verified a release image. **Production remains NO-GO pending explicit owner approval.**
 
 ## Release boundary
 
-- The existing Next.js application in this repository is the **only source of truth** for the public website. Design, images, page content, and course information remain editable here. The temporary GitHub Pages/static-export approach is cancelled. No separate static website, generated export, or duplicate codebase was created. The existing GitHub Pages/Jekyll configuration, if still enabled, was not changed and is not the Next.js runtime.
-- The direct-host target is an isolated Academy Next.js standalone/Node service in Docker Compose, bound to loopback and served through an owner-approved site-specific reverse-proxy include. No existing CEYTEQ service, main proxy configuration, DNS, TLS, firewall, or server resource was changed.
-- Academy public-only mode is `GDI_PUBLIC_SITE_ONLY=true`: Supabase session refresh is skipped; login, registration, auth callback, and student routes redirect to `/#contact`; non-health API routes return JSON 404; `/api/health/live` remains available. Docker/Compose passes no Supabase build args and hardcodes the Academy route gate to true and sensitive build/runtime flags to false, avoiding ambient host-variable overrides. The protected deployment env file is used for Compose interpolation only—not passed through to containers—and Supabase URL/key values must remain absent or blank.
-- This website release makes no database, Storage, Auth workflow, Edge Function, attendance, enrollment, email, or QR capability available. Auth signup was separately reported as disabled/read back; both Edge Functions were reported active v3 with JWT verification enabled and submitted fail-closed handlers, but deployed bodies/runtime were not read back. Keep backend functionality restricted; the separate security track needs isolated synthetic-data staging and its own approval. No production migration, data/Storage write, real email, or user creation was performed.
-- Course copy on public pages states that unapproved programme, credential, staff, and campus details are under review. The unused `CourseExplorer`/`CourseCard` code was confirmed unreferenced from routes; remaining accreditation/NQV claims in the card were removed. Do not publish course or credential details without GDI content-owner approval.
+This is the public-only Academy release from `d1ba2ff`; it does not enable Supabase, authentication, student routes, or operational APIs. The preview remains running. The latest Academy production build passed TypeScript and generated 34 static pages. Visual QA checked 24 public routes at five widths (120 route/viewport checks), reviewed all 12 course pages and all 19 WebP assets, and saved its evidence under `artifacts/visual-qa/`. The focused browser checks passed 5/5; the wider Playwright suite remains sandbox-Chromium-unstable and is not represented as passing.
 
-## Repository verification
+No server connection, SSH authentication, image publication, DNS/TLS change, proxy change, CEYTEQ OS change, merge, or production deployment has been performed. Keep CEYTEQ services and configuration untouched. Do not expand backend scope.
 
-Latest checks before handover finalization:
+## Remaining server connection and deployment steps
 
-- `npm run typecheck`: 8/8 workspaces passed.
-- `npm test`: 11/11 tests passed.
-- `npm run lint`: 0 errors, 23 warnings (primarily existing Next.js image/font guidance).
-- `npm run build`: all four apps passed; Academy was rebuilt after the public-only proxy/content changes.
-- Three HTTP-only Playwright tests passed. A final rebuilt standalone-server check with blank Supabase config returned 200 for 12 public routes, 307 for protected auth/student routes, JSON 404 for non-health APIs, and 200 for live health. It also confirmed no rendered forms or Supabase project URL and seven local homepage image URLs returned HTTP 200 with image MIME types. Images were not browser-decoded; this was not a Docker-built image.
-- Compose/workflow YAML parsed; shell syntax, JSON validation, `git diff --check`, and the shared `validate-env.sh` checks passed. Synthetic cases accepted a valid public-only file and rejected duplicate/unknown keys (including a service-role key), non-empty Supabase settings, bare pass-throughs, wrong public-only mode, enabled flags, wrong image prefix, and unsafe file/directory modes. Mocked `deploy.sh` and `preflight.sh` runs confirmed poisoned host Compose/Docker context variables were unset and the requested immutable tag was used. The deploy/install scripts also refuse a symlinked protected shared directory. Compose has no runtime `env_file` pass-through.
-- A local public preview was checked on the Academy Next.js development server. Browser-rendered visual/mobile/accessibility E2E remains unverified because Chrome is absent at `/opt/google/chrome/chrome`.
+1. **Obtain the owner-approved connection path and scope.** The host owner must authorize the account, SSH route/alias, and read-only inspection. Use the owner's existing credential mechanism outside chat; do not request, paste, or commit SSH keys, passwords, tokens, or MFA codes. Confirm the target is the intended Hetzner host and that `gdilk.ceyteq.online` is in scope. No connection is authorized yet.
 
-## What remains for Codex after authorized access
+2. **Run the read-only host preflight.** From an approved server session and reviewed repository checkout, run:
 
-Do not connect to or modify the CEYTEQ server until the owner provides an approved access path and explicit scope. Never request or put passwords, tokens, SSH keys, service-role keys, or MFA codes in chat or repository files.
+   ```bash
+   ./deploy/scripts/server-readonly-preflight.sh
+   ```
 
-1. **Authorized connection and read-only host preflight.** From an owner-approved checkout on the existing server, run `deploy/scripts/server-readonly-preflight.sh`. Confirm host identity, current site/runtime, Docker/Compose, resources, occupied ports/networks, outbound GitHub/GHCR access, TLS/DNS, proxy ownership/include mechanism, backups/monitoring, and a non-disruptive rollback. The preflight no longer probes Supabase; the public-only app has no backend connection. Record only sanitized evidence. Stop if any collision or owner boundary is unclear.
-2. **Install the isolated public-only app.** After the host owner approves paths, project/network names, and ports, install the reviewed release into a separate GDI Compose project. Keep the protected deployment env file owner-only (`0600`), `GDI_PUBLIC_SITE_ONLY=true`, all sensitive flags false, and Supabase URL/key absent or blank. Compose uses that file for interpolation only and does not pass it into application containers. Use the existing repository/Dockerfile/Compose package; do not create a static copy or alter other CEYTEQ workloads. Review `deploy/README.md` for the staging bootstrap, protected env, and image release procedure.
-3. **Verify on the approved host before cutover.** Validate Compose/image startup and `/api/health/live`, public routes/assets, protected-route redirects, JSON 404s for non-health APIs, no Supabase traffic/configuration, HTTPS/TLS, logs, resource use, and the exact app/proxy rollback. Browser/mobile checks should run on a browser-capable environment. Do not install a new or duplicate Nginx `server_name`; use an isolated include approved by the current proxy owner and verify `nginx -t` before any owner-approved reload.
-4. **Final approved deployment.** Present host verification and content/security review to the CEYTEQ and GDI owners. Proceed with public exposure/cutover only after explicit approval and a documented rollback. This branch is pushed but not merged; `.github/workflows/deploy.yml` is intentionally manual and main-only. Do not bypass that policy: if using the GitHub workflow, normal review/merge to `main` and protected Environment approvals are required. No merge was performed in this task.
+   Review host identity, OS/architecture (`linux/amd64` is the current image target), Docker/Compose availability, capacity, occupied ports, existing services/proxy ownership, outbound GHCR access, DNS, and current TLS. This script is read-only; do not install packages, stop services, reload the proxy, or change DNS/firewall. Record only sanitized results. Stop if the host, proxy owner, or any resource/port collision is unclear.
 
-## Separate backend/security track — stays restricted
+3. **Agree the isolated GDI host allocation.** The Academy-only Compose defaults are project `gdi-academy-public`, network `gdi_academy_public_internal`, and loopback port `127.0.0.1:13000`. Confirm these do not collide with existing workloads and have explicit host-owner approval before creating the GDI deployment directory or containers. Do not use the other Compose profiles; this release is Academy only.
 
-A public Academy release does not require Supabase staging. Before any database/Auth/Storage/Edge Function remediation or enabling a sensitive feature, the owners must separately provide an isolated Supabase project with synthetic data/fake mail sink, reconcile hosted schema/migrations, complete RLS/storage/function tests, verify backup/restore, and approve the change. Existing open concerns include public Storage buckets/policies, broad library/class access, role-change controls, stale Auth redirects, Realtime detail reporting `db_connected=false` and `replication_connected=false`, and deployed Edge Function body/runtime verification. Do not infer those are resolved by the public-only app work.
+4. **Create the protected production configuration only after approval.** Use `deploy/env/production.env.example` as the template for `/opt/gdi-ecosystem/shared/production.env`; keep the parent directory mode `0700`, the file mode `0600`, `GDI_PUBLIC_SITE_ONLY=true`, every sensitive feature flag `false`, and both Supabase values empty. Do not add credentials. `deploy/scripts/install.sh` initializes staging only; it does not create production configuration. Validate the production file with `deploy/scripts/validate-env.sh` and inspect the resolved Compose config before starting anything.
 
-## Deployment limits and evidence
+5. **Resolve release publication before host installation.** Commit `d1ba2ff` is on the active Arena branch, not `main`; this session has not published or verified a GHCR image for it. The existing deployment workflow is manual and main-only; it also requires the dedicated `gdi-deploy` runner, protected production Environment/reviewer configuration, and `GDI_PRODUCTION_RELEASE_ENABLED=true`. Do not merge or dispatch production under the current approval boundary. Before installation, the owner must separately authorize an approved way to publish this exact reviewed commit as an immutable GHCR image (or explicitly revise the promotion/merge restriction). Do not build or pull an unreviewed `latest` tag.
 
-- No authorized SSH/server session, host preflight, Docker image build/runtime, GHCR publish/pull, TLS/proxy cutover, GitHub Actions deploy, rollback rehearsal, or final owner approval was performed here.
-- The deploy workflow publishes Academy only, from `main`, through a dedicated `gdi-deploy` self-hosted runner, with protected staging/production Environments. Runner, package, and environment permissions have not been verified. Production also fails closed unless the protected release flag and reviewer approval are configured.
-- Final `npm audit --audit-level=high` reported 0 vulnerabilities. No current-branch GitHub Actions run is claimed.
+6. **Run deployment preflight after configuration and image publication are approved.** From the approved host checkout, run:
 
-**Handover conclusion:** repository checks available in this workspace are complete. Browser-rendered visual/mobile/accessibility QA, an actual Docker image/Compose run, and current-branch Actions verification remain unverified. The remaining operational release work—owner-authorized server connection, installation, on-host verification, and final approved deployment—requires explicit authorization and must pass its gates. Production remains **NO-GO** until then.
+   ```bash
+   GDI_DEPLOY_ROOT=/opt/gdi-ecosystem \
+   GDI_DEPLOY_REPO="$PWD" \
+   ./deploy/scripts/preflight.sh production
+   ```
+
+   Continue only if protected-file validation and `docker compose config --quiet` pass and the host inventory still shows no conflict. This is a preflight, not authorization to deploy.
+
+7. **Deploy only on a separate explicit production go-ahead.** Use the owner-approved publication path and the exact immutable production tag for commit `d1ba2ff`; the deployment wrapper is `./deploy/scripts/update.sh production <production-commit-run-attempt-tag>`. It pulls and updates only the `academy` service and waits for its health check. Do not run `docker compose down`, prune Docker resources, or modify other services. If health fails, follow the documented target-specific rollback procedure with the exact previously healthy tag; retain logs and resources for diagnosis.
+
+8. **Verify the site and proxy with the host owner before public cutover.** Check Academy `/api/health/live`, public routes/assets, protected-route redirects, and JSON 404 responses for non-health APIs. Confirm no Supabase configuration/traffic is enabled. The site-specific Nginx template is `deploy/nginx/gdi-academy-ceyteq.conf.template`; do not install it, edit shared proxy configuration, reload Nginx, or change DNS/TLS unless the CEYTEQ proxy/domain owner explicitly approves that exact action. Verify the existing certificate and HTTPS redirect first. Record a rollback path before any owner-authorized cutover.
+
+## Approval gates still outstanding
+
+- Owner-approved server connection and read-only host inspection.
+- Confirmation of host capacity, port 13000, project/network names, proxy ownership, DNS/TLS, and rollback plan.
+- A sanctioned immutable image-publication path for the exact reviewed `d1ba2ff` release; current GitHub workflow is main-only and this session has not published or verified an image.
+- Explicit owner approval for production installation and, separately, any proxy or DNS/TLS cutover.
+
+Until these gates are satisfied, keep the running preview available for review and leave the Hetzner host, CEYTEQ OS/services, proxy, DNS, firewall, Supabase, and production environment unchanged.
