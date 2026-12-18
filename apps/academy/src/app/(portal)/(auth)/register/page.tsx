@@ -7,6 +7,7 @@ import { CheckCircle2, QrCode, Smartphone, UserPlus } from "lucide-react";
 import { isSupabaseConfigured, type Course } from "@gdi/supabase";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { Badge } from "@gdi/ui";
+import { courseSelfEnrollmentEnabled, studentRegistrationEnabled } from "@/lib/features";
 
 function RegisterFormInner() {
   const router = useRouter();
@@ -21,13 +22,10 @@ function RegisterFormInner() {
   const [selectedCourseId, setSelectedCourseId] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [successInfo, setSuccessInfo] = useState<{
-    studentCode: string;
-    emailConfirmationRequired: boolean;
-  } | null>(null);
+  const [successInfo, setSuccessInfo] = useState(false);
 
   useEffect(() => {
-    if (!isSupabaseConfigured()) return;
+    if (!isSupabaseConfigured() || !courseSelfEnrollmentEnabled) return;
     const supabase = createBrowserSupabaseClient();
     supabase
       .from("courses")
@@ -66,49 +64,38 @@ function RegisterFormInner() {
       });
 
       if (signUpError) {
-        setError(signUpError.message);
+        setError("Registration could not be completed. Check the information or retry shortly.");
         return;
       }
 
       if (data.session && data.user) {
-        const { data: studentRow } = await supabase
+        const { data: studentRow, error: studentLookupError } = await supabase
           .from("students")
-          .select("*")
+          .select("id")
           .eq("profile_id", data.user.id)
           .maybeSingle();
 
-        if (studentRow && selectedCourseId) {
-          await supabase.from("enrollments").insert({
-            student_id: studentRow.id,
-            course_id: selectedCourseId,
-            status: "active",
-          });
+        if (studentLookupError || !studentRow) {
+          setError("Your account was created, but the student profile is not ready. Sign in later or contact support.");
+          return;
         }
 
-        if (studentRow) {
-          void supabase.functions.invoke("generate-student-qr", {
-            body: { student_id: studentRow.id },
+        if (selectedCourseId && courseSelfEnrollmentEnabled) {
+          const { error: enrollmentError } = await supabase.rpc("enroll_current_student", {
+            p_course_id: selectedCourseId,
           });
-          void supabase.functions.invoke("send-registration-email", {
-            body: {
-              email: email.trim(),
-              full_name: fullName.trim(),
-              student_code: studentRow.student_id_number,
-              qr_code: studentRow.qr_code,
-            },
-          });
+          if (enrollmentError) {
+            setError("Your account was created, but course interest could not be recorded. Contact Admissions before retrying.");
+            return;
+          }
         }
-
         router.push("/student");
         return;
       }
 
-      setSuccessInfo({
-        studentCode: "Generated automatically upon verification",
-        emailConfirmationRequired: true,
-      });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed.");
+      setSuccessInfo(true);
+    } catch {
+      setError("Registration could not be completed. Retry shortly or contact support.");
     } finally {
       setLoading(false);
     }
@@ -122,9 +109,7 @@ function RegisterFormInner() {
           Registration Submitted
         </h2>
         <p className="font-body text-sm leading-relaxed text-steel">
-          Please check <strong>{email}</strong> to confirm your email address,
-          then sign in to access your QR Student ID and Mobile Companion App
-          download.
+          Please check <strong>{email}</strong> to confirm your email address. Your admission is reviewed by Academy staff; QR passes and course access are available only after approval.
         </p>
         <Link href="/login" className="btn-gem-blue">
           Proceed to Sign In
@@ -158,7 +143,7 @@ function RegisterFormInner() {
             required
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="+94 77 123 4567"
+            placeholder="Enter phone number"
             className="w-full rounded-xl border border-sapphire/20 bg-white px-3.5 py-2.5 font-body text-sm text-nearblack placeholder-steel/60 focus:border-sapphire focus:outline-none"
           />
         </div>
@@ -179,13 +164,15 @@ function RegisterFormInner() {
           />
         </div>
         <div>
-          <label className="mb-1.5 block font-body text-xs font-bold uppercase tracking-wider text-nearblack">
-            Password (min 6 chars)
+          <label htmlFor="registration-password" className="mb-1.5 block font-body text-xs font-bold uppercase tracking-wider text-nearblack">
+            Password (12+ characters)
           </label>
           <input
+            id="registration-password"
             type="password"
+            autoComplete="new-password"
             required
-            minLength={6}
+            minLength={12}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
@@ -194,30 +181,35 @@ function RegisterFormInner() {
         </div>
       </div>
 
-      <div>
-        <label className="mb-1.5 block font-body text-xs font-bold uppercase tracking-wider text-nearblack">
-          Preferred Course Track (Optional)
-        </label>
-        <select
-          value={selectedCourseId}
-          onChange={(e) => setSelectedCourseId(e.target.value)}
-          className="w-full rounded-xl border border-ash-mid bg-[#ECEEF3] px-3.5 py-2.5 font-body text-sm text-nearblack focus:border-sapphire focus:outline-none"
-        >
-          <option value="">Select a course to enroll immediately…</option>
-          {courses.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.title} ({c.duration || c.category})
-            </option>
-          ))}
-        </select>
-      </div>
+      {courseSelfEnrollmentEnabled ? (
+        <div>
+          <label className="mb-1.5 block font-body text-xs font-bold uppercase tracking-wider text-nearblack">
+            Preferred Course Track (Optional)
+          </label>
+          <select
+            value={selectedCourseId}
+            onChange={(e) => setSelectedCourseId(e.target.value)}
+            className="w-full rounded-xl border border-ash-mid bg-[#ECEEF3] px-3.5 py-2.5 font-body text-sm text-nearblack focus:border-sapphire focus:outline-none"
+          >
+            <option value="">Select a course for pending review…</option>
+            {courses.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.title} ({c.duration || c.category})
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : (
+        <p role="status" className="rounded-xl border border-amber-500/30 bg-amber-50 p-3.5 font-body text-xs text-amber-900">
+          Course selection is paused while enrollment safeguards are verified. Admissions can help you choose a course.
+        </p>
+      )}
 
       {error ? (
-        <div className="rounded-xl border border-cherry/30 bg-cherry/10 p-3.5 font-body text-xs font-semibold text-cherry">
+        <div role="alert" className="rounded-xl border border-cherry/30 bg-cherry/10 p-3.5 font-body text-xs font-semibold text-cherry">
           {error}
         </div>
       ) : null}
-
       <button type="submit" disabled={loading} className="btn-gem-red w-full">
         <UserPlus className="h-4 w-4" />
         <span>
@@ -247,26 +239,24 @@ export default function RegisterPage() {
         <div className="space-y-6 lg:col-span-5">
           <div className="gem-card space-y-5 p-7 text-center">
             <img
-              src="/images/gdi-logo.png"
+              src="/images/gdi-logo.webp"
               alt="GDI — International Academy of Gem and Jewellery"
               className="mx-auto h-36 w-auto object-contain drop-shadow-[0_12px_24px_rgba(13,62,138,0.2)]"
             />
-            <Badge tone="cherry">2026–2027 Student Onboarding</Badge>
+            <Badge tone="cherry">Admissions Information</Badge>
             <h1 className="font-display text-2xl font-black text-nearblack sm:text-3xl">
               Join Sri Lanka&apos;s International Gem &amp; Jewellery Academy
             </h1>
             <p className="font-body text-sm leading-relaxed text-steel">
-              Receive your personal{" "}
-              <strong className="text-nearblack">GDI Student ID</strong>,{" "}
-              <strong className="text-nearblack">QR Attendance Pass</strong>, and{" "}
-              <strong className="text-nearblack">Mobile Companion App</strong>{" "}
-              immediately upon registration.
+              Student accounts, QR passes and companion-app access are subject to
+              identity verification and approval. Online registration is only
+              available when the secure application workflow is enabled.
             </p>
           </div>
 
           <div className="overflow-hidden rounded-2xl border-2 border-white shadow-card">
             <img
-              src="/images/hero-students-lab.jpg"
+              src="/images/hero-students-lab.webp"
               alt="GDI Gemology Lab Students"
               className="aspect-[16/10] w-full object-cover"
             />
@@ -276,28 +266,44 @@ export default function RegisterPage() {
             <div className="flex items-center gap-3 rounded-xl border border-sapphire/15 bg-white p-3.5 shadow-sm">
               <QrCode className="h-6 w-6 shrink-0 text-sapphire" />
               <p className="font-body text-xs font-medium text-steel">
-                Instant QR Code pass for microscope &amp; cutting labs.
+                QR passes follow admission approval and verified private-access controls.
               </p>
             </div>
             <div className="flex items-center gap-3 rounded-xl border border-sapphire/15 bg-white p-3.5 shadow-sm">
               <Smartphone className="h-6 w-6 shrink-0 text-cherry" />
               <p className="font-body text-xs font-medium text-steel">
-                Direct GDI Mobile Companion APK access.
+                Mobile-app details are shared after admission approval.
               </p>
             </div>
           </div>
         </div>
 
         <div className="lg:col-span-7">
-          <Suspense
-            fallback={
-              <div className="gem-card p-8 text-center font-body text-sm text-steel">
-                Loading registration form…
-              </div>
-            }
-          >
-            <RegisterFormInner />
-          </Suspense>
+          {studentRegistrationEnabled ? (
+            <Suspense
+              fallback={
+                <div className="gem-card p-8 text-center font-body text-sm text-steel">
+                  Loading registration form…
+                </div>
+              }
+            >
+              <RegisterFormInner />
+            </Suspense>
+          ) : (
+            <div className="gem-card space-y-5 p-8 text-center">
+              <h2 className="font-display text-xl font-bold text-nearblack">
+                Online registration is temporarily unavailable
+              </h2>
+              <p className="font-body text-sm leading-relaxed text-steel">
+                Student registration is paused while account, course-enrollment
+                and email safeguards are being verified. No account will be
+                created from this page.
+              </p>
+              <Link href="/#contact" className="btn-gem-blue">
+                View published contact information
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </div>

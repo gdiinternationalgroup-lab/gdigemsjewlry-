@@ -4,7 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogIn } from "lucide-react";
+import { AdmissionsLink } from "@/components/AdmissionsLink";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
+import { safeLocalRedirect } from "@gdi/supabase";
 import { Badge } from "@gdi/ui";
 
 export default function LoginPage() {
@@ -27,14 +29,14 @@ export default function LoginPage() {
       });
 
       if (signInError) {
-        setError(signInError.message);
+        setError("Unable to sign in. Check your details or retry shortly.");
         return;
       }
 
-      router.push("/student");
+      router.replace(safeLocalRedirect(new URLSearchParams(window.location.search).get("next"), "/student"));
       router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to sign in.");
+    } catch {
+      setError("Unable to sign in. Check your details or retry shortly.");
     } finally {
       setLoading(false);
     }
@@ -45,7 +47,7 @@ export default function LoginPage() {
       <div className="mx-auto max-w-md space-y-6 px-6">
         <div className="space-y-3 text-center">
           <img
-            src="/images/gdi-logo.png"
+            src="/images/gdi-logo.webp"
             alt="GDI — International Academy of Gem and Jewellery"
             className="mx-auto h-36 w-auto object-contain drop-shadow-[0_12px_24px_rgba(13,62,138,0.2)]"
           />
@@ -88,6 +90,8 @@ export default function LoginPage() {
             />
           </div>
 
+          <p className="text-right text-xs"><Link href="/forgot-password" className="font-semibold text-sapphire hover:underline">Forgot password?</Link></p>
+
           {error ? (
             <div className="rounded-xl border border-cherry/30 bg-cherry/10 p-3.5 font-body text-xs font-semibold text-cherry">
               {error}
@@ -105,12 +109,9 @@ export default function LoginPage() {
 
           <p className="text-center font-body text-xs text-steel">
             New to GDI Academy?{" "}
-            <Link
-              href="/register"
-              className="font-bold text-cherry hover:underline"
-            >
+            <AdmissionsLink className="font-bold text-cherry hover:underline">
               Create a Student Account →
-            </Link>
+            </AdmissionsLink>
           </p>
         </form>
       </div>

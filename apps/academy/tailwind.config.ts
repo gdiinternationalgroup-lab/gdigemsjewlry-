@@ -31,9 +31,15 @@ const config: Config = {
         navy: "#232832",
         royalNavy: "#0A1428",
         nearblack: "#161922",
+        champagne: {
+          DEFAULT: "#C8A866",
+          light: "#E7D5A7",
+          deep: "#8A6B31",
+        },
       },
       fontFamily: {
         cinzel: ['"Cinzel"', "Georgia", "serif"],
+        editorial: ["Iowan Old Style", "Baskerville", "Palatino Linotype", "Georgia", "serif"],
         display: [
           '"Plus Jakarta Sans Variable"',
           '"Plus Jakarta Sans"',

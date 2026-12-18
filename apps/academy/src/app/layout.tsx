@@ -2,11 +2,25 @@ import type { Metadata } from "next";
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/inter";
 import "./globals.css";
+import "./academy-premium.css";
+import { SavedCoursesProvider } from "@/components/SavedCoursesProvider";
 
 export const metadata: Metadata = {
-  title: "GDI — International Academy of Gem and Jewellery | Sri Lanka",
+  metadataBase: new URL("https://gdilk.ceyteq.online"),
+  title: {
+    default: "GDI International Academy of Gem & Jewellery",
+    template: "%s | GDI Academy",
+  },
   description:
-    "From certification to mastery — the world's premier gem academy, analytical laboratory service hub, and 360° certified Sri Lankan gem shop.",
+    "Explore GDI Academy public information and twelve proposed gem and jewellery course outlines, prepared for private academic review.",
+  openGraph: {
+    type: "website",
+    siteName: "GDI International Academy of Gem & Jewellery",
+    title: "GDI International Academy of Gem & Jewellery",
+    description:
+      "Explore proposed gemmology and jewellery learning outlines from the GDI course guide.",
+    images: ["/images/hero-sapphire-arrangement.webp"],
+  },
 };
 
 export default function RootLayout({
@@ -15,21 +29,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" data-scroll-behavior="smooth">
       <body className="min-h-screen bg-[#F5F7FA] font-body text-nearblack antialiased">
-        {children}
+        <SavedCoursesProvider>{children}</SavedCoursesProvider>
       </body>
     </html>
   );

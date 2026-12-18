@@ -4,24 +4,28 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Download, GraduationCap, QrCode, Smartphone } from "lucide-react";
 import { useSupabaseAuth } from "@gdi/auth";
-import type { Course, Enrollment, Student } from "@gdi/supabase";
+import { getSafeHttpsUrl, type Course, type Enrollment, type Student } from "@gdi/supabase";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { Badge, StatCard } from "@gdi/ui";
+import { studentQrEnabled } from "@/lib/features";
 
 interface EnrollmentWithCourse extends Enrollment {
   courses: Course | null;
 }
 
+type StudentOverviewRecord = Pick<
+  Student,
+  "id" | "profile_id" | "student_id_number" | "status" | "enrolled_at"
+>;
+
 export default function StudentOverviewPage() {
   const { user } = useSupabaseAuth();
-  const [student, setStudent] = useState<Student | null>(null);
+  const [student, setStudent] = useState<StudentOverviewRecord | null>(null);
   const [enrollments, setEnrollments] = useState<EnrollmentWithCourse[]>([]);
   const [attendanceCount, setAttendanceCount] = useState(0);
   const [voucherCount, setVoucherCount] = useState(0);
 
-  const apkUrl =
-    process.env.NEXT_PUBLIC_COMPANION_APK_URL ||
-    "https://arrfwadhuzzpqveuqyvw.supabase.co/storage/v1/object/public/library-content/gdi-companion-latest.apk";
+  const apkUrl = getSafeHttpsUrl(process.env.NEXT_PUBLIC_COMPANION_APK_URL);
 
   useEffect(() => {
     if (!user) return;
@@ -30,7 +34,7 @@ export default function StudentOverviewPage() {
     async function load() {
       const { data: studentRow } = await supabase
         .from("students")
-        .select("*")
+        .select("id,profile_id,student_id_number,status,enrolled_at")
         .eq("profile_id", user!.id)
         .maybeSingle();
 
@@ -154,12 +158,18 @@ export default function StudentOverviewPage() {
               </h3>
             </div>
             <p className="font-body text-xs leading-relaxed text-steel">
-              Present your QR code at the GDI reception or microscope lab
-              scanner to log daily attendance and unlock milestone vouchers.
+              Once secure passes are available, present yours at GDI reception
+              or the microscope lab scanner to record attendance.
             </p>
-            <Link href="/student/qr" className="btn-gem-blue !px-5 !py-2.5 !text-xs">
-              View &amp; Download QR Pass →
-            </Link>
+            {studentQrEnabled ? (
+              <Link href="/student/qr" className="btn-gem-blue !px-5 !py-2.5 !text-xs">
+                View &amp; Download QR Pass →
+              </Link>
+            ) : (
+              <p role="status" className="rounded-xl border border-amber-500/30 bg-amber-50 p-3 font-body text-xs text-amber-900">
+                QR passes are temporarily paused while private access controls are verified.
+              </p>
+            )}
           </div>
 
           <div className="gem-card space-y-4 p-6">
@@ -173,15 +183,19 @@ export default function StudentOverviewPage() {
               Install the Android Companion App to carry your offline QR pass,
               class alerts, and live GDI announcements.
             </p>
-            <a
-              href={apkUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-gem-red !px-5 !py-2.5 !text-xs"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>Download Companion APK</span>
-            </a>
+            {apkUrl ? (
+              <a
+                href={apkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-gem-red !px-5 !py-2.5 !text-xs"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Download Companion APK</span>
+              </a>
+            ) : (
+              <p className="text-xs text-steel">Companion app downloads are not configured for this environment.</p>
+            )}
           </div>
         </div>
       </div>

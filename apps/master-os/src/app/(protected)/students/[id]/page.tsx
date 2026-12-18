@@ -14,7 +14,16 @@ import type {
   Voucher,
 } from "@gdi/supabase";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
+import { parseAttendanceQrToken } from "@gdi/supabase/security";
 import { Badge } from "@gdi/ui";
+import { useSupabaseAuth } from "@gdi/auth";
+
+type StudentDossier = Pick<
+  Student,
+  "id" | "profile_id" | "student_id_number" | "status" | "enrolled_at"
+> & Partial<Pick<Student, "qr_code" | "qr_image_url">>;
+
+const studentQrEnabled = process.env.NEXT_PUBLIC_ENABLE_STUDENT_QR === "true";
 
 export default function StudentDetailPage({
   params,
@@ -22,7 +31,10 @@ export default function StudentDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const [student, setStudent] = useState<Student | null>(null);
+  const { profile: currentProfile } = useSupabaseAuth();
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionStatus, setActionStatus] = useState<string | null>(null);
+  const [student, setStudent] = useState<StudentDossier | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
   const [attendance, setAttendance] = useState<Attendance[]>([]);
@@ -35,13 +47,13 @@ export default function StudentDetailPage({
   useEffect(() => {
     const supabase = createBrowserSupabaseClient();
     async function load() {
-      const { data: stu } = await supabase
-        .from("students")
-        .select("*")
-        .eq("id", id)
-        .maybeSingle();
+      const studentQuery = studentQrEnabled
+        ? supabase.from("students").select("id,profile_id,student_id_number,status,enrolled_at,qr_code,qr_image_url")
+        : supabase.from("students").select("id,profile_id,student_id_number,status,enrolled_at");
+      const { data: stu } = await studentQuery.eq("id", id).maybeSingle();
+      const studentRecord = stu as StudentDossier | null;
 
-      setStudent(stu ?? null);
+      setStudent(studentRecord);
 
       if (stu) {
         const [profRes, enrRes, attRes, vchRes, crsRes] = await Promise.all([
@@ -79,16 +91,36 @@ export default function StudentDetailPage({
   }, [id]);
 
   async function handleRegenerateQr() {
-    if (!student) return;
+    if (!studentQrEnabled) {
+      setActionError("QR issuance is paused until private storage and the deployed function are verified.");
+      return;
+    }
+    if (!student || currentProfile?.role !== "admin") {
+      setActionError("Only administrators may approve a student and issue a pass.");
+      return;
+    }
+    if (student.status !== "pending" && student.status !== "active") {
+      setActionError("Only pending or active students may receive a pass.");
+      return;
+    }
+    setActionError(null);
     setSyncing(true);
     try {
       const supabase = createBrowserSupabaseClient();
-      const { data } = await supabase.functions.invoke("generate-student-qr", {
-        body: { student_id: student.id, approve: true },
+      const { data, error } = await supabase.functions.invoke("generate-student-qr", {
+        body: { student_id: student.id, approve: student.status === "pending" },
       });
-      if (data?.student) {
-        setStudent(data.student as Student);
+      if (error || !data?.qr_code || !parseAttendanceQrToken(data.qr_code)) {
+        throw new Error("QR pass could not be generated.");
       }
+      setStudent({
+        ...student,
+        qr_code: data.qr_code,
+        qr_image_url: data.qr_image_url ?? null,
+        status: "active",
+      });
+    } catch {
+      setActionError("The secure student pass could not be issued. Verify the staged function and migration.");
     } finally {
       setSyncing(false);
     }
@@ -96,21 +128,31 @@ export default function StudentDetailPage({
 
   async function handleIssueVoucher(e: React.FormEvent) {
     e.preventDefault();
-    if (!student) return;
-    const supabase = createBrowserSupabaseClient();
-    const code = `VCH-${student.student_id_number}-${Math.floor(100 + Math.random() * 900)}`;
-    const { data } = await supabase
-      .from("vouchers")
-      .insert({
-        student_id: student.id,
-        code,
-        value: Number(voucherValue) || 5000,
-      })
-      .select("*")
-      .single();
+    if (!student || currentProfile?.role !== "admin") {
+      setActionError("Only administrators may issue student vouchers.");
+      return;
+    }
+    const value = Number(voucherValue);
+    if (!Number.isFinite(value) || value < 500 || value % 500 !== 0) {
+      setActionError("Enter a valid voucher value in LKR 500 increments.");
+      return;
+    }
 
-    if (data) {
-      setVouchers((prev) => [data, ...prev]);
+    setActionError(null);
+    setActionStatus(null);
+    const supabase = createBrowserSupabaseClient();
+    const code = `GDI-VCH-${crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase()}`;
+    try {
+      const { data, error } = await supabase
+        .from("vouchers")
+        .insert({ student_id: student.id, code, value })
+        .select("*")
+        .single();
+      if (error || !data) throw error ?? new Error("voucher_insert_failed");
+      setVouchers((previous) => [data, ...previous]);
+      setActionStatus(`Issued voucher ${code} (LKR ${value.toLocaleString()}).`);
+    } catch {
+      setActionError("Voucher could not be issued. Confirm administrator access and retry.");
     }
   }
 
@@ -136,8 +178,9 @@ export default function StudentDetailPage({
     );
   }
 
-  const qrPayload =
-    student.qr_code ?? `gdi://attendance/${student.student_id_number}`;
+  const qrPayload = student.qr_code && parseAttendanceQrToken(student.qr_code)
+    ? student.qr_code
+    : null;
 
   return (
     <div className="space-y-6">
@@ -147,6 +190,9 @@ export default function StudentDetailPage({
       >
         <ArrowLeft className="h-3.5 w-3.5" /> Back to Students Directory
       </Link>
+
+      {actionError ? <p role="alert" className="rounded-xl border border-cherry/30 bg-cherry/10 p-4 text-xs font-semibold text-cherry">{actionError}</p> : null}
+      {actionStatus ? <p role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-50 p-4 text-xs font-semibold text-emerald-700">{actionStatus}</p> : null}
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="gem-card p-6 text-center lg:col-span-5">
@@ -164,31 +210,40 @@ export default function StudentDetailPage({
           </p>
 
           <div className="mx-auto mt-5 inline-block rounded-2xl border border-ash-mid bg-white p-4 shadow-card">
-            <QRCodeSVG
-              value={qrPayload}
-              size={160}
-              level="M"
-              fgColor="#0A1428"
-            />
+            {studentQrEnabled && qrPayload ? (
+              <QRCodeSVG value={qrPayload} size={160} level="M" fgColor="#0A1428" />
+            ) : (
+              <p className="max-w-48 text-xs text-steel">
+                {studentQrEnabled
+                  ? "A secure pass must be generated."
+                  : "QR display and issuance are paused until private storage is verified."}
+              </p>
+            )}
           </div>
 
-          {student.qr_image_url ? (
+          {studentQrEnabled && student.qr_image_url ? (
             <p className="mt-2 truncate font-body text-[11px] font-semibold text-emerald-700">
-              Cloud QR stored in student-qrs
+              Private QR asset is configured
             </p>
           ) : null}
 
-          <button
-            type="button"
-            disabled={syncing}
-            onClick={handleRegenerateQr}
-            className="btn-gem-blue mt-4 !px-5 !py-2.5 !text-xs"
-          >
-            <RefreshCw
-              className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`}
-            />
-            <span>Approve &amp; Sync QR</span>
-          </button>
+          {studentQrEnabled ? (
+            <button
+              type="button"
+              disabled={
+                syncing
+                || currentProfile?.role !== "admin"
+                || (student.status !== "pending" && student.status !== "active")
+              }
+              onClick={handleRegenerateQr}
+              className="btn-gem-blue mt-4 !px-5 !py-2.5 !text-xs disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`}
+              />
+              <span>{student.status === "pending" ? "Approve & Issue QR" : "Refresh QR"}</span>
+            </button>
+          ) : null}
         </div>
 
         <div className="space-y-6 lg:col-span-7">
@@ -254,10 +309,11 @@ export default function StudentDetailPage({
               <Ticket className="h-4 w-4" /> Student Vouchers ({vouchers.length})
             </h2>
 
-            <form
-              onSubmit={handleIssueVoucher}
-              className="mt-3 flex items-center gap-2"
-            >
+            {currentProfile?.role === "admin" ? (
+              <form
+                onSubmit={handleIssueVoucher}
+                className="mt-3 flex items-center gap-2"
+              >
               <input
                 type="number"
                 min={500}
@@ -266,10 +322,13 @@ export default function StudentDetailPage({
                 onChange={(e) => setVoucherValue(e.target.value)}
                 className="w-36 rounded-lg border border-ash-mid bg-white px-3 py-2 font-body text-xs text-nearblack focus:border-sapphire focus:outline-none"
               />
-              <button type="submit" className="btn-gem-red !px-4 !py-2 !text-xs">
-                Issue LKR Voucher
-              </button>
-            </form>
+                <button type="submit" className="btn-gem-red !px-4 !py-2 !text-xs">
+                  Issue LKR Voucher
+                </button>
+              </form>
+            ) : (
+              <p role="status" className="mt-3 text-xs text-steel">Voucher issuance is limited to administrators.</p>
+            )}
 
             {vouchers.length > 0 ? (
               <ul className="mt-3 space-y-1.5 font-body text-xs">

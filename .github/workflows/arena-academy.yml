@@ -1,0 +1,31 @@
+name: Arena Academy checks
+on:
+  push:
+    branches: ['arena/91e3e384-gdigemsjewlry']
+permissions:
+  contents: read
+concurrency:
+  group: arena-academy-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  academy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GDI_PUBLIC_SITE_ONLY: 'true'
+      NEXT_PUBLIC_SUPABASE_URL: ''
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ''
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ''
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:academy
+      - run: npx --no-install vitest run apps/academy/src/lib/courses.test.ts apps/academy/src/lib/saved-course-storage.test.ts
+      - run: npx --no-install playwright test --workers=2 --grep 'Arena catalogue|course catalogue|course bookmarks|course detail|public-only server|mobile navigation|Academy homepage|Academy public information'
+      - run: echo "Public Academy checks passed for $GITHUB_SHA. No deployment." >> "$GITHUB_STEP_SUMMARY"

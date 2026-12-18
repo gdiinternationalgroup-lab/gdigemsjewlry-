@@ -36,13 +36,13 @@ const NAV_LINKS: NavLinkItem[] = [
     href: "/academy/students",
     label: "Students & Approvals",
     icon: Users,
-    roles: MASTER_OS_MODULE_ROLES.academy,
+    roles: MASTER_OS_MODULE_ROLES.students,
   },
   {
     href: "/academy/attendance",
     label: "QR Scanner & Vouchers",
     icon: QrCode,
-    roles: MASTER_OS_MODULE_ROLES.academy,
+    roles: MASTER_OS_MODULE_ROLES.attendance,
   },
   {
     href: "/academy/courses",
@@ -54,13 +54,13 @@ const NAV_LINKS: NavLinkItem[] = [
     href: "/academy/online-classes",
     label: "Online Classes",
     icon: Video,
-    roles: MASTER_OS_MODULE_ROLES.academy,
+    roles: MASTER_OS_MODULE_ROLES.onlineClasses,
   },
   {
     href: "/academy/library",
     label: "Library Vault",
     icon: BookOpen,
-    roles: MASTER_OS_MODULE_ROLES.academy,
+    roles: MASTER_OS_MODULE_ROLES.library,
   },
   {
     href: "/academy/jobs",
@@ -90,7 +90,7 @@ export function MasterOsShell({ children }: { children: React.ReactNode }) {
   const role = profile?.role;
   const visibleLinks = role
     ? NAV_LINKS.filter((item) => item.roles.includes(role))
-    : NAV_LINKS;
+    : [];
 
   return (
     <div className="flex flex-1 flex-col lg:flex-row">

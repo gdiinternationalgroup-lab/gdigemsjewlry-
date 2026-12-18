@@ -9,47 +9,13 @@ import {
   type UserRole,
 } from "@gdi/supabase";
 
-export const ROLE_LABELS: Record<UserRole, string> = {
-  student: "Academy Student",
-  teacher: "Faculty / Gemologist",
-  client: "Service Hub Client",
-  customer: "Online Shop Customer",
-  employee_hr_finance: "HR & Finance",
-  employee_marketing: "Marketing & Sales",
-  admin: "Master OS Administrator",
-};
-
-export const ALL_USER_ROLES: UserRole[] = [
-  "student",
-  "teacher",
-  "client",
-  "customer",
-  "employee_hr_finance",
-  "employee_marketing",
-  "admin",
-];
-
-export const MASTER_OS_STAFF_ROLES: UserRole[] = [
-  "admin",
-  "teacher",
-  "employee_hr_finance",
-  "employee_marketing",
-];
-
-export const MASTER_OS_MODULE_ROLES: Record<
-  "dashboard" | "academy" | "feedback" | "employees",
-  UserRole[]
-> = {
-  dashboard: MASTER_OS_STAFF_ROLES,
-  academy: ["admin", "teacher", "employee_hr_finance"],
-  feedback: ["admin", "employee_marketing"],
-  employees: ["admin", "employee_hr_finance"],
-};
-
-export function canAccessMasterOs(role?: UserRole | null): boolean {
-  if (!role) return false;
-  return MASTER_OS_STAFF_ROLES.includes(role);
-}
+export {
+  ALL_USER_ROLES,
+  canAccessMasterOs,
+  MASTER_OS_MODULE_ROLES,
+  MASTER_OS_STAFF_ROLES,
+  ROLE_LABELS,
+} from "./roles";
 
 export interface AuthState {
   user: User | null;
@@ -120,7 +86,8 @@ export function useSupabaseAuth(): AuthState {
   const signOut = useCallback(async () => {
     if (!isSupabaseConfigured()) return;
     const supabase = createBrowserSupabaseClient();
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
     setState({ user: null, profile: null, loading: false });
   }, []);
 

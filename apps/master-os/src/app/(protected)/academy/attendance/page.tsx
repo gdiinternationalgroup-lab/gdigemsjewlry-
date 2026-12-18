@@ -1,18 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, CameraOff, CheckCircle2, Gift, QrCode } from "lucide-react";
 import { useSupabaseAuth } from "@gdi/auth";
 import type { Attendance, Course, Student } from "@gdi/supabase";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { Badge, SectionHeader } from "@gdi/ui";
 
+type StudentOption = Pick<Student, "id" | "student_id_number" | "status">;
+const attendanceScannerEnabled = process.env.NEXT_PUBLIC_ENABLE_ATTENDANCE_SCANNER === "true";
+
 export default function MasterOsAttendancePage() {
-  const { user } = useSupabaseAuth();
+  const { profile } = useSupabaseAuth();
   const [qrInput, setQrInput] = useState("");
   const [selectedCourseId, setSelectedCourseId] = useState("");
   const [courses, setCourses] = useState<Course[]>([]);
-  const [students, setStudents] = useState<Student[]>([]);
+  const [students, setStudents] = useState<StudentOption[]>([]);
   const [recentScans, setRecentScans] = useState<Attendance[]>([]);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -24,7 +27,7 @@ export default function MasterOsAttendancePage() {
   const [voucherStudentId, setVoucherStudentId] = useState("");
   const [voucherAmount, setVoucherAmount] = useState("2500");
 
-  async function refreshData() {
+  const refreshData = useCallback(async () => {
     const supabase = createBrowserSupabaseClient();
     const [coursesRes, studentsRes, scansRes] = await Promise.all([
       supabase
@@ -33,7 +36,7 @@ export default function MasterOsAttendancePage() {
         .order("title", { ascending: true }),
       supabase
         .from("students")
-        .select("*")
+        .select("id,student_id_number,status")
         .order("enrolled_at", { ascending: false }),
       supabase
         .from("attendance")
@@ -42,10 +45,14 @@ export default function MasterOsAttendancePage() {
         .limit(12),
     ]);
 
+    if (coursesRes.error || studentsRes.error || scansRes.error) {
+      setErrorMessage("Attendance data could not be refreshed. Check staff access and retry.");
+      return;
+    }
     setCourses(coursesRes.data ?? []);
     setStudents(studentsRes.data ?? []);
     setRecentScans(scansRes.data ?? []);
-  }
+  }, []);
 
   useEffect(() => {
     void refreshData();
@@ -54,50 +61,47 @@ export default function MasterOsAttendancePage() {
         void scannerRef.current.stop().catch(() => undefined);
       }
     };
-  }, []);
+  }, [refreshData]);
 
-  async function recordScanByPayload(
-    rawCode: string,
-    method: "qr" | "manual" = "qr"
-  ) {
+  async function recordScanByPayload(rawCode: string) {
+    if (!attendanceScannerEnabled) {
+      setErrorMessage("Attendance scanning is paused until the protected database routine is installed and tested.");
+      return;
+    }
     const code = rawCode.trim();
     if (!code) return;
 
     setStatusMessage(null);
     setErrorMessage(null);
 
-    const supabase = createBrowserSupabaseClient();
-    const { data: student } = await supabase
-      .from("students")
-      .select("*")
-      .or(`qr_code.eq.${code},student_id_number.eq.${code}`)
-      .maybeSingle();
+    try {
+      const response = await fetch("/api/attendance/scan", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ qr_code: code, course_id: selectedCourseId || null }),
+      });
+      const result = (await response.json()) as { ok?: boolean; duplicate?: boolean; message?: string; error?: string };
+      if (!response.ok) {
+        setErrorMessage(result.error || "Attendance could not be recorded.");
+        return;
+      }
 
-    if (!student) {
-      setErrorMessage(`No student matched QR/code "${code}".`);
-      return;
+      setStatusMessage(result.message || (result.duplicate
+        ? "Attendance was already recorded for this course today."
+        : "Attendance recorded."));
+      setQrInput("");
+      await refreshData();
+    } catch {
+      setErrorMessage("Attendance service is temporarily unavailable.");
     }
-
-    const { error } = await supabase.from("attendance").insert({
-      student_id: student.id,
-      course_id: selectedCourseId || null,
-      scanned_by_teacher_id: user?.id ?? null,
-      method,
-    });
-
-    if (error) {
-      setErrorMessage(error.message);
-      return;
-    }
-
-    setStatusMessage(
-      `Recorded attendance for ${student.student_id_number}! (Every 5th scan automatically triggers a reward voucher.)`
-    );
-    setQrInput("");
-    await refreshData();
   }
 
   async function toggleWebcamScanner() {
+    if (!attendanceScannerEnabled) {
+      setErrorMessage("Webcam scanning is paused until the protected database routine is installed and tested.");
+      return;
+    }
     if (cameraActive) {
       if (scannerRef.current) {
         await scannerRef.current.stop().catch(() => undefined);
@@ -117,7 +121,7 @@ export default function MasterOsAttendancePage() {
         { facingMode: "environment" },
         { fps: 10, qrbox: { width: 220, height: 220 } },
         (decodedText) => {
-          void recordScanByPayload(decodedText, "qr");
+          void recordScanByPayload(decodedText);
         },
         () => undefined
       );
@@ -133,27 +137,33 @@ export default function MasterOsAttendancePage() {
 
   async function handleIssueVoucher(event: React.FormEvent) {
     event.preventDefault();
-    if (!voucherStudentId) return;
+    if (profile?.role !== "admin") {
+      setErrorMessage("Only an administrator may issue vouchers.");
+      return;
+    }
+    const value = Number(voucherAmount);
+    if (!voucherStudentId || !Number.isFinite(value) || value < 100) {
+      setErrorMessage("Select a student and enter a valid voucher amount of at least LKR 100.");
+      return;
+    }
 
+    setErrorMessage(null);
+    setStatusMessage(null);
     const supabase = createBrowserSupabaseClient();
-    const randomCode = `GDI-MERIT-${Math.random()
-      .toString(36)
-      .slice(2, 8)
-      .toUpperCase()}`;
-
-    const { error } = await supabase.from("vouchers").insert({
-      student_id: voucherStudentId,
-      code: randomCode,
-      value: Number(voucherAmount),
-      is_used: false,
-    });
-
-    if (error) {
-      setErrorMessage(error.message);
-    } else {
-      setStatusMessage(
-        `Issued voucher ${randomCode} (LKR ${Number(voucherAmount).toLocaleString()}).`
-      );
+    const voucherCode = `GDI-MERIT-${crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase()}`;
+    try {
+      const { error } = await supabase.from("vouchers").insert({
+        student_id: voucherStudentId,
+        code: voucherCode,
+        value,
+        is_used: false,
+      });
+      if (error) throw error;
+      setStatusMessage(`Issued voucher ${voucherCode} (LKR ${value.toLocaleString()}).`);
+      setVoucherStudentId("");
+      await refreshData();
+    } catch {
+      setErrorMessage("Voucher could not be issued. Confirm administrator access and try again.");
     }
   }
 
@@ -173,9 +183,14 @@ export default function MasterOsAttendancePage() {
       ) : null}
 
       {errorMessage ? (
-        <div className="rounded-xl border border-cherry/30 bg-cherry/10 p-4 font-body text-xs font-semibold text-cherry">
+        <div role="alert" className="rounded-xl border border-cherry/30 bg-cherry/10 p-4 font-body text-xs font-semibold text-cherry">
           {errorMessage}
         </div>
+      ) : null}
+      {!attendanceScannerEnabled ? (
+        <p role="status" className="rounded-xl border border-amber-500/30 bg-amber-50 p-4 font-body text-xs text-amber-900">
+          QR attendance is paused until the protected attendance routine and rate limits are verified in the hosted database.
+        </p>
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-12">
@@ -190,8 +205,9 @@ export default function MasterOsAttendancePage() {
 
             <button
               type="button"
+              disabled={!attendanceScannerEnabled}
               onClick={toggleWebcamScanner}
-              className="btn-ghost !px-3.5 !py-2 !text-xs"
+              className="btn-ghost !px-3.5 !py-2 !text-xs disabled:cursor-not-allowed disabled:opacity-50"
             >
               {cameraActive ? (
                 <>
@@ -215,7 +231,7 @@ export default function MasterOsAttendancePage() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              void recordScanByPayload(qrInput, "manual");
+              void recordScanByPayload(qrInput);
             }}
             className="space-y-4"
           >
@@ -241,11 +257,12 @@ export default function MasterOsAttendancePage() {
               <input
                 type="text"
                 value={qrInput}
+                disabled={!attendanceScannerEnabled}
                 onChange={(e) => setQrInput(e.target.value)}
-                placeholder="Scan or enter QR / Student Code (e.g. GDI-2026-1001)…"
+                placeholder="Scan or enter the opaque GDI attendance QR pass…"
                 className="flex-1 rounded-lg border border-ash-mid bg-white px-3.5 py-2.5 font-mono text-xs text-nearblack focus:border-sapphire focus:outline-none"
               />
-              <button type="submit" className="btn-gem-blue">
+              <button type="submit" disabled={!attendanceScannerEnabled} className="btn-gem-blue disabled:cursor-not-allowed disabled:opacity-50">
                 Record Scan
               </button>
             </div>
@@ -277,10 +294,11 @@ export default function MasterOsAttendancePage() {
           </div>
         </div>
 
-        <form
-          onSubmit={handleIssueVoucher}
-          className="gem-card space-y-4 p-6 lg:col-span-5"
-        >
+        {profile?.role === "admin" ? (
+          <form
+            onSubmit={handleIssueVoucher}
+            className="gem-card space-y-4 p-6 lg:col-span-5"
+          >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Gift className="h-5 w-5 text-cherry" />
@@ -324,10 +342,15 @@ export default function MasterOsAttendancePage() {
             />
           </div>
 
-          <button type="submit" className="btn-gem-red w-full">
-            Issue Student Voucher
-          </button>
-        </form>
+            <button type="submit" className="btn-gem-red w-full">
+              Issue Student Voucher
+            </button>
+          </form>
+        ) : (
+          <div role="status" className="gem-card p-6 text-sm text-steel lg:col-span-5">
+            Voucher issuance is limited to administrators.
+          </div>
+        )}
       </div>
     </div>
   );

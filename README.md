@@ -1,80 +1,60 @@
-# GDI Gems & Jewellery Digital Ecosystem Monorepo
+# GDI Gems & Jewellery Digital Ecosystem
 
-Unified **Next.js 15 + TypeScript + Tailwind CSS + Turborepo** monorepo connected to the live **Supabase** project **`GDI Gem and Jewelry Academy`** (`arrfwadhuzzpqveuqyvw`) and configured for **Cloudflare Pages** deployment (`account_id = "1063244ec1a28a62bb524257911cb65f"`).
+A four-app Next.js 16 monorepo for GDI Academy, Master OS, Shop and Service Hub. Shared packages provide Supabase clients/types, authentication, UI components and the feedback wall. Supabase remains the existing hosted backend; this repository does **not** contain or provision a replacement database. The GDI Academy public release runs from this Next.js application on the CEYTEQ-managed Hetzner server. A temporary GitHub Pages/static-export approach is cancelled: there is no duplicate static site or separate website codebase.
 
----
+## Scope and safety
 
-## Official GDI UI & Design System
+- Keep the current hosted Supabase project and its Auth, Storage, Edge Functions, Realtime and existing rows. Database/storage changes are separate reviewed drafts; do not apply them to production without explicit owner approval.
+- The current Academy public-only release is intentionally disconnected from Supabase: leave its URL/key blank and all sensitive feature flags disabled. Never test registration, attendance, enrollment, storage access, or other mutations against production. Any separately approved backend/security verification must use an isolated Supabase staging project with synthetic data.
+- Shop and Service Hub remain in the product but their checkout/payment and booking/request workflows are marked planned/unavailable. Do not present them as live transactional services.
+- No production DNS/cutover or deployment is authorized by this code or documentation.
 
-Implemented across `@gdi/ui`, `@gdi/feedback-wall`, `apps/academy`, `apps/master-os`, `apps/service-hub`, and `apps/shop`:
+## Applications and packages
 
-- **Brand Palette**:
-  - **Sapphire Blue**: `#1A6FD4` · Deep Sapphire `#0D3E8A` · Ice Blue `#5BB8FF` · Crystal White `#E8F4FF`
-  - **Cherry Red**: `#C8102E` · Deep Red `#8B0000` · Red Glow `#FF2A4A`
-  - **Silver / Ash / Navy**: Metallic Silver `#A8B8CC` · Steel `#6E7E94` · Ash Light `#F0F4F8` · Ash Mid `#D0D8E4` · Dark Navy `#0A1428` · Near Black `#1A1E2A` · Crisp White `#FFFFFF`
-- **Typography**: `Cinzel` (`600, 700, 900`) for luxury gemological display titles + `Inter` (`400, 500, 600, 700`) for body copy, navigation, and UI controls.
-- **3D Gem / Glass Buttons & Facet Cards**: `.btn-gem-blue`, `.btn-gem-red`, `.btn-ghost`, and `.gem-card` with top sapphire-to-ice-blue facet border.
-- **Studio Gem & Lab Photography**: Located in `apps/academy/public/images/` (`hero-gems.jpg`, `academy-lab.jpg`, and 6 Sri Lankan gemstone macro showcases).
+| Workspace | Purpose | Local port |
+| --- | --- | ---: |
+| `apps/academy` | Public GDI Academy and student portal | 3000 |
+| `apps/master-os` | Staff administration and academy operations | 3001 |
+| `apps/shop` | Shop landing page; checkout/payment unavailable | 3002 |
+| `apps/service-hub` | Service landing page; booking unavailable | 3003 |
+| `packages/supabase` | Browser/server clients, types and security helpers | — |
+| `packages/auth` | Shared auth/session hook | — |
+| `packages/ui` | Shared GDI UI components | — |
+| `packages/feedback-wall` | Feedback wall | — |
 
----
+## Local development and verification
 
-## Monorepo Architecture
-
-```text
-gdigemsjewlry-/
-├── wrangler.toml                 # Root Cloudflare Pages config (account 1063244ec1a28a62bb524257911cb65f)
-├── apps/
-│   ├── academy/                  # Platform 01: GDI Academy Website (:3000) + wrangler.toml
-│   ├── master-os/                # Platform 04: GDI Master OS Admin (:3001) + wrangler.toml
-│   ├── service-hub/              # Platform 02: GDI Service Hub (:3003) + wrangler.toml
-│   └── shop/                     # Platform 03: GDI 360° VR Online Shop (:3002) + wrangler.toml
-├── packages/
-│   ├── supabase/                 # Shared @supabase/ssr clients + 17-table TypeScript Database types
-│   ├── auth/                     # Shared auth hook + Master OS RBAC guard helpers
-│   ├── ui/                       # GDI Design System preset (`tailwind.preset.ts`) + UI components
-│   └── feedback-wall/            # Realtime <LiveFeedbackWall /> widget
-└── supabase/
-    ├── migrations/               # Complete SQL schema, Storage buckets, triggers & RLS policies
-    ├── seed.sql                  # Courses, jobs, library publications, events, products, feedback
-    └── functions/                # Edge Functions: generate-student-qr & send-registration-email
-```
-
----
-
-## Local Development
+Use Node 22.12+ (or Node 24+) and npm 10.9.8:
 
 ```bash
-cp .env.example .env.local
-npm install
-npm run dev          # Starts Academy (:3000) + Master OS (:3001)
-npm run typecheck    # Runs tsc across all workspaces
-npm run build        # Production build across all 4 Next.js apps
+cp .env.example apps/academy/.env.local
+# Keep Supabase URL/key blank for the public-only Academy release.
+npm ci
+npm run dev:academy
 ```
 
----
+The other applications remain in this monorepo and are not part of the current public-only deployment. Backend-connected development/testing is a separate approved track and must use an isolated Supabase staging project with synthetic data.
 
-## Cloudflare Pages Deployment (`wrangler.toml`)
-
-All `wrangler.toml` files are pre-configured with Cloudflare Account ID **`1063244ec1a28a62bb524257911cb65f`** and `compatibility_flags = ["nodejs_compat"]`:
-
-- `/` (`wrangler.toml`) → `gdi-academy` (`apps/academy/.vercel/output/static`)
-- `apps/academy/wrangler.toml` → `gdi-academy`
-- `apps/master-os/wrangler.toml` → `gdi-master-os` (protect custom domain with Cloudflare Zero Trust)
-- `apps/service-hub/wrangler.toml` → `gdi-service-hub`
-- `apps/shop/wrangler.toml` → `gdi-shop`
-
-### Deploy via Wrangler CLI
+Verification scripts:
 
 ```bash
-# Build & deploy GDI Academy Website
-npm run pages:build:academy
-npm run pages:deploy:academy
-
-# Build & deploy GDI Master OS
-npm run pages:build:master-os
-npm run pages:deploy:master-os
-
-# Set sensitive server-only secrets (never commit service_role keys)
-npx wrangler pages secret put SUPABASE_SERVICE_ROLE_KEY --project-name=gdi-academy
-npx wrangler pages secret put SUPABASE_SERVICE_ROLE_KEY --project-name=gdi-master-os
+npm run lint        # ESLint across apps and packages
+npm run typecheck   # TypeScript across all workspaces
+npm run test        # Vitest unit/security helper tests
+npm run build       # Builds all four Next.js applications
+npx playwright install --with-deps chromium
+npm run test:e2e    # Four-app browser smoke checks (uses separate .next-e2e output dirs)
+npm run ci:verify   # lint → typecheck → unit tests → build → browser smoke
 ```
+
+CI uses non-secret placeholder values only in its test/build environment and does not create Auth users, send email, apply migrations or seed hosted data. The published public-only Academy image is built without Supabase credentials. Playwright requires Chromium; install it before running browser tests locally.
+
+## Own-server deployment
+
+GDI Academy is prepared to run as an isolated Next.js standalone/Node Compose service on CEYTEQ's existing Hetzner-managed server at `https://gdilk.ceyteq.online`; the existing repository remains the only editable source for design, assets, content, and course information. See [`deploy/README.md`](deploy/README.md) and [`docs/deployment/CODEX_FINAL_HANDOVER.md`](docs/deployment/CODEX_FINAL_HANDOVER.md). This is repository-only preparation—not server validation or authorization to deploy. The remaining work is owner-authorized host access/preflight, installation, app/security verification, and final approved release. The public-only app does not require Supabase staging; backend remediation remains a separate track with its own isolated test project. GitHub Pages/static export is not part of this release.
+
+## Security / review
+
+- `docs/audit/issue-register.json` is the baseline 19-item issue register with implementation progress appended; `docs/handover/2026-12-04-implementation-handover.md` records current verification, open gates and exact owner actions.
+- The timestamped SQL migration under `supabase/migrations/` is an unapplied draft. Hosted migration ledger/schema differences require DBA reconciliation and isolated staging review first.
+- Audit PR #23 remains separate and is not merged by this work.

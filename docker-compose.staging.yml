@@ -1,0 +1,15 @@
+# Staging uses the same hardened services as production but an isolated Compose
+# project/network and loopback ports selected by deploy/env/staging.env.
+services:
+  academy:
+    labels:
+      com.gdi.deploy-target: staging
+  master-os:
+    labels:
+      com.gdi.deploy-target: staging
+  shop:
+    labels:
+      com.gdi.deploy-target: staging
+  service-hub:
+    labels:
+      com.gdi.deploy-target: staging

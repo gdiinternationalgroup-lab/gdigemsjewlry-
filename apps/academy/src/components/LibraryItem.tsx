@@ -6,15 +6,15 @@ import { Badge } from "@gdi/ui";
 function getLibraryVisual(item: LibraryItemRow): string {
   const t = item.title.toLowerCase();
   if (t.includes("sapphire") || t.includes("corundum")) {
-    return "/images/gem-blue-sapphire.jpg";
+    return "/images/gem-blue-sapphire.webp";
   }
   if (t.includes("ftir") || t.includes("heat") || t.includes("spectro")) {
-    return "/images/gem-spectroscopy-tech.jpg";
+    return "/images/gem-spectroscopy-tech.webp";
   }
   if (t.includes("cut") || t.includes("rough") || t.includes("yield")) {
-    return "/images/gem-cutting-lapidary.jpg";
+    return "/images/gem-cutting-lapidary.webp";
   }
-  return "/images/academy-lab.jpg";
+  return "/images/academy-lab.webp";
 }
 
 export function LibraryItem({ item }: { item: LibraryItemRow }) {

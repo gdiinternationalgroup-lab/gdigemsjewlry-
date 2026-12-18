@@ -1,0 +1,147 @@
+name: ${GDI_COMPOSE_PROJECT:-gdi-production}
+
+x-app-defaults: &app-defaults
+  restart: unless-stopped
+  init: true
+  environment:
+    NODE_ENV: production
+    HOSTNAME: 0.0.0.0
+    GDI_ENABLE_ATTENDANCE_SCANNER: "false"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  pids_limit: 256
+  mem_limit: ${GDI_APP_MEMORY_LIMIT:-768m}
+  cpus: ${GDI_APP_CPUS:-1.0}
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
+  networks: [gdi_internal]
+  healthcheck:
+    test:
+      - CMD
+      - node
+      - -e
+      - "fetch('http://127.0.0.1:'+process.env.PORT+'/api/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    start_period: 45s
+
+services:
+  academy:
+    <<: *app-defaults
+    image: ${GDI_IMAGE_PREFIX:?Set GDI_IMAGE_PREFIX}academy:${GDI_RELEASE_TAG:-local}
+    build:
+      context: .
+      dockerfile: deploy/docker/next-app.Dockerfile
+      args:
+        APP_DIR: apps/academy
+        APP_PACKAGE: "@gdi/academy"
+        APP_PORT: "3000"
+        GDI_PUBLIC_SITE_ONLY: "true"
+        NEXT_PUBLIC_COMPANION_APK_URL: ${NEXT_PUBLIC_COMPANION_APK_URL:-}
+        NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION: "false"
+        NEXT_PUBLIC_ENABLE_COURSE_SELF_ENROLLMENT: "false"
+        NEXT_PUBLIC_ENABLE_STUDENT_QR: "false"
+        NEXT_PUBLIC_ENABLE_STUDENT_ONLINE_CLASSES: "false"
+        NEXT_PUBLIC_ENABLE_LIBRARY_STORAGE: "false"
+        NEXT_PUBLIC_ENABLE_ROLE_MANAGEMENT: "false"
+        NEXT_PUBLIC_ENABLE_ATTENDANCE_SCANNER: "false"
+    environment:
+      PORT: "3000"
+      GDI_PUBLIC_SITE_ONLY: "true"
+    ports:
+      - "127.0.0.1:${ACADEMY_BIND_PORT:-13000}:3000"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+      - /app/apps/academy/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000
+
+  master-os:
+    profiles: ["master-os"]
+    <<: *app-defaults
+    image: ${GDI_IMAGE_PREFIX:?Set GDI_IMAGE_PREFIX}master-os:${GDI_RELEASE_TAG:-local}
+    build:
+      context: .
+      dockerfile: deploy/docker/next-app.Dockerfile
+      args:
+        APP_DIR: apps/master-os
+        APP_PACKAGE: "@gdi/master-os"
+        APP_PORT: "3001"
+        NEXT_PUBLIC_COMPANION_APK_URL: ${NEXT_PUBLIC_COMPANION_APK_URL:-}
+        NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION: "false"
+        NEXT_PUBLIC_ENABLE_COURSE_SELF_ENROLLMENT: "false"
+        NEXT_PUBLIC_ENABLE_STUDENT_QR: "false"
+        NEXT_PUBLIC_ENABLE_STUDENT_ONLINE_CLASSES: "false"
+        NEXT_PUBLIC_ENABLE_LIBRARY_STORAGE: "false"
+        NEXT_PUBLIC_ENABLE_ROLE_MANAGEMENT: "false"
+        NEXT_PUBLIC_ENABLE_ATTENDANCE_SCANNER: "false"
+    environment:
+      PORT: "3001"
+    ports:
+      - "127.0.0.1:${MASTER_OS_BIND_PORT:-13001}:3001"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+      - /app/apps/master-os/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000
+
+  shop:
+    profiles: ["shop"]
+    <<: *app-defaults
+    image: ${GDI_IMAGE_PREFIX:?Set GDI_IMAGE_PREFIX}shop:${GDI_RELEASE_TAG:-local}
+    build:
+      context: .
+      dockerfile: deploy/docker/next-app.Dockerfile
+      args:
+        APP_DIR: apps/shop
+        APP_PACKAGE: "@gdi/shop"
+        APP_PORT: "3002"
+        NEXT_PUBLIC_COMPANION_APK_URL: ${NEXT_PUBLIC_COMPANION_APK_URL:-}
+        NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION: "false"
+        NEXT_PUBLIC_ENABLE_COURSE_SELF_ENROLLMENT: "false"
+        NEXT_PUBLIC_ENABLE_STUDENT_QR: "false"
+        NEXT_PUBLIC_ENABLE_STUDENT_ONLINE_CLASSES: "false"
+        NEXT_PUBLIC_ENABLE_LIBRARY_STORAGE: "false"
+        NEXT_PUBLIC_ENABLE_ROLE_MANAGEMENT: "false"
+        NEXT_PUBLIC_ENABLE_ATTENDANCE_SCANNER: "false"
+    environment:
+      PORT: "3002"
+    ports:
+      - "127.0.0.1:${SHOP_BIND_PORT:-13002}:3002"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+      - /app/apps/shop/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000
+
+  service-hub:
+    profiles: ["service-hub"]
+    <<: *app-defaults
+    image: ${GDI_IMAGE_PREFIX:?Set GDI_IMAGE_PREFIX}service-hub:${GDI_RELEASE_TAG:-local}
+    build:
+      context: .
+      dockerfile: deploy/docker/next-app.Dockerfile
+      args:
+        APP_DIR: apps/service-hub
+        APP_PACKAGE: "@gdi/service-hub"
+        APP_PORT: "3003"
+        NEXT_PUBLIC_COMPANION_APK_URL: ${NEXT_PUBLIC_COMPANION_APK_URL:-}
+        NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION: "false"
+        NEXT_PUBLIC_ENABLE_COURSE_SELF_ENROLLMENT: "false"
+        NEXT_PUBLIC_ENABLE_STUDENT_QR: "false"
+        NEXT_PUBLIC_ENABLE_STUDENT_ONLINE_CLASSES: "false"
+        NEXT_PUBLIC_ENABLE_LIBRARY_STORAGE: "false"
+        NEXT_PUBLIC_ENABLE_ROLE_MANAGEMENT: "false"
+        NEXT_PUBLIC_ENABLE_ATTENDANCE_SCANNER: "false"
+    environment:
+      PORT: "3003"
+    ports:
+      - "127.0.0.1:${SERVICE_HUB_BIND_PORT:-13003}:3003"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+      - /app/apps/service-hub/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000
+
+networks:
+  gdi_internal:
+    name: ${GDI_NETWORK_NAME:-gdi_production_internal}
+    driver: bridge

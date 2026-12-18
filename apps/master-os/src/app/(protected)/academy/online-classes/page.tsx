@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Plus, Trash2, Video } from "lucide-react";
+import { useSupabaseAuth } from "@gdi/auth";
 import type { Course, OnlineClass } from "@gdi/supabase";
+import { getSafeHttpsUrl, isValidUuid } from "@gdi/supabase/security";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { SectionHeader } from "@gdi/ui";
 
 export default function MasterOsOnlineClassesPage() {
+  const { profile } = useSupabaseAuth();
+  const canManage = profile?.role === "admin" || profile?.role === "teacher";
   const [courses, setCourses] = useState<Course[]>([]);
   const [classes, setClasses] = useState<OnlineClass[]>([]);
   const [courseId, setCourseId] = useState("");
@@ -14,51 +18,115 @@ export default function MasterOsOnlineClassesPage() {
   const [zoomLink, setZoomLink] = useState("");
   const [whatsappGroup, setWhatsappGroup] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  async function loadAll() {
-    const supabase = createBrowserSupabaseClient();
-    const [coursesRes, classesRes] = await Promise.all([
-      supabase
-        .from("courses")
-        .select("*")
-        .order("title", { ascending: true }),
-      supabase
-        .from("online_classes")
-        .select("*")
-        .order("scheduled_at", { ascending: false }),
-    ]);
-    setCourses(coursesRes.data ?? []);
-    setClasses(classesRes.data ?? []);
-    if (!courseId && coursesRes.data?.[0]) {
-      setCourseId(coursesRes.data[0].id);
+  const loadAll = useCallback(async () => {
+    if (!canManage) {
+      setCourses([]);
+      setClasses([]);
+      setLoading(false);
+      return;
     }
-  }
+
+    setLoading(true);
+    try {
+      const supabase = createBrowserSupabaseClient();
+      const [coursesRes, classesRes] = await Promise.all([
+        supabase
+          .from("courses")
+          .select("*")
+          .order("title", { ascending: true }),
+        supabase
+          .from("online_classes")
+          .select("*")
+          .order("scheduled_at", { ascending: false }),
+      ]);
+      if (coursesRes.error || classesRes.error) throw new Error("load_failed");
+      const nextCourses = coursesRes.data ?? [];
+      setCourses(nextCourses);
+      setClasses(classesRes.data ?? []);
+      setCourseId((current) => current || nextCourses[0]?.id || "");
+      setActionError(null);
+    } catch {
+      setCourses([]);
+      setClasses([]);
+      setActionError("Online classes could not be loaded. Check staff access and retry.");
+    } finally {
+      setLoading(false);
+    }
+  }, [canManage]);
 
   useEffect(() => {
     void loadAll();
-  }, []);
+  }, [loadAll]);
 
   async function handleAdd(event: React.FormEvent) {
     event.preventDefault();
-    if (!courseId || !scheduledAt) return;
-    const supabase = createBrowserSupabaseClient();
-    await supabase.from("online_classes").insert({
-      course_id: courseId,
-      title: title.trim() || "Live Online Cohort Session",
-      zoom_link: zoomLink.trim() || null,
-      whatsapp_group: whatsappGroup.trim() || null,
-      scheduled_at: new Date(scheduledAt).toISOString(),
-    });
-    setTitle("");
-    setZoomLink("");
-    setWhatsappGroup("");
-    await loadAll();
+    if (!canManage) {
+      setActionError("Only administrators and teachers may schedule online classes.");
+      return;
+    }
+    if (!isValidUuid(courseId)) {
+      setActionError("Select a valid course before scheduling a class.");
+      return;
+    }
+    const scheduledDate = new Date(scheduledAt);
+    if (!scheduledAt || Number.isNaN(scheduledDate.getTime())) {
+      setActionError("Choose a valid class date and time.");
+      return;
+    }
+    const safeZoomLink = zoomLink.trim() ? getSafeHttpsUrl(zoomLink.trim()) : null;
+    const safeWhatsappGroup = whatsappGroup.trim() ? getSafeHttpsUrl(whatsappGroup.trim()) : null;
+    if ((zoomLink.trim() && !safeZoomLink) || (whatsappGroup.trim() && !safeWhatsappGroup)) {
+      setActionError("Meeting and cohort links must be valid HTTPS URLs.");
+      return;
+    }
+
+    setSaving(true);
+    setActionError(null);
+    setStatusMessage(null);
+    try {
+      const supabase = createBrowserSupabaseClient();
+      const { error } = await supabase.from("online_classes").insert({
+        course_id: courseId,
+        title: title.trim().slice(0, 180) || "Live Online Cohort Session",
+        zoom_link: safeZoomLink,
+        whatsapp_group: safeWhatsappGroup,
+        scheduled_at: scheduledDate.toISOString(),
+      });
+      if (error) throw error;
+      setTitle("");
+      setZoomLink("");
+      setWhatsappGroup("");
+      setScheduledAt("");
+      setStatusMessage("Online class scheduled.");
+      await loadAll();
+    } catch {
+      setActionError("The class could not be scheduled. Confirm your role and try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function removeClass(id: string) {
-    const supabase = createBrowserSupabaseClient();
-    await supabase.from("online_classes").delete().eq("id", id);
-    await loadAll();
+    if (!canManage || saving) return;
+    setSaving(true);
+    setActionError(null);
+    setStatusMessage(null);
+    try {
+      const supabase = createBrowserSupabaseClient();
+      const { error } = await supabase.from("online_classes").delete().eq("id", id);
+      if (error) throw error;
+      setStatusMessage("Online class removed.");
+      await loadAll();
+    } catch {
+      setActionError("The class could not be removed. Confirm your role and try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -66,86 +134,114 @@ export default function MasterOsOnlineClassesPage() {
       <SectionHeader
         eyebrow="Live Delivery"
         title="Online Class Scheduler (Zoom & WhatsApp)"
-        description="Assign Zoom meeting links and cohort WhatsApp groups protected by enrollment-based RLS."
+        description="Manage cohort sessions. Student links remain hidden until the hosted enrollment and class-access policies are verified."
       />
 
-      <form onSubmit={handleAdd} className="gem-card space-y-4 p-6">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <select
-            required
-            value={courseId}
-            onChange={(e) => setCourseId(e.target.value)}
-            className="rounded-lg border border-ash-mid bg-ash-light px-3.5 py-2.5 font-body text-xs text-nearblack focus:border-sapphire focus:outline-none"
-          >
-            {courses.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.title}
-              </option>
-            ))}
-          </select>
+      {actionError ? <p role="alert" className="rounded-xl border border-cherry/30 bg-cherry/10 p-4 font-body text-xs font-semibold text-cherry">{actionError}</p> : null}
+      {statusMessage ? <p role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-50 p-4 font-body text-xs font-semibold text-emerald-700">{statusMessage}</p> : null}
 
-          <input
-            type="datetime-local"
-            required
-            value={scheduledAt}
-            onChange={(e) => setScheduledAt(e.target.value)}
-            className="rounded-lg border border-ash-mid bg-white px-3.5 py-2.5 font-body text-xs text-nearblack focus:border-sapphire focus:outline-none"
-          />
-        </div>
+      {canManage ? (
+        <form onSubmit={handleAdd} className="gem-card space-y-4 p-6">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="space-y-1 font-body text-xs font-semibold text-nearblack">
+              <span>Course</span>
+              <select
+                id="online-class-course"
+                required
+                value={courseId}
+                onChange={(event) => setCourseId(event.target.value)}
+                className="w-full rounded-lg border border-ash-mid bg-ash-light px-3.5 py-2.5 font-body text-xs text-nearblack focus:border-sapphire focus:outline-none"
+              >
+                <option value="">Select course…</option>
+                {courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
+              </select>
+            </label>
+            <label className="space-y-1 font-body text-xs font-semibold text-nearblack">
+              <span>Scheduled date and time</span>
+              <input
+                id="online-class-scheduled-at"
+                type="datetime-local"
+                required
+                value={scheduledAt}
+                onChange={(event) => setScheduledAt(event.target.value)}
+                className="w-full rounded-lg border border-ash-mid bg-white px-3.5 py-2.5 font-body text-xs text-nearblack focus:border-sapphire focus:outline-none"
+              />
+            </label>
+          </div>
 
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Session Title (e.g. Module 2: Pleochroism & Dichroscope)"
-          className="w-full rounded-lg border border-ash-mid bg-white px-3.5 py-2.5 font-body text-xs text-nearblack focus:border-sapphire focus:outline-none"
-        />
+          <label className="block space-y-1 font-body text-xs font-semibold text-nearblack">
+            <span>Session title</span>
+            <input
+              type="text"
+              maxLength={180}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="Module 2: Pleochroism & Dichroscope"
+              className="w-full rounded-lg border border-ash-mid bg-white px-3.5 py-2.5 font-body text-xs text-nearblack focus:border-sapphire focus:outline-none"
+            />
+          </label>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <input
-            type="url"
-            value={zoomLink}
-            onChange={(e) => setZoomLink(e.target.value)}
-            placeholder="https://zoom.us/j/..."
-            className="rounded-lg border border-ash-mid bg-white px-3.5 py-2.5 font-body text-xs text-nearblack focus:border-sapphire focus:outline-none"
-          />
-          <input
-            type="url"
-            value={whatsappGroup}
-            onChange={(e) => setWhatsappGroup(e.target.value)}
-            placeholder="https://chat.whatsapp.com/..."
-            className="rounded-lg border border-ash-mid bg-white px-3.5 py-2.5 font-body text-xs text-nearblack focus:border-sapphire focus:outline-none"
-          />
-        </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="space-y-1 font-body text-xs font-semibold text-nearblack">
+              <span>Zoom meeting URL (optional, HTTPS only)</span>
+              <input
+                type="url"
+                value={zoomLink}
+                onChange={(event) => setZoomLink(event.target.value)}
+                placeholder="https://zoom.us/j/..."
+                className="w-full rounded-lg border border-ash-mid bg-white px-3.5 py-2.5 font-body text-xs text-nearblack focus:border-sapphire focus:outline-none"
+              />
+            </label>
+            <label className="space-y-1 font-body text-xs font-semibold text-nearblack">
+              <span>WhatsApp group URL (optional, HTTPS only)</span>
+              <input
+                type="url"
+                value={whatsappGroup}
+                onChange={(event) => setWhatsappGroup(event.target.value)}
+                placeholder="https://chat.whatsapp.com/..."
+                className="w-full rounded-lg border border-ash-mid bg-white px-3.5 py-2.5 font-body text-xs text-nearblack focus:border-sapphire focus:outline-none"
+              />
+            </label>
+          </div>
 
-        <button type="submit" className="btn-gem-blue">
-          <Plus className="h-4 w-4" /> Schedule Online Class
-        </button>
-      </form>
+          <button type="submit" disabled={saving || courses.length === 0} className="btn-gem-blue disabled:opacity-60">
+            <Plus className="h-4 w-4" />
+            <span>{saving ? "Saving…" : "Schedule Online Class"}</span>
+          </button>
+        </form>
+      ) : (
+        <p role="status" className="rounded-xl border border-amber-500/30 bg-amber-50 p-4 font-body text-xs text-amber-900">
+          Class scheduling is limited to administrators and teachers.
+        </p>
+      )}
 
       <div className="space-y-3">
-        {classes.map((cls) => (
-          <div
-            key={cls.id}
-            className="gem-card flex flex-wrap items-center justify-between gap-3 p-5"
-          >
+        {loading ? (
+          <div role="status" className="gem-card p-6 text-center font-body text-sm text-steel">Loading online classes…</div>
+        ) : classes.length === 0 ? (
+          <div className="gem-card p-6 text-center font-body text-sm text-steel">No online classes are currently available.</div>
+        ) : classes.map((onlineClass) => (
+          <div key={onlineClass.id} className="gem-card flex flex-wrap items-center justify-between gap-3 p-5">
             <div>
               <p className="flex items-center gap-2 font-body text-sm font-semibold text-nearblack">
                 <Video className="h-4 w-4 text-sapphire" />
-                <span>{cls.title || "Online Session"}</span>
+                <span>{onlineClass.title || "Online Session"}</span>
               </p>
               <p className="mt-1 font-body text-xs text-steel">
-                {new Date(cls.scheduled_at).toLocaleString()} ·{" "}
-                {cls.zoom_link || "No Zoom link"}
+                {new Date(onlineClass.scheduled_at).toLocaleString()} · {onlineClass.zoom_link || "No Zoom link"}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => removeClass(cls.id)}
-              className="rounded-lg border border-cherry/30 bg-cherry/10 p-2 text-cherry hover:bg-cherry/20"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
+            {canManage ? (
+              <button
+                type="button"
+                aria-label={`Remove online class ${onlineClass.title || "session"}`}
+                disabled={saving}
+                onClick={() => void removeClass(onlineClass.id)}
+                className="rounded-lg border border-cherry/30 bg-cherry/10 p-2 text-cherry hover:bg-cherry/20 disabled:opacity-60"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            ) : null}
           </div>
         ))}
       </div>

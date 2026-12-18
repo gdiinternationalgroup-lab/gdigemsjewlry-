@@ -1,6 +1,13 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
 
+const appDir = path.dirname(fileURLToPath(import.meta.url));
+
 const nextConfig: NextConfig = {
+  output: "standalone",
+  distDir: process.env.GDI_E2E_DIST_DIR ?? ".next",
+  outputFileTracingRoot: path.join(appDir, "../.."),
   transpilePackages: [
     "@gdi/supabase",
     "@gdi/auth",

@@ -8,10 +8,12 @@
     "./client": "./src/client.ts",
     "./server": "./src/server.ts",
     "./middleware": "./src/middleware.ts",
-    "./types": "./src/types.ts"
+    "./types": "./src/types.ts",
+    "./security": "./src/security.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

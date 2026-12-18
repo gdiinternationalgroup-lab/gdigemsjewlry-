@@ -1,40 +1,36 @@
+import type { Metadata } from "next";
 import { Landmark } from "lucide-react";
-import { Badge, SectionHeader } from "@gdi/ui";
+import { Badge } from "@gdi/ui";
+
+export const metadata: Metadata = {
+  title: "Government and Regulatory Information | GDI",
+  description:
+    "Regulatory references are being reviewed. This GDI website is not an official government source.",
+};
 
 export default function GovernmentPage() {
   return (
-    <div className="surface-ash-blue py-16 sm:py-20">
-      <div className="mx-auto max-w-5xl space-y-10 px-6 lg:px-12">
-        <div className="space-y-3">
-          <Badge tone="sapphire">Regulatory &amp; Public Sector Desk</Badge>
-          <SectionHeader
-            eyebrow="Government & Industry Authorities"
-            title="Sri Lankan Gem & Jewellery Regulatory Information"
-            description="Central reference hub for statutory licensing, export compliance circulars, and national vocational accreditation updates."
-          />
-        </div>
-
-        <div className="gem-card grid items-center gap-8 p-8 md:grid-cols-12 sm:p-10">
-          <div className="md:col-span-5">
-            <img
-              src="/images/course-field-mining.jpg"
-              alt="Sri Lanka Gem Regulatory & Field Inspection"
-              className="aspect-[4/3] w-full rounded-2xl object-cover shadow-card"
-            />
-          </div>
-          <div className="space-y-4 md:col-span-7">
-            <Landmark className="h-9 w-9 text-sapphire" />
-            <h2 className="font-display text-2xl font-bold text-nearblack">
-              Government Regulatory Circulars — Coming Soon
-            </h2>
-            <p className="font-body text-sm leading-relaxed text-steel">
-              This section is reserved for official National Gem &amp; Jewellery
-              Authority (NGJA) licensing guides, TVEC NVQ circulars, and export
-              customs bulletins managed via GDI Master OS.
-            </p>
-          </div>
-        </div>
+    <main className="surface-ash-blue min-h-screen py-14 sm:py-20">
+      <div className="mx-auto max-w-5xl px-6 lg:px-12">
+        <section className="gem-card space-y-5 p-7 sm:p-10">
+          <Landmark className="h-8 w-8 text-sapphire" aria-hidden="true" />
+          <Badge tone="sapphire">Reference information under review</Badge>
+          <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-nearblack sm:text-5xl">
+            Government and regulatory information
+          </h1>
+          <p className="max-w-3xl text-base leading-7 text-steel">
+            This website is not a government publication and does not issue
+            licensing, export, customs, or accreditation guidance. References
+            will be added only after their official sources and current status
+            have been checked.
+          </p>
+          <p className="text-sm leading-6 text-steel">
+            For regulatory decisions, consult the relevant official authority
+            directly. No regulatory service or representation is provided by
+            this page.
+          </p>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }

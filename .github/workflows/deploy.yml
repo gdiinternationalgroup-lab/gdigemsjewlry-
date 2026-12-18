@@ -1,0 +1,174 @@
+name: Build and deploy GDI ecosystem
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Deploy target
+        required: true
+        type: choice
+        options: [staging, production]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gdi-deploy-${{ github.event_name == 'workflow_dispatch' && inputs.target || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify source before publishing/deployment
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - name: Verify runner-installed Chrome
+        run: google-chrome --version
+      - run: npm run ci:verify
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-public-placeholder-not-a-secret
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-public-placeholder-not-a-secret
+
+  build:
+    name: Build and publish release images
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' && 'production' || 'staging' }}
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [academy]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Fail closed unless production deployment is explicitly enabled
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' }}
+        shell: bash
+        env:
+          PRODUCTION_RELEASE_ENABLED: ${{ vars.GDI_PRODUCTION_RELEASE_ENABLED }}
+        run: |
+          if [[ "$PRODUCTION_RELEASE_ENABLED" != "true" ]]; then
+            echo "::error::Production deployment is disabled. Configure the production Environment with required reviewers, then set its GDI_PRODUCTION_RELEASE_ENABLED variable to true only after owner approval."
+            exit 1
+          fi
+      - name: Verify public-only Academy release
+        run: echo "Academy will be built without Supabase URL/key; protected routes and APIs are disabled in public-only mode."
+      - uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
+      - uses: docker/login-action@5e57cd118135c172c3672efd75eb46360885c0ef # v3.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: publish
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: .
+          file: deploy/docker/next-app.Dockerfile
+          push: true
+          provenance: true
+          sbom: true
+          platforms: linux/amd64
+          tags: ghcr.io/${{ github.repository }}${{ matrix.app }}:${{ github.event_name == 'workflow_dispatch' && inputs.target || 'staging' }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          build-args: |
+            APP_DIR=apps/${{ matrix.app }}
+            APP_PACKAGE=@gdi/${{ matrix.app }}
+            APP_PORT=${{ matrix.app == 'academy' && '3000' || matrix.app == 'master-os' && '3001' || matrix.app == 'shop' && '3002' || '3003' }}
+            GDI_PUBLIC_SITE_ONLY=true
+            NEXT_PUBLIC_COMPANION_APK_URL=
+            NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION=false
+            NEXT_PUBLIC_ENABLE_COURSE_SELF_ENROLLMENT=false
+            NEXT_PUBLIC_ENABLE_STUDENT_QR=false
+            NEXT_PUBLIC_ENABLE_STUDENT_ONLINE_CLASSES=false
+            NEXT_PUBLIC_ENABLE_LIBRARY_STORAGE=false
+            NEXT_PUBLIC_ENABLE_ROLE_MANAGEMENT=false
+            NEXT_PUBLIC_ENABLE_ATTENDANCE_SCANNER=false
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+
+      - name: Export staging by immutable registry digest
+        if: inputs.target == 'staging' && github.ref == 'refs/heads/main'
+        env:
+          DIGEST: ${{ steps.publish.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          ref="ghcr.io/${GITHUB_REPOSITORY}academy@$DIGEST"
+          docker pull --platform linux/amd64 "$ref"
+          id=$(docker image inspect --format '{{.Id}}' "$ref")
+          mkdir -m 700 delivery
+          docker save "$id" | gzip -1 > delivery/academy.tar.gz
+          printf '%s\n' "$id" "$ref" "$GITHUB_SHA" > delivery/release.txt
+          cd delivery
+          sha256sum academy.tar.gz release.txt > SHA256SUMS
+          cat release.txt SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - name: Supply staging package to owner
+        if: inputs.target == 'staging' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: academy-staging-${{ github.sha }}-${{ github.run_attempt }}
+          path: delivery/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy approved Academy release on dedicated GDI host
+    needs: build
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.target == 'production' &&
+      github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, x64, gdi-deploy]
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' && 'production' || 'staging' }}
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Require public-only deployment host configuration
+        shell: bash
+        env:
+          DEPLOY_ROOT: ${{ vars.GDI_DEPLOY_ROOT }}
+          TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'staging' }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_ROOT"
+          env_file="$DEPLOY_ROOT/shared/$TARGET.env"
+          ./deploy/scripts/validate-env.sh "$TARGET" "$env_file" "$GITHUB_REPOSITORY" "$DEPLOY_ROOT"
+      - name: Authenticate to GHCR only for this job
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DOCKER_CONFIG: ${{ runner.temp }}/gdi-docker-config-${{ github.run_id }}
+        run: mkdir -p "$DOCKER_CONFIG" && printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin
+      - name: Deploy and verify, rolling back on failed health check
+        env:
+          TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'staging' }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'staging' }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          GDI_DEPLOY_ROOT: ${{ vars.GDI_DEPLOY_ROOT }}
+          GDI_DEPLOY_REPO: ${{ github.workspace }}
+          DOCKER_CONFIG: ${{ runner.temp }}/gdi-docker-config-${{ github.run_id }}
+        run: ./deploy/scripts/update.sh "$TARGET" "$RELEASE_TAG"
+      - name: Remove temporary registry credentials
+        if: always()
+        env:
+          DOCKER_CONFIG: ${{ runner.temp }}/gdi-docker-config-${{ github.run_id }}
+        run: |
+          docker logout ghcr.io || true
+          rm -rf -- "$DOCKER_CONFIG"

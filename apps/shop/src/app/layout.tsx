@@ -4,9 +4,9 @@ import { isSupabaseConfigured } from "@gdi/supabase";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "GDI Online Shop | 360° VR Gems & Fine Jewellery",
+  title: "GDI Online Store — Coming Soon | Gem & Jewellery",
   description:
-    "Certified Sri Lankan Gems & Jewellery E-Commerce with 360° VR Inspection — Phase 3 of the GDI Ecosystem.",
+    "Concept preview only. No products are listed for sale, and purchase, payment, shipping, or refund workflows are unavailable.",
 };
 
 export default function RootLayout({
@@ -31,8 +31,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-white font-body text-nearblack">
         <EcosystemBanner
           activePlatform="shop"
-          supabaseConnected={isSupabaseConfigured()}
-          projectName="GDI Gem and Jewelry Academy"
+          supabaseConfigured={isSupabaseConfigured()}
         />
         <header className="border-b border-sapphire/20 bg-gradient-to-b from-white via-[#F3F8FE] to-[#E7F1FC] py-4 shadow-sm">
           <div className="mx-auto max-w-7xl px-6 lg:px-12">
