@@ -1,55 +1,191 @@
-# GDI Academy — remaining Hetzner installation steps
+# GDI Digital Ecosystem — Codex Final Handover
 
 **Prepared:** 2026-12-17 UTC
-**Reviewed website release:** `d1ba2ff4b9e4cf6de1686437a15ae7a7704295ce` (`d1ba2ff`)
-**Release branch:** `arena/91e3e384-gdigemsjewlry`
-**Preview for owner review:** <https://3210-imwisdd7gjtdtq1psgs1.e2b.app/>
-**Target:** <https://gdilk.ceyteq.online> (HTTP should redirect to HTTPS once the owner verifies TLS)
-**State:** reviewed and build-verified locally; no server connection, host verification, installation, merge, or deployment has occurred. This session has not published or verified a release image. **Production remains NO-GO pending explicit owner approval.**
+**Repository:** `gdiinternationalgroup-lab/gdigemsjewlry-`
+**Branch:** `arena/91e3e384-gdigemsjewlry`
+**Latest reviewed source commit:** `18c4c770d6b689448b4f4124b359b86989ebb9d0`
+**Pull request:** [#24 — Complete GDI public site and leadership profiles](https://github.com/gdiinternationalgroup-lab/gdigemsjewlry-/pull/24)
+**Final domain:** `https://gdilk.ceyteq.online`
+**Production state:** **NOT DEPLOYED / NOT AUTHORIZED BY THIS HANDOVER.** No server login, DNS/TLS/proxy change, merge to `main`, backend replacement, or production deployment was performed.
 
-## Release boundary
+This document is a follow-up handover update to the source commit above. After it is committed, use `git log -1 --format=%H` or the PR head SHA for the exact current branch tip; the SHA above identifies the latest reviewed implementation commit.
 
-This is the public-only Academy release from `d1ba2ff`; it does not enable Supabase, authentication, student routes, or operational APIs. The preview remains running. The latest Academy production build passed TypeScript and generated 34 static pages. Visual QA checked 24 public routes at five widths (120 route/viewport checks), reviewed all 12 course pages and all 19 WebP assets, and saved its evidence under `artifacts/visual-qa/`. The focused browser checks passed 5/5; the wider Playwright suite remains sandbox-Chromium-unstable and is not represented as passing.
+## 1. Handover summary
 
-No server connection, SSH authentication, image publication, DNS/TLS change, proxy change, CEYTEQ OS change, merge, or production deployment has been performed. Keep CEYTEQ services and configuration untouched. Do not expand backend scope.
+The repository is the single source of truth for the existing GDI Digital Ecosystem. It is an npm/Turborepo monorepo containing four Next.js applications and shared Supabase/auth/UI packages. The website work is on the existing feature branch and PR #24; do not create a second repository or duplicate PR.
 
-## Remaining server connection and deployment steps
+The complete public-site/leadership implementation and three supplied, explicitly mapped portrait assets are committed and pushed. Required public-site source, profile data, styles, components and optimized images are in Git. The supplied GDI crest is byte-identical to the already tracked `apps/academy/public/images/gdi-logo.png` (with its WebP derivative); it was not duplicated. Raw leadership prompt material and source attachments containing unapproved/private material are not included in the repository.
 
-1. **Obtain the owner-approved connection path and scope.** The host owner must authorize the account, SSH route/alias, and read-only inspection. Use the owner's existing credential mechanism outside chat; do not request, paste, or commit SSH keys, passwords, tokens, or MFA codes. Confirm the target is the intended Hetzner host and that `gdilk.ceyteq.online` is in scope. No connection is authorized yet.
+The final owner/Codex work should continue only after owner-authorized access to the existing CEYTEQ-managed Hetzner host. Keep CEYTEQ OS/services and the existing hosted Supabase project intact. Deployment instructions below are preparation only, not permission to connect or deploy.
 
-2. **Run the read-only host preflight.** From an approved server session and reviewed repository checkout, run:
+## 2. Completed features
 
-   ```bash
-   ./deploy/scripts/server-readonly-preflight.sh
-   ```
+### Public Academy and GDI site
 
-   Review host identity, OS/architecture (`linux/amd64` is the current image target), Docker/Compose availability, capacity, occupied ports, existing services/proxy ownership, outbound GHCR access, DNS, and current TLS. This script is read-only; do not install packages, stop services, reload the proxy, or change DNS/firewall. Record only sanitized results. Stop if the host, proxy owner, or any resource/port collision is unclear.
+- Refreshed public homepage, responsive site navigation/footer and Academy overview while preserving the existing GDI identity and Academy course-guide content.
+- About page now presents the Board of Directors before Business Partners. Board and partner order comes from the typed source `apps/academy/src/lib/leadership-content.ts`.
+- Sunil Premasiri's supplied portrait is assigned to the first Board record. The remaining two director portraits remain neutral placeholders.
+- Sathyajith Dharmapriya Buthpitiya and S M S Nilan are assigned to the two Business Partner records. Sathyajith's one shared typed profile/portrait is reused on the Academy Main Lecturer section; its Full Profile is accessible with an expandable disclosure.
+- Portraits are local optimized WebP files, exactly 1000 × 1250 (4:5), with descriptive alt text and `object-fit: cover`; no face or clothing retouching was applied:
+  - `apps/academy/public/images/leadership/sunil-premasiri.webp`
+  - `apps/academy/public/images/leadership/sathyajith-dharmapriya-buthpitiya.webp`
+  - `apps/academy/public/images/leadership/s-m-s-nilan.webp`
+- Profile records retain verification notices. Director 1's English spelling is provisional. S M S Nilan's owner-supplied degree/certificate details remain unverified and Meta/Google items are described as areas of expertise, not certifications or endorsements. Sathyajith's qualifications, exact B.Tec & Ed. wording, NVQ assessor status, affiliations and appointment details remain pending confirmation; his PhD is explicitly honorary, and no current employment at Moratuwa or Colombo is claimed.
+- Public information routes include Higher Education Pathways, Live, Portfolio, Service Hub overview/partnership/events/tours, and Online Store/category pages. Pages distinguish future concepts from verified information.
+- No operational registration/enrollment, student, shopping/payment, service request/booking, real-time market feed, or gallery-media flow is enabled by the public-only release. No unapproved portfolio media, partners, events, products, prices or qualifications were invented.
 
-3. **Agree the isolated GDI host allocation.** The Academy-only Compose defaults are project `gdi-academy-public`, network `gdi_academy_public_internal`, and loopback port `127.0.0.1:13000`. Confirm these do not collide with existing workloads and have explicit host-owner approval before creating the GDI deployment directory or containers. Do not use the other Compose profiles; this release is Academy only.
+### Current page/API behavior
 
-4. **Create the protected production configuration only after approval.** Use `deploy/env/production.env.example` as the template for `/opt/gdi-ecosystem/shared/production.env`; keep the parent directory mode `0700`, the file mode `0600`, `GDI_PUBLIC_SITE_ONLY=true`, every sensitive feature flag `false`, and both Supabase values empty. Do not add credentials. `deploy/scripts/install.sh` initializes staging only; it does not create production configuration. Validate the production file with `deploy/scripts/validate-env.sh` and inspect the resolved Compose config before starting anything.
+- Academy public-only mode redirects protected auth/student routes and disables non-health APIs. The intended release profile has `GDI_PUBLIC_SITE_ONLY=true`, blank Supabase URL/key values, and all sensitive flags `false`.
+- `/api/health/live` is the liveness endpoint. `/api/health/supabase` is diagnostic only and is not a deployment health check.
+- Existing contact locality and profile/qualification wording still need owner review. Do not describe this preview as final public-release-ready until outstanding approvals are resolved.
 
-5. **Resolve release publication before host installation.** Commit `d1ba2ff` is on the active Arena branch, not `main`; this session has not published or verified a GHCR image for it. The existing deployment workflow is manual and main-only; it also requires the dedicated `gdi-deploy` runner, protected production Environment/reviewer configuration, and `GDI_PRODUCTION_RELEASE_ENABLED=true`. Do not merge or dispatch production under the current approval boundary. Before installation, the owner must separately authorize an approved way to publish this exact reviewed commit as an immutable GHCR image (or explicitly revise the promotion/merge restriction). Do not build or pull an unreviewed `latest` tag.
+## 3. Project structure
 
-6. **Run deployment preflight after configuration and image publication are approved.** From the approved host checkout, run:
+| Path | Purpose |
+| --- | --- |
+| `apps/academy/` | Public GDI Academy site and existing portal; the initial public-only website deployment target. |
+| `apps/master-os/` | GDI Master OS/staff operations app. It is distinct from CEYTEQ OS; do not broaden this website task into CEYTEQ OS changes. |
+| `apps/shop/` | Separate Shop application; transactional checkout/payment is not enabled. |
+| `apps/service-hub/` | Separate Service Hub application; requests/bookings are not enabled. |
+| `packages/supabase/` | Existing typed Supabase browser/server/middleware clients and security helpers. |
+| `packages/auth/` | Shared auth/session hooks and role definitions. |
+| `packages/ui/` | Shared GDI UI components. |
+| `packages/feedback-wall/` | Feedback-wall components and helpers. |
+| `supabase/functions/` | Existing Edge Function source; do not deploy or change secrets as part of the public-site handover. |
+| `supabase/migrations/` | Repository migration drafts; they have not been applied by this work. Do not apply without DBA review and isolated staging validation. |
+| `deploy/` | Standalone Dockerfile, environment templates, hardened Compose deploy/rollback/preflight scripts and Nginx templates. See `deploy/README.md`. |
+| `docker-compose.yml`, `docker-compose.staging.yml` | Academy-first Compose configuration; optional profiles exist for other apps. |
+| `.github/workflows/` | CI, Academy checks and manual deployment workflow. Deployment workflow is main-only and Academy-only. |
+| `tests/e2e/` | Playwright browser smoke/responsive tests. Unit/security tests are co-located under workspace source. |
+| `docs/audit/`, `docs/deployment/`, `docs/handover/` | Security/audit records and operational handover material. |
 
-   ```bash
-   GDI_DEPLOY_ROOT=/opt/gdi-ecosystem \
-   GDI_DEPLOY_REPO="$PWD" \
-   ./deploy/scripts/preflight.sh production
-   ```
+## 4. Installation, development and verification
 
-   Continue only if protected-file validation and `docker compose config --quiet` pass and the host inventory still shows no conflict. This is a preflight, not authorization to deploy.
+### Toolchain
 
-7. **Deploy only on a separate explicit production go-ahead.** Use the owner-approved publication path and the exact immutable production tag for commit `d1ba2ff`; the deployment wrapper is `./deploy/scripts/update.sh production <production-commit-run-attempt-tag>`. It pulls and updates only the `academy` service and waits for its health check. Do not run `docker compose down`, prune Docker resources, or modify other services. If health fails, follow the documented target-specific rollback procedure with the exact previously healthy tag; retain logs and resources for diagnosis.
+- Node.js: `^22.12.0` or `>=24.0.0`; the deployment Dockerfile currently pins Node 22.22.3.
+- npm: `10.9.8` (`package-lock.json` is the lockfile; use npm workspaces, not pnpm).
 
-8. **Verify the site and proxy with the host owner before public cutover.** Check Academy `/api/health/live`, public routes/assets, protected-route redirects, and JSON 404 responses for non-health APIs. Confirm no Supabase configuration/traffic is enabled. The site-specific Nginx template is `deploy/nginx/gdi-academy-ceyteq.conf.template`; do not install it, edit shared proxy configuration, reload Nginx, or change DNS/TLS unless the CEYTEQ proxy/domain owner explicitly approves that exact action. Verify the existing certificate and HTTPS redirect first. Record a rollback path before any owner-authorized cutover.
+### Local setup
 
-## Approval gates still outstanding
+```bash
+npm ci
+cp .env.example apps/academy/.env.local
+# For the public-only Academy preview, leave Supabase URL/key values blank,
+# set GDI_PUBLIC_SITE_ONLY=true, and leave sensitive feature flags false.
+npm run dev:academy
+```
 
-- Owner-approved server connection and read-only host inspection.
-- Confirmation of host capacity, port 13000, project/network names, proxy ownership, DNS/TLS, and rollback plan.
-- A sanctioned immutable image-publication path for the exact reviewed `d1ba2ff` release; current GitHub workflow is main-only and this session has not published or verified an image.
-- Explicit owner approval for production installation and, separately, any proxy or DNS/TLS cutover.
+Do not overwrite an existing local `.env.local`; never commit it. Start the four-app development environment with `npm run dev:all`; the configured ports are Academy 3000, Master OS 3001, Shop 3002 and Service Hub 3003. Root scripts also include `npm run dev:master-os`, `npm run dev:shop` and `npm run dev:service-hub`.
 
-Until these gates are satisfied, keep the running preview available for review and leave the Hetzner host, CEYTEQ OS/services, proxy, DNS, firewall, Supabase, and production environment unchanged.
+### Build and test commands
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build                 # all four Next.js apps
+npx playwright install chromium
+npm run test:e2e
+npm run ci:verify             # lint, typecheck, unit tests, build, E2E
+```
+
+`npm run build:academy` builds Academy only. Production containers use the standalone `server.js` output through `deploy/docker/next-app.Dockerfile`; do not use `next start` as a substitute for a standalone production preview. The production Compose config starts Academy only by default; other apps require separate, explicit scope approval.
+
+### Last verified results for the source commit
+
+- Full monorepo `npm run build`: passed for all four apps (Academy generated 42 routes, Master OS 24, Shop 3, Service Hub 3).
+- Public-only standalone Academy build: passed; 42 routes generated.
+- Typecheck: 8/8 workspaces passed.
+- Vitest: 29/29 tests passed.
+- Playwright E2E: 36/36 passed.
+- Lint: 0 errors; 11 existing warnings in legacy image/font usages.
+- Production browser QA: `/about` and `/academy` checked at 375, 390, 768, 1024, 1280 and 1440 px (12 route/viewport checks); correct portrait mapping, 4:5 frames, loaded images and no overflow, browser errors or failed responses.
+- Public-only smoke: registration returned 307, protected API returned 404, liveness returned 200.
+- `git diff --check` passed. PR #24 was open and its reported CI/Netlify deploy-preview checks were passing/skipping as appropriate; those are PR checks, not a production deployment.
+
+QA screenshots are local review evidence under `artifacts/gdi-leadership-qa/` and other `artifacts/gdi-*` directories; they are intentionally not source assets and were not included in the PR.
+
+## 5. Environment variables — names only, no values
+
+### Local/public-only Academy
+
+The root `.env.example` is the starting point. Public-only mode should keep the following Supabase variables empty and all sensitive features disabled:
+
+- `GDI_PUBLIC_SITE_ONLY`
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the shared client also accepts `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` as an alternative)
+- `NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION`
+- `NEXT_PUBLIC_ENABLE_COURSE_SELF_ENROLLMENT`
+- `NEXT_PUBLIC_ENABLE_STUDENT_QR`
+- `NEXT_PUBLIC_ENABLE_STUDENT_ONLINE_CLASSES`
+- `NEXT_PUBLIC_ENABLE_LIBRARY_STORAGE`
+- `NEXT_PUBLIC_ENABLE_ROLE_MANAGEMENT`
+- `NEXT_PUBLIC_ENABLE_ATTENDANCE_SCANNER`
+- `GDI_ENABLE_ATTENDANCE_SCANNER`
+- `NEXT_PUBLIC_COMPANION_APK_URL` is optional; if set, it must be HTTPS.
+
+`GDI_E2E_DIST_DIR` is an optional test/preview output-directory override, not a production secret or required runtime variable. `NODE_ENV` is set by the framework/build environment.
+
+### Existing Supabase Edge Functions (separate backend track)
+
+The existing functions reference `GDI_ALLOWED_ORIGINS`, `GDI_ENABLE_STUDENT_QR`, `GDI_ENABLE_STUDENT_REGISTRATION`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and `RESEND_API_KEY`. Function provider/service keys are secrets: configure them only through the authorized Supabase Function secret manager, never in browser variables, this document, Git, or chat. They are not needed by the public-only Academy site. Do not enable sensitive functions or connect production credentials as part of this handover.
+
+### Protected deployment interpolation
+
+`deploy/env/production.env.example` and `deploy/env/staging.env.example` list the non-secret Compose/workflow names, including `GDI_COMPOSE_PROJECT`, `GDI_NETWORK_NAME`, `GDI_IMAGE_PREFIX`, `GDI_RELEASE_TAG`, `GDI_PUBLIC_SITE_ONLY`, `GDI_APP_MEMORY_LIMIT`, `GDI_APP_CPUS`, `ACADEMY_BIND_PORT` and optional `NEXT_PUBLIC_COMPANION_APK_URL`, plus the feature flags above. For the public-only Academy release, Supabase URL/key values must remain empty and sensitive flags must remain `false`. The deployment env file is protected interpolation input only; Compose does not inject it into the app container. The validator requires the protected directory/file modes specified in `deploy/README.md`.
+
+## 6. Existing Supabase integration
+
+Supabase remains the project's existing hosted backend; this repository does not provision a replacement. `packages/supabase` provides `@supabase/ssr` browser, server and middleware clients using the public URL and anon/publishable key. `packages/auth` shares session/auth behavior. Academy auth routes and Master OS protected features use those packages when configured.
+
+This public-only website release intentionally has no Supabase connection. No database migration, reset, seed, production row/storage change, credential rotation, or live auth/RLS test was performed by this work. The timestamped files under `supabase/migrations/` are repository drafts, not proof of the hosted schema. Before backend-connected testing, the owner/DBA must reconcile the hosted schema and use an isolated Supabase staging project with synthetic data. Keep all production credentials and existing data untouched.
+
+## 7. Known limitations and outstanding approvals
+
+- No reproducible public UI bug was found in the tested routes/viewports. Live-host, production proxy, TLS, Supabase-connected flows and runtime behavior on the Hetzner host remain unverified.
+- Director 1's English spelling remains provisional; the other two director portraits have not been supplied.
+- S M S Nilan's degree wording/certificate details are owner-supplied and unverified; no Meta/Google certification, partnership or endorsement is claimed.
+- Sathyajith's qualification wording (including exact B.Tec & Ed.), honorary credentials, NVQ assessor status, institutional affiliations and current appointments still require owner verification. No current Moratuwa/Colombo employment is claimed.
+- Shop pages are informational only: no approved product listings, price/stock data, purchase, payment or order flow.
+- Service Hub pages are informational only: no active partnership, verified event, scheduled tour, application, request, booking or payment flow.
+- Live has no verified public updates yet; Portfolio categories have no approved public media yet.
+- Live Supabase auth/security testing requires owner-approved isolated staging and synthetic data; it must not be tested against production.
+- The local lint run reports 11 warnings in existing image/font usage; there were no lint errors.
+
+## 8. Hosting and deployment instructions
+
+### Target and current boundary
+
+The intended public hostname is **`https://gdilk.ceyteq.online`** on the existing CEYTEQ-managed Hetzner server. The site-specific template is `deploy/nginx/gdi-academy-ceyteq.conf.template`; it targets Academy loopback port 13000 and contains TLS path assumptions that must be verified by the existing proxy owner. Production Compose defaults to loopback `127.0.0.1:13000`; staging defaults to `127.0.0.1:13100`. These are proposed repository defaults, not verified free host ports.
+
+No SSH connection, server inventory, Docker build/pull, installation, proxy test, DNS/TLS check, firewall change, Supabase access or production deployment was performed by this handover. Do not modify CEYTEQ OS or other CEYTEQ services. Do not install the Nginx template, reload the proxy, change DNS, open firewall ports, stop containers or run migrations without explicit owner authorization.
+
+### Existing deployment package
+
+- `deploy/docker/next-app.Dockerfile` builds a selected app as a standalone Node service.
+- Root `docker-compose.yml` defaults to Academy only; optional profiles exist for Master OS, Shop and Service Hub and are not part of the first public-site release.
+- `deploy/scripts/server-readonly-preflight.sh` performs a read-only host inventory. Run it only after the owner authorizes the connection and confirms the target host.
+- `deploy/scripts/install.sh staging` initializes a staging placeholder only; it does not initialize production secrets/configuration.
+- `deploy/scripts/validate-env.sh` validates the owner-protected target env file, allowlisted keys, public-only flags, empty Supabase values and GHCR image prefix.
+- `deploy/scripts/preflight.sh <staging|production>` validates the host/Compose configuration without starting or stopping containers.
+- `deploy/scripts/update.sh <target> <immutable-release-tag>` and `deploy/scripts/rollback.sh` operate through the documented deployment wrapper/health gate. Read `deploy/README.md` before using them.
+- `.github/workflows/deploy.yml` is manual-only, `main`-only, Academy-only and uses a dedicated `gdi-deploy` self-hosted runner. Production is additionally gated by the protected `production` Environment/reviewer configuration and `GDI_PRODUCTION_RELEASE_ENABLED=true`. PR #24 is a feature branch, so this workflow cannot deploy it as-is. This handover does not authorize merging to `main`; the owner/Codex must choose and authorize a release path before any deployment.
+
+### Owner-authorized server connection requirements
+
+Before Codex on the existing server does anything beyond reading this repository:
+
+1. The owner must identify and authorize the exact Hetzner host, login account, SSH alias/route and permitted read-only scope. Use the owner's existing credential mechanism outside chat; never request, paste, commit or store passwords, private keys, tokens or MFA codes in this repository or handover.
+2. Verify host identity, OS/architecture, capacity, current processes/containers, occupied loopback ports, Docker/Compose version, outbound GHCR access, existing reverse-proxy ownership, DNS/TLS and rollback path. Start with `./deploy/scripts/server-readonly-preflight.sh` from an approved checkout.
+3. Have CEYTEQ confirm the isolated project/network names, production/staging ports, existing domain vhost and certificate paths. Stop if there is any collision or proxy ownership ambiguity.
+4. If the existing GitHub deployment workflow is to be used, the repository owner must authorize an isolated dedicated runner labelled `gdi-deploy`, verify private GHCR permissions, configure protected staging/production Environments and production reviewers, and decide how an approved release reaches the workflow's `main`-only gate. Do not bypass that gate or merge without separate owner approval.
+5. Keep `/opt/gdi-ecosystem/shared/<target>.env` owner-protected (`0700` directory, `0600` file), follow the public-only template, keep Supabase settings empty and sensitive flags false, and validate it before Compose. Never copy credentials into Git or the app container.
+6. Only after a separately explicit go-ahead may the owner/Codex install the app, run health checks, and coordinate any reverse-proxy/DNS/TLS cutover. Use immutable release tags and the documented rollback procedure. No production action is authorized by opening PR #24 or by this document.
+
+## 9. Workspace/repository completeness
+
+All required public-site source changes and the three approved portrait WebPs are in the pushed branch/PR. No required website source or approved image is intentionally left only in `/tmp` or another Arena-only location. The original crest is already tracked, and the raw prompt/course-guide attachments are not required runtime files; only approved public information was transcribed into source.
+
+The workspace also contains local-only, non-release items that are intentionally not part of PR #24: an Arena preview-origin edit in `apps/master-os/next.config.ts` and QA screenshots under untracked `artifacts/gdi-*` directories. They are not required for production, and this handover does not stage or claim them as shipped project source. Review them separately if needed; do not fold them into CEYTEQ OS or production changes.
