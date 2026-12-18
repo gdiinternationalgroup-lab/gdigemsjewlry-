@@ -3,7 +3,7 @@
 **Prepared:** 2026-12-17 UTC
 **Repository:** `gdiinternationalgroup-lab/gdigemsjewlry-`
 **Branch:** `arena/91e3e384-gdigemsjewlry`
-**Latest reviewed source commit:** `2f7ddd67a604aa0f1dc8a9fd4f163ac2dbd5c1e1`
+**Latest reviewed source commit:** `a16a5e9b87ab1e18ddab6402f3a9e5cbde51c408`
 **Follow-up pull request:** [#27 — Update GDI board profiles and portraits](https://github.com/gdiinternationalgroup-lab/gdigemsjewlry-/pull/27)
 **Final domain:** `https://gdilk.ceyteq.online`
 **Production state:** **NOT DEPLOYED / NOT AUTHORIZED BY THIS HANDOVER.** No server login, DNS/TLS/proxy change, merge to `main`, backend replacement, or production deployment was performed.
@@ -101,8 +101,9 @@ npm run ci:verify             # lint, typecheck, unit tests, build, E2E
 - `npm test`: passed (29/29 tests), including the updated director-name, portrait-mapping and company-association tests.
 - `npm run lint`: 0 errors and 11 existing image/font warnings.
 - `npm run build -w @gdi/academy`: passed; 42 routes generated.
-- The updated Playwright About-page test was attempted locally but could not start Chromium: `/tmp/chromium` is missing the system library `libnspr4.so`. This is an environment limitation, not a test pass. The earlier 36/36 E2E run and 12 responsive browser checks apply to the earlier commit `18c4c77`, not this new profile update.
-- `git diff --check` passed for the implementation commit. PR #27 is open on this branch; review its GitHub CI and preview checks before any merge decision.
+- Local Playwright cannot start `/tmp/chromium` because the environment lacks `libnspr4.so`; the local E2E attempt is therefore not counted as a pass. The full GitHub CI workflow, including `npm run test:e2e`/browser smoke, passed on current code/test commit `a16a5e9` after the company-list assertions were corrected to target individual list items.
+- The earlier manual 12 responsive browser checks apply to commit `18c4c77`; the director update was additionally checked through a production build, local route/image HTTP checks, and the current PR preview build, but was not manually screenshot-checked at multiple viewport widths.
+- `git diff --check` passed. PR #27's latest Academy and full CI checks passed; Netlify deploy-preview/header/redirect checks passed and pages-changed checks were skipped as appropriate. No production deployment occurred.
 
 QA screenshots under `artifacts/gdi-*` remain local-only review evidence; they are not source assets and are not included in the PR.
 
@@ -143,7 +144,7 @@ This public-only website release intentionally has no Supabase connection. No da
 
 ## 7. Known limitations and outstanding approvals
 
-- No reproducible public UI bug was found in the tested routes/viewports. Live-host, production proxy, TLS, Supabase-connected flows and runtime behavior on the Hetzner host remain unverified.
+- No reproducible public UI bug was found in the previously tested routes/viewports; the new director update passes the current PR browser-smoke workflow and local route/image checks. Live-host, production proxy, TLS, Supabase-connected flows and runtime behavior on the Hetzner host remain unverified.
 - Three director cards now use the owner-supplied short names and mapped photos. Initials are not expanded; confirm names, roles, appointments and associated GDI Group businesses with the owner before public release. No director biography was supplied or invented.
 - S M S Nilan's degree wording/certificate details are owner-supplied and unverified; no Meta/Google certification, partnership or endorsement is claimed.
 - Sathyajith's qualification wording (including exact B.Tec & Ed.), honorary credentials, NVQ assessor status, institutional affiliations and current appointments still require owner verification. No current Moratuwa/Colombo employment is claimed.
