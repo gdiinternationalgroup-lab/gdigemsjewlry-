@@ -3,16 +3,16 @@
 **Prepared:** 2026-12-17 UTC
 **Repository:** `gdiinternationalgroup-lab/gdigemsjewlry-`
 **Branch:** `arena/91e3e384-gdigemsjewlry`
-**Latest reviewed source commit:** `a16a5e9b87ab1e18ddab6402f3a9e5cbde51c408`
-**Follow-up pull request:** [#27 — Update GDI board profiles and portraits](https://github.com/gdiinternationalgroup-lab/gdigemsjewlry-/pull/27)
+**Latest reviewed source commit:** `2a0c27b7e7e828d0da81344a6c9030fa838438de`
+**Follow-up pull request:** [#27 — Update GDI leadership profiles and biographies](https://github.com/gdiinternationalgroup-lab/gdigemsjewlry-/pull/27)
 **Final domain:** `https://gdilk.ceyteq.online`
 **Production state:** **NOT DEPLOYED / NOT AUTHORIZED BY THIS HANDOVER.** No server login, DNS/TLS/proxy change, merge to `main`, backend replacement, or production deployment was performed.
 
-This handover was updated after the director-profile implementation commit above. It is a documentation-only follow-up; use `git log -1 --format=%H` or the PR head SHA for the exact current branch tip.
+This handover records the partner-biography and director-name implementation in source commit `2a0c27b`. The handover itself is updated separately; use `git log -1 --format=%H` or the PR head SHA for the exact current branch tip.
 
 ## 1. Handover summary
 
-The repository is the single source of truth for the existing GDI Digital Ecosystem. It is an npm/Turborepo monorepo containing four Next.js applications and shared Supabase/auth/UI packages. The public-site baseline was merged through PR #24. This post-merge director update is tracked in follow-up PR #27 on the same branch; do not create a duplicate repository or parallel rewrite.
+The repository is the single source of truth for the existing GDI Digital Ecosystem. It is an npm/Turborepo monorepo containing four Next.js applications and shared Supabase/auth/UI packages. The public-site baseline was merged through PR #24. The post-merge leadership-profile updates are tracked in follow-up PR #27 on the same branch; do not create a duplicate repository or parallel rewrite.
 
 The complete public-site/leadership implementation and all required profile assets are committed and pushed. The three director portraits are mapped to the three owner-supplied short names; the two existing Business Partner portraits remain unchanged. Required public-site source, profile data, styles, components and optimized images are in Git. The supplied GDI crest is byte-identical to the already tracked `apps/academy/public/images/gdi-logo.png` (with its WebP derivative); it was not duplicated. Raw leadership prompt material and source attachments containing unapproved/private material are not included in the repository.
 
@@ -24,14 +24,14 @@ The final owner/Codex work should continue only after owner-authorized access to
 
 - Refreshed public homepage, responsive site navigation/footer and Academy overview while preserving the existing GDI identity and Academy course-guide content.
 - About page now presents the Board of Directors before Business Partners. Board and partner order comes from the typed source `apps/academy/src/lib/leadership-content.ts`.
-- About > Board of Directors now shows all three supplied profiles in order: M.A.S. Premasiri (Managing Director), M.A.G.D. Premasiri (Director), and H. L. Thilani Caldera (Director). Their names are visually highlighted and each card lists its own owner-supplied GDI Group business associations.
-- Sathyajith Dharmapriya Buthpitiya and S M S Nilan are assigned to the two Business Partner records. Sathyajith's one shared typed profile/portrait is reused on the Academy Main Lecturer section; its Full Profile is accessible with an expandable disclosure.
+- About > Board of Directors shows all three supplied profiles in order: M. A. S. Premasiri (Managing Director), M. A. G. D. Premasiri (Director), and H. L. Thilani Caldera (Director). Their names are visually highlighted and each card lists its own owner-supplied GDI Group business associations.
+- About > Business Partners includes the supplied full profiles for Sathyajith Dharmapriya Buthpitiya and S. Nilan, with expandable Full Profile sections. Sathyajith's single shared typed profile/portrait is reused on the Academy Main Lecturer section, and the existing Academy link remains. Nilan's supplied “View Main Lecturer profile” line is kept as a link to Sathyajith's shared profile.
 - The three director portraits are locally optimized WebP assets at 864 × 1152. They are rendered in the existing responsive 4:5 frames with `object-fit: cover`; no facial retouching was applied:
-  - `apps/academy/public/images/leadership/sunil-premasiri.webp` — M.A.S. Premasiri
-  - `apps/academy/public/images/leadership/gayan-dhanushka-premasiri.webp` — M.A.G.D. Premasiri
+  - `apps/academy/public/images/leadership/sunil-premasiri.webp` — M. A. S. Premasiri
+  - `apps/academy/public/images/leadership/gayan-dhanushka-premasiri.webp` — M. A. G. D. Premasiri
   - `apps/academy/public/images/leadership/lakmini-thilani-caldera.webp` — H. L. Thilani Caldera
 - The two existing Business Partner portraits remain local 1000 × 1250 WebPs: `sathyajith-dharmapriya-buthpitiya.webp` and `s-m-s-nilan.webp`. All profile photos have descriptive alt text.
-- Director display names, roles and company associations are owner-supplied; the initials are shown as provided and are not expanded. Confirm name spelling, corporate relationships and current appointment status before release; no director biographies or credentials were invented. S M S Nilan's owner-supplied degree/certificate details remain unverified and Meta/Google items are described as areas of expertise, not certifications or endorsements. Sathyajith's qualifications, exact B.Tec & Ed. wording, NVQ assessor status, affiliations and appointment details remain pending confirmation; his PhD is explicitly honorary, and no current employment at Moratuwa or Colombo is claimed.
+- Director display names, roles and company associations are owner-supplied; the spaced initials are not expanded. Confirm name spelling, corporate relationships and current appointment status before release; no director biographies or credentials were invented. S. Nilan's BSc in IT Science & Digital Business, 15+ years of experience and Meta/Google areas of expertise are owner-supplied and remain subject to owner confirmation; no certification, partnership or endorsement is implied. Sathyajith's qualifications, exact B.Tec & Ed. wording, NVQ assessor status, affiliations and appointment details remain pending confirmation; his PhD is explicitly honorary, and no current university employment at Moratuwa or Colombo is claimed.
 - Public information routes include Higher Education Pathways, Live, Portfolio, Service Hub overview/partnership/events/tours, and Online Store/category pages. Pages distinguish future concepts from verified information.
 - No operational registration/enrollment, student, shopping/payment, service request/booking, real-time market feed, or gallery-media flow is enabled by the public-only release. No unapproved portfolio media, partners, events, products, prices or qualifications were invented.
 
@@ -94,16 +94,16 @@ npm run ci:verify             # lint, typecheck, unit tests, build, E2E
 
 `npm run build:academy` builds Academy only. Production containers use the standalone `server.js` output through `deploy/docker/next-app.Dockerfile`; do not use `next start` as a substitute for a standalone production preview. The production Compose config starts Academy only by default; other apps require separate, explicit scope approval.
 
-### Latest verification for the director-profile update
+### Latest verification for the partner-biography and director-name update
 
-- Full monorepo `npm run build`: passed (4/4 apps; Academy generated 42 routes, Master OS 24, Shop 3, Service Hub 3).
-- `npm run typecheck`: passed (8/8 workspaces).
-- `npm test`: passed (29/29 tests), including the updated director-name, portrait-mapping and company-association tests.
-- `npm run lint`: 0 errors and 11 existing image/font warnings.
-- `npm run build -w @gdi/academy`: passed; 42 routes generated.
-- Local Playwright cannot start `/tmp/chromium` because the environment lacks `libnspr4.so`; the local E2E attempt is therefore not counted as a pass. The full GitHub CI workflow, including `npm run test:e2e`/browser smoke, passed on current code/test commit `a16a5e9` after the company-list assertions were corrected to target individual list items.
-- The earlier manual 12 responsive browser checks apply to commit `18c4c77`; the director update was additionally checked through a production build, local route/image HTTP checks, and the current PR preview build, but was not manually screenshot-checked at multiple viewport widths.
-- `git diff --check` passed. PR #27's latest Academy and full CI checks passed; Netlify deploy-preview/header/redirect checks passed and pages-changed checks were skipped as appropriate. No production deployment occurred.
+- Local `npm test`: passed (30/30 tests); leadership tests assert the exact supplied copy, corrected display names, profile sharing and portrait mappings.
+- Local `npm --workspace @gdi/academy run typecheck`: passed. Local Academy lint: 0 errors and 6 existing image warnings.
+- Local `npm run build:academy`: passed; 42 routes generated. The full GitHub CI `npm run build` also passed on source/test commit `2a0c27b` (4/4 apps).
+- GitHub CI run `50369029694` passed on `2a0c27b`, including lint, typecheck, unit tests, build and browser smoke/E2E (36 passed). Arena Academy checks run `50369015861` also passed (8 browser checks).
+- `npm run test:e2e -- --list` found 36 tests. Local Chromium execution remains unavailable because this environment lacks `libnspr4.so`; the remote CI/browser-smoke run is the E2E pass.
+- Local Academy preview returned HTTP 200 for `/about` and `/academy`; rendered content includes the corrected director names, partner names and supplied profile sections. The dev preview was not a production deployment. Earlier manual responsive checks (12 widths) apply to commit `18c4c77`; the current profile update was not manually screenshot-checked at multiple viewport widths.
+- Netlify Academy/Master OS deploy-preview, header and redirect checks passed; Pages-changed checks were skipped as appropriate. At the last check, the separate Cloudflare “Workers Builds: gdigemsjewlry” status remained pending despite all application/preview checks passing; no action was taken on that external status.
+- `git diff --check` passed. No merge or production deployment occurred.
 
 QA screenshots under `artifacts/gdi-*` remain local-only review evidence; they are not source assets and are not included in the PR.
 
@@ -144,9 +144,9 @@ This public-only website release intentionally has no Supabase connection. No da
 
 ## 7. Known limitations and outstanding approvals
 
-- No reproducible public UI bug was found in the previously tested routes/viewports; the new director update passes the current PR browser-smoke workflow and local route/image checks. Live-host, production proxy, TLS, Supabase-connected flows and runtime behavior on the Hetzner host remain unverified.
+- No reproducible public UI bug was found in the previously tested routes/viewports; the current leadership-profile update passes the PR browser-smoke workflow and local route checks. Live-host, production proxy, TLS, Supabase-connected flows and runtime behavior on the Hetzner host remain unverified.
 - Three director cards now use the owner-supplied short names and mapped photos. Initials are not expanded; confirm names, roles, appointments and associated GDI Group businesses with the owner before public release. No director biography was supplied or invented.
-- S M S Nilan's degree wording/certificate details are owner-supplied and unverified; no Meta/Google certification, partnership or endorsement is claimed.
+- S. Nilan's BSc in IT Science & Digital Business and 15+ years of industry experience are owner-supplied and unverified. Meta/Google items are shown only as areas of expertise; no certification, partnership or endorsement is claimed.
 - Sathyajith's qualification wording (including exact B.Tec & Ed.), honorary credentials, NVQ assessor status, institutional affiliations and current appointments still require owner verification. No current Moratuwa/Colombo employment is claimed.
 - Shop pages are informational only: no approved product listings, price/stock data, purchase, payment or order flow.
 - Service Hub pages are informational only: no active partnership, verified event, scheduled tour, application, request, booking or payment flow.
