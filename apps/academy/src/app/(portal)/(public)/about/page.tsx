@@ -3,12 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpen, MapPin, ShieldAlert, Users } from "lucide-react";
 import { LeadershipProfileCard } from "@/components/LeadershipProfileCard";
+import { BusinessPartnerFullProfile } from "@/components/BusinessPartnerFullProfile";
 import { COURSE_CATEGORIES } from "@/lib/courses";
 import {
   BOARD_OF_DIRECTORS,
   BUSINESS_PARTNERS,
   LEADERSHIP_PUBLICATION_NOTICE,
-  SATHYAJITH_PROFILE,
 } from "@/lib/leadership-content";
 
 export const metadata: Metadata = {
@@ -68,7 +68,7 @@ export default function AboutPage() {
           <div>
             <p className="eyebrow">GDI Group · leadership</p>
             <h2 id="board-of-directors-heading">Board of Directors</h2>
-            <p>Director names and roles are presented as supplied. No biographies, chairperson titles, executive titles or credentials have been added.</p>
+            <p>Director names, roles, supplied portraits and GDI Group business associations are presented for review. No biographies or credentials have been added.</p>
           </div>
           <span className="leadership-section__count">{BOARD_OF_DIRECTORS.length} directors</span>
         </div>
@@ -85,7 +85,7 @@ export default function AboutPage() {
           <div>
             <p className="eyebrow">GDI Group · partner profiles</p>
             <h2 id="business-partners-heading">Business Partners</h2>
-            <p>Two owner-supplied profiles are shown for review. The Main Lecturer profile is shared with the Academy page.</p>
+            <p>Two owner-supplied profiles are shown for review with expandable Full Profiles. Sathyajith&apos;s Main Lecturer profile is also shared with the Academy page.</p>
           </div>
           <span className="leadership-section__count">{BUSINESS_PARTNERS.length} profiles</span>
         </div>
@@ -95,25 +95,9 @@ export default function AboutPage() {
               key={profile.id}
               profile={profile}
               className="leadership-profile-card--partner"
-              profileLink={profile.id === SATHYAJITH_PROFILE.id ? { href: "/academy#main-lecturer", label: "View Main Lecturer profile" } : undefined}
+              profileLink={{ href: "/academy#main-lecturer", label: "View Main Lecturer profile" }}
             >
-              {profile.id !== SATHYAJITH_PROFILE.id && (profile.education?.length || profile.expertise?.length) ? (
-                <section className="leadership-profile-facts" aria-labelledby={`${profile.id}-education-expertise`}>
-                  <h4 id={`${profile.id}-education-expertise`}>Education &amp; Professional Expertise</h4>
-                  {profile.education?.length ? (
-                    <div>
-                      <h5>Education (owner-supplied)</h5>
-                      <ul>{profile.education.map((item) => <li key={item}>{item}</li>)}</ul>
-                    </div>
-                  ) : null}
-                  {profile.expertise?.length ? (
-                    <div>
-                      <h5>Areas of professional expertise</h5>
-                      <ul>{profile.expertise.map((item) => <li key={item}>{item}</li>)}</ul>
-                    </div>
-                  ) : null}
-                </section>
-              ) : null}
+              <BusinessPartnerFullProfile profile={profile} />
             </LeadershipProfileCard>
           ))}
         </div>
@@ -169,7 +153,7 @@ export default function AboutPage() {
             <address className="mt-3 not-italic font-editorial text-2xl text-white sm:text-3xl">No. 265, Akkaravita, Gampaha, Sri Lanka.</address>
             <p className="mt-2 text-xs leading-5 text-white/60">The existing site uses “Akkaravita,” and the handover identifies the postal address as the only verified public contact. The supplied PDF spells the locality “Akarawita”; ask the owner to reconcile this discrepancy before changing the address. The PDF phone, email and website details are not verified for publication.</p>
           </div>
-          <div className="flex items-center gap-3 text-white/60"><Users className="h-5 w-5 text-sapphire-ice" aria-hidden="true" /><span className="max-w-48 text-xs leading-5">Owner-supplied portraits are shown for Sunil Premasiri, Sathyajith Dharmapriya Buthpitiya and S M S Nilan; the other two director portraits remain pending.</span></div>
+          <div className="flex items-center gap-3 text-white/60"><Users className="h-5 w-5 text-sapphire-ice" aria-hidden="true" /><span className="max-w-48 text-xs leading-5">Owner-supplied portraits are shown for all three GDI Group directors and the two Business Partners; confirm names, roles and company associations before public release.</span></div>
         </div>
       </section>
 
