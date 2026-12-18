@@ -3,12 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpen, MapPin, ShieldAlert, Users } from "lucide-react";
 import { LeadershipProfileCard } from "@/components/LeadershipProfileCard";
+import { BusinessPartnerFullProfile } from "@/components/BusinessPartnerFullProfile";
 import { COURSE_CATEGORIES } from "@/lib/courses";
 import {
   BOARD_OF_DIRECTORS,
   BUSINESS_PARTNERS,
   LEADERSHIP_PUBLICATION_NOTICE,
-  SATHYAJITH_PROFILE,
 } from "@/lib/leadership-content";
 
 export const metadata: Metadata = {
@@ -85,7 +85,7 @@ export default function AboutPage() {
           <div>
             <p className="eyebrow">GDI Group · partner profiles</p>
             <h2 id="business-partners-heading">Business Partners</h2>
-            <p>Two owner-supplied profiles are shown for review. The Main Lecturer profile is shared with the Academy page.</p>
+            <p>Two owner-supplied profiles are shown for review with expandable Full Profiles. Sathyajith&apos;s Main Lecturer profile is also shared with the Academy page.</p>
           </div>
           <span className="leadership-section__count">{BUSINESS_PARTNERS.length} profiles</span>
         </div>
@@ -95,25 +95,9 @@ export default function AboutPage() {
               key={profile.id}
               profile={profile}
               className="leadership-profile-card--partner"
-              profileLink={profile.id === SATHYAJITH_PROFILE.id ? { href: "/academy#main-lecturer", label: "View Main Lecturer profile" } : undefined}
+              profileLink={{ href: "/academy#main-lecturer", label: "View Main Lecturer profile" }}
             >
-              {profile.id !== SATHYAJITH_PROFILE.id && (profile.education?.length || profile.expertise?.length) ? (
-                <section className="leadership-profile-facts" aria-labelledby={`${profile.id}-education-expertise`}>
-                  <h4 id={`${profile.id}-education-expertise`}>Education &amp; Professional Expertise</h4>
-                  {profile.education?.length ? (
-                    <div>
-                      <h5>Education (owner-supplied)</h5>
-                      <ul>{profile.education.map((item) => <li key={item}>{item}</li>)}</ul>
-                    </div>
-                  ) : null}
-                  {profile.expertise?.length ? (
-                    <div>
-                      <h5>Areas of professional expertise</h5>
-                      <ul>{profile.expertise.map((item) => <li key={item}>{item}</li>)}</ul>
-                    </div>
-                  ) : null}
-                </section>
-              ) : null}
+              <BusinessPartnerFullProfile profile={profile} />
             </LeadershipProfileCard>
           ))}
         </div>

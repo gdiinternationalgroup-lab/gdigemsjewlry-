@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { PublicPersonProfile } from "@/lib/leadership-content";
 import { ProfilePortrait } from "@/components/ProfilePortrait";
+import { OwnerSuppliedCopy } from "@/components/OwnerSuppliedCopy";
 
 export function LeadershipProfileCard({
   profile,
@@ -25,11 +26,21 @@ export function LeadershipProfileCard({
         <h3>{profile.name}</h3>
         {profile.professionalTitle ? <p className="leadership-profile-card__title">{profile.professionalTitle}</p> : null}
         {profile.focus?.length ? <p className="leadership-profile-card__focus"><strong>Focus:</strong> {profile.focus.join(" · ")}</p> : null}
+        {profile.shortBiographyHeading ? (
+          <p className="leadership-profile-card__biography-heading">{profile.shortBiographyHeading}</p>
+        ) : null}
+        {profile.shortBiographyAttribution ? (
+          <p className="leadership-profile-card__biography-attribution">
+            <OwnerSuppliedCopy text={profile.shortBiographyAttribution} />
+          </p>
+        ) : null}
         <p className="leadership-profile-card__biography">
-          {profile.shortBiography ??
-            (profile.groupCompanies?.length
-              ? "Owner-supplied GDI Group business associations are listed below."
-              : "A public biography was not supplied for this preview.")}
+          <OwnerSuppliedCopy
+            text={profile.shortBiography ??
+              (profile.groupCompanies?.length
+                ? "Owner-supplied GDI Group business associations are listed below."
+                : "A public biography was not supplied for this preview.")}
+          />
         </p>
         {profile.groupCompanies?.length ? (
           <section

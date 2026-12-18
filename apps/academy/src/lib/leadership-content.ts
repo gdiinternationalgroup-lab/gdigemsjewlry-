@@ -18,10 +18,13 @@ export type PublicPersonProfile = {
   groupCompanies?: readonly string[];
   shortBiography?: string;
   fullBiography?: string;
+  shortBiographyHeading?: string;
+  shortBiographyAttribution?: string;
   portrait: PortraitAsset;
   education?: readonly string[];
   expertise?: readonly string[];
   experience?: readonly string[];
+  expertiseHeading?: string;
   reviewNotes?: readonly string[];
 };
 
@@ -31,18 +34,18 @@ export const LEADERSHIP_PUBLICATION_NOTICE =
 export const BOARD_OF_DIRECTORS: readonly PublicPersonProfile[] = [
   {
     id: "sunil-premasiri",
-    name: "M.A.S. Premasiri",
+    name: "M. A. S. Premasiri",
     roles: ["Managing Director, GDI Group"],
     groupCompanies: ["GDI Sweet", "GDI Bakery", "GDI Royal Ride", "GDI Super Pvt Ltd"],
     portrait: {
       status: "approved",
       src: "/images/leadership/sunil-premasiri.webp",
-      alt: "M.A.S. Premasiri, Managing Director of GDI Group.",
+      alt: "M. A. S. Premasiri, Managing Director of GDI Group.",
     },
   },
   {
     id: "gayan-dhanushka-premasiri",
-    name: "M.A.G.D. Premasiri",
+    name: "M. A. G. D. Premasiri",
     roles: ["Director, GDI Group"],
     groupCompanies: [
       "GDI Royal Green Pvt Ltd",
@@ -53,7 +56,7 @@ export const BOARD_OF_DIRECTORS: readonly PublicPersonProfile[] = [
     portrait: {
       status: "approved",
       src: "/images/leadership/gayan-dhanushka-premasiri.webp",
-      alt: "M.A.G.D. Premasiri, Director of GDI Group.",
+      alt: "M. A. G. D. Premasiri, Director of GDI Group.",
     },
   },
   {
@@ -75,6 +78,7 @@ export const SATHYAJITH_PROFILE: PublicPersonProfile = {
   name: "Sathyajith Dharmapriya Buthpitiya",
   roles: [
     "Business Partner, GDI Group",
+    "Director Of GDI International Academy of Gem and Jewelry",
     "Senior Lecturer, GDI International Academy of Gem and Jewelry",
   ],
   professionalTitle:
@@ -96,6 +100,7 @@ export const SATHYAJITH_PROFILE: PublicPersonProfile = {
     "PDCP.",
     "MGA (expansion and exact nomenclature not supplied).",
   ],
+  expertiseHeading: "Professional Expertise",
   expertise: [
     "Gem and jewelry education, marketing and vocational education.",
     "Jewellery Design & Manufacturing Technology.",
@@ -115,27 +120,32 @@ export const SATHYAJITH_PROFILE: PublicPersonProfile = {
 
 const NILAN_PROFILE: PublicPersonProfile = {
   id: "s-m-s-nilan",
-  name: "S M S Nilan",
-  roles: ["Business Partner, GDI Group"],
-  professionalTitle: "Founder — CEYTEQ (Ceylon Technology)",
-  focus: ["Digital Marketing", "Technology", "Business Development"],
+  name: "S. Nilan",
+  roles: ["Business Partner — GDI Group"],
+  professionalTitle:
+    "Founder — CEYTEQ (Ceylon Technology) | Marketing & Digital Media Management Consultant",
+  shortBiographyHeading: "Alternative Short Bio (for Team Cards / Grid View)",
+  shortBiographyAttribution:
+    "**S. Nilan** — *Business Partner | Marketing & Digital Media Management Consultant*",
   shortBiography:
-    "S M S Nilan is the founder of CEYTEQ (Ceylon Technology), a technology and digital marketing company. With a BSc in Computer Science from the University of London, he combines technical knowledge with digital marketing, business development and digital transformation expertise. As a business partner of GDI Group, he supports the development of its digital presence, brand strategy, marketing initiatives and technology ecosystem.",
+    "Founder of **CEYTEQ (Ceylon Technology)**, S. Nilan brings a BSc in IT Science & Digital Business and 15+ years of expertise in marketing, digital transformation, and technology. As a Business Partner of **GDI Group** and **GDI International Academy of Gem and Jewellery**, he drives brand strategy, Google/Meta marketing initiatives, and the group's digital ecosystem.",
+  fullBiography:
+    "S. Nilan is the Founder of **CEYTEQ (Ceylon Technology)**, a technology and digital marketing agency specializing in digital transformation, brand growth, and custom technology solutions. Holding a **BSc in IT Science & Digital Business** (Computer Science & Digital Business Management) from the University of London and bringing over 15 years of industry experience in advertising, marketing, and management, he bridges the gap between technical architecture and high-impact business development.\n\nAs a **Business Partner of GDI Group** and the **GDI International Academy of Gem and Jewellery**, S. Nilan provides strategic **Marketing and Digital Media Management Consulting**. He leads the development of the group’s digital presence, brand strategy, lead-generation initiatives, and overarching technology ecosystem—empowering GDI to scale its reach, streamline operations, and connect with global audiences through data-driven innovation.",
   portrait: {
     status: "approved",
     src: "/images/leadership/s-m-s-nilan.webp",
-    alt: "S M S Nilan, Business Partner and Founder of CEYTEQ (Ceylon Technology).",
+    alt: "S. Nilan, Business Partner and Founder of CEYTEQ (Ceylon Technology).",
   },
-  education: ["BSc in Computer Science — University of London (owner-supplied; degree wording awaits confirmation)."],
+  expertiseHeading: "Areas of Professional Expertise",
   expertise: [
-    "Meta — Digital Marketing.",
-    "Google Ads.",
-    "Google AI.",
-    "Google Digital Marketing.",
-    "Google AdSense.",
+    "**Meta Digital Marketing & Ads:** Strategic campaign architecture, audience targeting, and performance optimization across Meta platforms.",
+    "**Google Ads & Digital Marketing:** Search, display, and conversion-focused advertising designed to maximize ROI and brand visibility.",
+    "**Google AI & Digital Transformation:** Leveraging AI-driven tools and automation to modernize marketing workflows and business operations.",
+    "**Google Analytics:** Data-driven performance tracking, conversion analysis, and actionable insights for continuous growth.",
+    "**Brand Strategy & Technology Ecosystems:** End-to-end digital presence management, web infrastructure, and strategic consulting for scalable business growth.",
   ],
   reviewNotes: [
-    "Education details and exact certificate names are owner-supplied and require confirmation. Meta and Google items are presented only as areas of professional expertise, not certification or endorsement claims.",
+    "The education and 15+ years of experience are owner-supplied and require confirmation. The Meta and Google descriptions are presented only as areas of professional expertise, not certification or endorsement claims.",
     "No Google Partner or Meta Business Partner accreditation is implied for CEYTEQ or GDI.",
   ],
 };

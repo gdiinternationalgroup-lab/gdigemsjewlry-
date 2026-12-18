@@ -161,16 +161,16 @@ test("About page shows the ordered Board and Business Partners with review-safe 
   const directors = page.locator(".leadership-profile-grid--directors .leadership-profile-card__body h3");
   await expect(page.getByRole("heading", { name: "Board of Directors" })).toBeVisible();
   await expect(directors).toHaveText([
-    "M.A.S. Premasiri",
-    "M.A.G.D. Premasiri",
+    "M. A. S. Premasiri",
+    "M. A. G. D. Premasiri",
     "H. L. Thilani Caldera",
   ]);
   await expect(page.getByText(/confirm name spelling, current appointment status, qualifications and corporate relationships/i)).toBeVisible();
   await expect(page.getByRole("heading", { name: "GDI Group companies", exact: true })).toHaveCount(3);
-  await expect(page.locator('ul[aria-label="M.A.S. Premasiri associated GDI Group businesses"] li')).toHaveText([
+  await expect(page.locator('ul[aria-label="M. A. S. Premasiri associated GDI Group businesses"] li')).toHaveText([
     "GDI Sweet", "GDI Bakery", "GDI Royal Ride", "GDI Super Pvt Ltd",
   ]);
-  await expect(page.locator('ul[aria-label="M.A.G.D. Premasiri associated GDI Group businesses"] li')).toHaveText([
+  await expect(page.locator('ul[aria-label="M. A. G. D. Premasiri associated GDI Group businesses"] li')).toHaveText([
     "GDI Royal Green Pvt Ltd", "GDI Royal Ride", "GDI International Academy of Gem and Jewelry", "GDI Globe Media",
   ]);
   await expect(page.locator('ul[aria-label="H. L. Thilani Caldera associated GDI Group businesses"] li')).toHaveText([
@@ -179,16 +179,16 @@ test("About page shows the ordered Board and Business Partners with review-safe 
 
   const partners = page.locator(".leadership-profile-grid--partners .leadership-profile-card__body h3");
   await expect(page.getByRole("heading", { name: "Business Partners" })).toBeVisible();
-  await expect(partners).toHaveText(["Sathyajith Dharmapriya Buthpitiya", "S M S Nilan"]);
+  await expect(partners).toHaveText(["Sathyajith Dharmapriya Buthpitiya", "S. Nilan"]);
   await expect(page.locator(".leadership-profile-grid--directors .leadership-profile-card")).toHaveCount(3);
   await expect(page.locator(".leadership-profile-grid--partners .leadership-profile-card")).toHaveCount(2);
   await expect(page.locator(".leadership-portrait__placeholder")).toHaveCount(0);
 
   const directorPortraits = page.locator(".leadership-profile-grid--directors .leadership-portrait__image");
   await expect(directorPortraits).toHaveCount(3);
-  await expect(directorPortraits.nth(0)).toHaveAttribute("alt", "M.A.S. Premasiri, Managing Director of GDI Group.");
+  await expect(directorPortraits.nth(0)).toHaveAttribute("alt", "M. A. S. Premasiri, Managing Director of GDI Group.");
   await expect(directorPortraits.nth(0)).toHaveAttribute("src", /sunil-premasiri\.webp/);
-  await expect(directorPortraits.nth(1)).toHaveAttribute("alt", "M.A.G.D. Premasiri, Director of GDI Group.");
+  await expect(directorPortraits.nth(1)).toHaveAttribute("alt", "M. A. G. D. Premasiri, Director of GDI Group.");
   await expect(directorPortraits.nth(1)).toHaveAttribute("src", /gayan-dhanushka-premasiri\.webp/);
   await expect(directorPortraits.nth(2)).toHaveAttribute("alt", "H. L. Thilani Caldera, Director of GDI Group.");
   await expect(directorPortraits.nth(2)).toHaveAttribute("src", /lakmini-thilani-caldera\.webp/);
@@ -196,19 +196,32 @@ test("About page shows the ordered Board and Business Partners with review-safe 
   await expect(partnerPortraits).toHaveCount(2);
   await expect(partnerPortraits.nth(0)).toHaveAttribute("alt", "Sathyajith Dharmapriya Buthpitiya, Business Partner and Senior Lecturer.");
   await expect(partnerPortraits.nth(0)).toHaveAttribute("src", /sathyajith-dharmapriya-buthpitiya\.webp/);
-  await expect(partnerPortraits.nth(1)).toHaveAttribute("alt", "S M S Nilan, Business Partner and Founder of CEYTEQ (Ceylon Technology).");
+  await expect(partnerPortraits.nth(1)).toHaveAttribute("alt", "S. Nilan, Business Partner and Founder of CEYTEQ (Ceylon Technology).");
   await expect(partnerPortraits.nth(1)).toHaveAttribute("src", /s-m-s-nilan\.webp/);
-  await expect(page.getByRole("heading", { name: "Education & Professional Expertise" })).toBeVisible();
+  const partnerCards = page.locator(".leadership-profile-grid--partners .leadership-profile-card");
+  await partnerCards.nth(0).locator(".business-partner-full-profile summary").click();
+  await expect(partnerCards.nth(0).getByRole("heading", { name: "Academic and Professional Qualifications (as supplied)" })).toBeVisible();
+  await expect(partnerCards.nth(0).getByText(/Honorary PhD — explicitly honorary; not an earned research doctorate/i)).toBeVisible();
+  await expect(partnerCards.nth(0).getByRole("heading", { name: "Professional Expertise" })).toBeVisible();
   await expect(page.getByText(/not certification or endorsement claims/i)).toBeVisible();
   await expect(page.getByText(/no Google Partner or Meta Business Partner accreditation is implied/i)).toBeVisible();
-  await expect(page.getByRole("link", { name: "View Main Lecturer profile" })).toHaveAttribute("href", "/academy#main-lecturer");
+
+  await partnerCards.nth(1).locator(".business-partner-full-profile summary").click();
+  await expect(partnerCards.nth(1).getByRole("heading", { name: "Professional Biography" })).toBeVisible();
+  await expect(partnerCards.nth(1).getByRole("heading", { name: "Areas of Professional Expertise" })).toBeVisible();
+  await expect(partnerCards.nth(1).getByText(/Meta Digital Marketing & Ads/)).toBeVisible();
+  await expect(partnerCards.nth(1).getByText(/over 15 years of industry experience/)).toBeVisible();
+
+  const lecturerLinks = page.getByRole("link", { name: "View Main Lecturer profile" });
+  await expect(lecturerLinks).toHaveCount(2);
+  await expect(lecturerLinks.first()).toHaveAttribute("href", "/academy#main-lecturer");
 
   await expect(page.getByText(/the supplied PDF spells the locality.*Akarawita/i)).toBeVisible();
   await expect(page.locator(".about-review-card")).toHaveCount(4);
   await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
   await expect(page.locator("form")).toHaveCount(0);
 
-  await page.getByRole("link", { name: "View Main Lecturer profile" }).click();
+  await lecturerLinks.first().click();
   await expect(page).toHaveURL(/\/academy#main-lecturer$/);
   await expect(page.getByRole("heading", { name: "Main Lecturer", exact: true })).toBeVisible();
 });
