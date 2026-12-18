@@ -8,6 +8,12 @@ on:
         required: true
         type: choice
         options: [staging, production]
+      delivery:
+        description: Production delivery after reviewer approval
+        type: choice
+        required: true
+        default: runner
+        options: [runner, owner-ssh]
 
 permissions:
   contents: read
@@ -102,6 +108,14 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
+      - name: Record approved production digest for SSH delivery
+        if: inputs.target == 'production' && inputs.delivery == 'owner-ssh'
+        env:
+          DIGEST: ${{ steps.publish.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "Approved production image ghcr.io/${GITHUB_REPOSITORY}academy@$DIGEST for $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Export staging by immutable registry digest
         if: inputs.target == 'staging' && github.ref == 'refs/heads/main'
         env:
@@ -134,6 +148,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       inputs.target == 'production' &&
+      inputs.delivery == 'runner' &&
       github.ref == 'refs/heads/main'
     runs-on: [self-hosted, linux, x64, gdi-deploy]
     environment: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' && 'production' || 'staging' }}
