@@ -51,7 +51,7 @@ const config: Config = {
         navy: "var(--gdi-sapphire-mid)",
         royalNavy: "var(--gdi-sapphire-deep)",
         nearblack: "var(--gdi-graphite-mid)",
-        // Legacy alias retained for existing utility consumers; it resolves to sapphire.
+        // Legacy utility alias retained for compatibility; it resolves to graphite.
         champagne: {
           DEFAULT: "var(--gdi-sapphire-mid)",
           light: "var(--gdi-blue-ash-200)",
@@ -65,10 +65,10 @@ const config: Config = {
         body: ["Manrope Variable", "Manrope", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        "gem-blue": "0 12px 22px -13px rgba(0,24,85,.55), 0 3px 6px rgba(32,33,34,.14), inset 0 1px 0 rgba(255,255,255,.5)",
+        "gem-blue": "0 12px 22px -13px rgba(23, 23, 23, .55), 0 3px 6px rgba(32,33,34,.14), inset 0 1px 0 rgba(255,255,255,.5)",
         "gem-red": "0 12px 22px -13px rgba(86,0,0,.5), 0 3px 6px rgba(32,33,34,.14), inset 0 1px 0 rgba(255,255,255,.5)",
-        card: "0 14px 32px -12px rgba(0,24,85,.16), 0 3px 10px rgba(32,33,34,.045), inset 0 1px 0 rgba(255,255,255,.96)",
-        "card-hover": "0 22px 42px -16px rgba(0,24,85,.22), 0 6px 16px rgba(0,83,252,.12), inset 0 1px 0 rgba(255,255,255,1)",
+        card: "0 14px 32px -12px rgba(23, 23, 23, .16), 0 3px 10px rgba(32,33,34,.045), inset 0 1px 0 rgba(255,255,255,.96)",
+        "card-hover": "0 22px 42px -16px rgba(23, 23, 23, .22), 0 6px 16px rgba(78, 78, 78, .12), inset 0 1px 0 rgba(255,255,255,1)",
       },
       backgroundImage: {
         "gem-blue": "var(--gdi-sapphire-glass-surface)",

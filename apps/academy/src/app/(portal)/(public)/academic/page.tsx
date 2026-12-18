@@ -24,7 +24,7 @@ export default function AcademicPage() {
             they are published. This page makes no accreditation, NVQ,
             diploma, or postgraduate-pathway claim.
           </p>
-          <Link href="/courses" className="btn-gem-blue">
+          <Link href="/courses" className="btn-gem-red">
             Course information <ArrowRight className="h-4 w-4" />
           </Link>
         </section>

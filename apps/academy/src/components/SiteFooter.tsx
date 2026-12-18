@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin } from "lucide-react";
+import { ArrowUpRight, MapPin } from "lucide-react";
 
 const OFFICIAL_NAME = "GDI International Academy of Gem and Jewellery";
 
@@ -9,20 +9,11 @@ const columns = [
     title: "Academy",
     links: [
       { href: "/academy", label: "Academy overview" },
-      { href: "/courses", label: "12 course outlines" },
+      { href: "/courses", label: "Course outlines" },
       { href: "/academic", label: "Academic information" },
-      { href: "/jobs", label: "Career information" },
-      { href: "/government", label: "Government information" },
-      { href: "/library", label: "Library" },
-    ],
-  },
-  {
-    title: "Discover GDI",
-    links: [
-      { href: "/about", label: "About Us" },
-      { href: "/international-market", label: "Market updates" },
-      { href: "/future", label: "Industry outlook" },
-      { href: "/#contact", label: "Contact Us" },
+      { href: "/jobs", label: "Jobs & careers" },
+      { href: "/government", label: "Government opportunities" },
+      { href: "/register", label: "Registration" },
     ],
   },
   {
@@ -30,6 +21,10 @@ const columns = [
     links: [
       { href: "/service-hub", label: "Service Hub" },
       { href: "/shop", label: "Online Store" },
+      { href: "/international-market", label: "Live Feed / Market" },
+      { href: "/about", label: "About GDI" },
+      { href: "/future", label: "Industry outlook" },
+      { href: "/#contact", label: "Contact information" },
     ],
   },
 ];
@@ -37,8 +32,8 @@ const columns = [
 export function SiteFooter() {
   return (
     <footer className="site-footer">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[1.15fr_2fr_1.1fr] lg:gap-14 lg:px-12 lg:py-16">
-        <div>
+      <div className="site-footer__main">
+        <div className="site-footer__identity">
           <Link href="/" className="site-footer__brand" aria-label={`${OFFICIAL_NAME} home`}>
             <Image
               src="/images/gdi-logo.webp"
@@ -48,46 +43,36 @@ export function SiteFooter() {
               className="site-footer__logo"
             />
           </Link>
-          <p className="mt-4 max-w-sm text-sm leading-6 text-white/70">
-            Public information and proposed course outlines from the existing GDI Academy website. Course details remain under academic and owner review.
-          </p>
+          <p className="site-footer__summary">GDI public information and platform previews for the world of gems and jewellery.</p>
         </div>
 
-        <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
-          {columns.map((column) => (
-            <div key={column.title}>
-              <h2 className="text-[10px] font-bold uppercase tracking-[0.18em] text-sapphire-ice">{column.title}</h2>
-              <ul className="mt-4 space-y-3">
-                {column.links.map((link) => (
-                  <li key={link.href}>
-                    <Link href={link.href} className="site-footer__link">{link.label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+        {columns.map((column) => (
+          <div key={column.title} className="site-footer__column">
+            <h2>{column.title}</h2>
+            <ul>
+              {column.links.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="site-footer__link">{link.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
 
-        <div>
-          <h2 className="text-[10px] font-bold uppercase tracking-[0.18em] text-sapphire-ice">Contact information</h2>
-          <address className="mt-4 flex gap-3 not-italic text-sm leading-6 text-white/85">
-            <MapPin className="mt-1 h-4 w-4 shrink-0 text-sapphire-ice" aria-hidden="true" />
+        <div className="site-footer__contact">
+          <h2>Contact information</h2>
+          <address>
+            <MapPin aria-hidden="true" />
             <span>No. 265, Akkaravita,<br />Gampaha, Sri Lanka.</span>
           </address>
-          <p className="mt-3 text-xs leading-5 text-white/60">
-            This is the postal address supplied for this website. Phone, email and other contact channels await verification.
-          </p>
-          <p className="mt-4 text-xs leading-5 text-white/60">
-            This site does not accept applications, enrollment, payments, service requests or personal information.
-          </p>
+          <p>Postal address supplied for this website. Phone, email and other contact channels await verification.</p>
         </div>
       </div>
 
-      <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-5 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
-          <p>© {new Date().getFullYear()} {OFFICIAL_NAME}. All rights reserved.</p>
-          <p>Course outlines are proposed; no accreditation or qualification is claimed.</p>
-        </div>
+      <div className="site-footer__bottom">
+        <p>© {new Date().getFullYear()} {OFFICIAL_NAME}.</p>
+        <p>Service, retail, registration and market workflows are not available through this public site.</p>
+        <Link href="/about">About GDI <ArrowUpRight aria-hidden="true" /></Link>
       </div>
     </footer>
   );

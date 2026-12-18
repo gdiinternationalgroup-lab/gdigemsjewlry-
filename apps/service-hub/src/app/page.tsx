@@ -35,7 +35,7 @@ export default function ServiceHubPage() {
           </div>
         </aside>
 
-        <Link href="/" className="btn-gem-blue mt-8 inline-flex">
+        <Link href="/" className="btn-gem-red mt-8 inline-flex">
           Return to GDI Home <ArrowRight aria-hidden="true" className="h-4 w-4" />
         </Link>
       </section>

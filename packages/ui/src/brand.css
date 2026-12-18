@@ -1,7 +1,7 @@
 /*
-  Official GDI palette sampled from the owner-supplied 1254 x 1254 RGBA mark.
-  Each family keeps its logo-derived highlight, midtone, shadow, and edge values
-  as reusable tokens. Surface gradients add pearl and optical light between them.
+  GDI public interface palette. Neutral pearl, ash and graphite remain the
+  foundation, with restrained sapphire glass accents alongside ruby-red
+  primary actions. The supplied logo asset itself is never recoloured.
 */
 :root {
   /* Ruby red — original GDI lettering and orbital ring. */
@@ -16,25 +16,46 @@
   --gdi-ruby-deep-rgb: 122 0 0;
   --gdi-ruby-highlight-rgb: 252 0 0;
 
-  /* Sapphire blue — central gemstone, from deep facets to the bright crown. */
-  --gdi-sapphire-highlight: #8BD5FD;
-  --gdi-sapphire-bright: #0053FC;
-  --gdi-sapphire-mid: #002064;
-  --gdi-sapphire-deep: #001855;
-  --gdi-sapphire-shadow: #001855;
-  --gdi-sapphire-border: #6E8CB0;
+  /* Sapphire blue — sampled from the unaltered GDI logo. */
+  --gdi-logo-sapphire-highlight: #8BD5FD;
+  --gdi-logo-sapphire-bright: #0053FC;
+  --gdi-logo-sapphire-mid: #002064;
+  --gdi-logo-sapphire-deep: #001855;
+  --gdi-logo-sapphire-border: #6E8CB0;
+  --gdi-logo-ice-blue-mid: #C5D8EA;
+  --gdi-logo-ice-blue-shadow: #3D5771;
+  --gdi-logo-ice-blue-border: #BFD2E6;
+  --gdi-sapphire-highlight: var(--gdi-logo-sapphire-highlight);
+  --gdi-sapphire-bright: var(--gdi-logo-sapphire-bright);
+  --gdi-sapphire-mid: var(--gdi-logo-sapphire-mid);
+  --gdi-sapphire-deep: var(--gdi-logo-sapphire-deep);
+  --gdi-sapphire-shadow: var(--gdi-logo-sapphire-deep);
+  --gdi-sapphire-border: var(--gdi-logo-sapphire-border);
   --gdi-sapphire-rgb: 0 32 100;
   --gdi-sapphire-bright-rgb: 0 83 252;
   --gdi-sapphire-deep-rgb: 0 24 85;
+  --gdi-sapphire: var(--gdi-sapphire-mid);
+  --gdi-midnight: var(--gdi-sapphire-deep);
+  --gdi-midnight-soft: var(--gdi-sapphire-mid);
 
-  /* Metallic silver — globe, open book, and decorative leaves. */
+  /* Neutral metallic silver and ash — sampled from the globe, book and leaves. */
   --gdi-silver-highlight: #FFFFFF;
   --gdi-silver-mid: #CED1D8;
   --gdi-silver-deep: #A8ACB4;
   --gdi-silver-shadow: #6F7178;
   --gdi-silver-border: #C4C8CF;
+  --gdi-ash-highlight: #CED1D8;
+  --gdi-ash-mid: #A8ACB4;
+  --gdi-ash-deep: #6F7178;
+  --gdi-ash-shadow: #383C40;
+  --gdi-ash-border: #C4C8CF;
+  --gdi-ash-50: #FAFAFA;
+  --gdi-ash-100: #FDFDFD;
+  --gdi-ash-200: #D5D8DE;
+  --gdi-ash-300: #C4C8CF;
+  --gdi-ash-400: #A8ACB4;
 
-  /* Ice blue — bright gemstone reflections. */
+  /* Pale sapphire reflections for small accents; page surfaces stay neutral. */
   --gdi-ice-blue-highlight: #8BD5FD;
   --gdi-ice-blue-mid: #C5D8EA;
   --gdi-ice-blue-deep: #6E8CB0;
@@ -43,16 +64,25 @@
   --gdi-blue-ice: var(--gdi-ice-blue-highlight);
   --gdi-blue-ice-rgb: 139 213 253;
 
-  /* Blue ash — soft blue-grey metallic shadows and transitions. */
-  --gdi-blue-ash-highlight: #C5D8EA;
-  --gdi-blue-ash-mid: #A9BFD5;
-  --gdi-blue-ash-deep: #6E8CB0;
-  --gdi-blue-ash-shadow: #3D5771;
-  --gdi-blue-ash-border: #BFD2E6;
-  --gdi-blue-ash-50: #F6F9FC;
-  --gdi-blue-ash-100: #EAF0F6;
-  --gdi-blue-ash-200: #D8E2EC;
-  --gdi-blue-ash-300: #BFD2E6;
+  /* Legacy blue-ash class names remain neutral ash for existing components. */
+  --gdi-blue-ash-highlight: var(--gdi-ash-highlight);
+  --gdi-blue-ash-mid: var(--gdi-ash-mid);
+  --gdi-blue-ash-deep: var(--gdi-ash-deep);
+  --gdi-blue-ash-shadow: var(--gdi-ash-shadow);
+  --gdi-blue-ash-border: var(--gdi-ash-border);
+  --gdi-blue-ash-50: var(--gdi-ash-50);
+  --gdi-blue-ash-100: var(--gdi-ash-100);
+  --gdi-blue-ash-200: var(--gdi-ash-200);
+  --gdi-blue-ash-300: var(--gdi-ash-300);
+  --gdi-blue-ash-400: var(--gdi-ash-400);
+
+  /* Pearl white — crystal and silver highlights. */
+  --gdi-pearl-highlight: #FFFFFF;
+  --gdi-pearl-mid: #FDFDFD;
+  --gdi-pearl-deep: #FAFAFA;
+  --gdi-pearl-border: #D5D8DE;
+  --gdi-pearl: var(--gdi-pearl-highlight);
+  --gdi-pearl-soft: var(--gdi-pearl-deep);
 
   /* Graphite black — original academy lettering. */
   --gdi-graphite-highlight: #383C40;
@@ -61,39 +91,31 @@
   --gdi-graphite-shadow: #141415;
   --gdi-graphite-border: #383C40;
 
-  /* Pearl white — crystal and silver highlights. */
-  --gdi-pearl-highlight: #FFFFFF;
-  --gdi-pearl-mid: #FDFDFD;
-  --gdi-pearl-deep: #FAFCFD;
-  --gdi-pearl-border: #D5D8DE;
-  --gdi-pearl: var(--gdi-pearl-highlight);
-  --gdi-pearl-soft: var(--gdi-pearl-deep);
-
-  /* Brand aliases retained for existing public-page components. */
+  /* Compatibility aliases for the Academy, Shop and Service Hub utilities. */
   --gdi-ruby: var(--gdi-ruby-mid);
   --gdi-ruby-bright: var(--gdi-ruby-highlight);
-  --gdi-sapphire: var(--gdi-sapphire-mid);
-  --gdi-midnight: var(--gdi-sapphire-deep);
-  --gdi-midnight-soft: var(--gdi-sapphire-mid);
-  --gdi-blue-ash-400: var(--gdi-blue-ash-mid);
 
-  /* Transparent ruby/sapphire optical glass, layered from the sampled facets. */
+  /* Faceted ruby glass for primary actions. */
   --gdi-ruby-glass-surface:
     radial-gradient(118% 100% at 17% -42%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.12) 28%, transparent 60%),
     linear-gradient(132deg, transparent 0%, transparent 42%, rgba(255, 255, 255, 0.08) 44%, transparent 51%, transparent 100%),
     linear-gradient(102deg, rgba(255, 255, 255, 0.23) 0%, transparent 19%, rgba(255, 255, 255, 0.08) 44%, transparent 62%, rgba(255, 255, 255, 0.13) 82%, transparent 100%),
     linear-gradient(165deg, var(--gdi-ruby-light) 0%, var(--gdi-ruby-mid) 45%, var(--gdi-ruby-deep) 78%, var(--gdi-ruby-shadow) 100%);
+
+  /* Sapphire glass — the blue counterpart to GDI's ruby-red button finish. */
   --gdi-sapphire-glass-surface:
-    radial-gradient(118% 100% at 17% -42%, rgba(255, 255, 255, 0.4) 0%, rgba(139, 213, 253, 0.2) 24%, transparent 60%),
-    linear-gradient(132deg, transparent 0%, transparent 42%, rgba(255, 255, 255, 0.09) 44%, transparent 51%, transparent 100%),
-    linear-gradient(102deg, rgba(255, 255, 255, 0.22) 0%, transparent 19%, rgba(139, 213, 253, 0.1) 44%, transparent 62%, rgba(255, 255, 255, 0.12) 82%, transparent 100%),
+    radial-gradient(118% 100% at 17% -42%, rgba(255, 255, 255, 0.46) 0%, rgba(139, 213, 253, 0.2) 24%, transparent 60%),
+    linear-gradient(132deg, transparent 0%, transparent 42%, rgba(255, 255, 255, 0.12) 44%, transparent 51%, transparent 100%),
+    linear-gradient(102deg, rgba(255, 255, 255, 0.23) 0%, transparent 19%, rgba(139, 213, 253, 0.11) 44%, transparent 62%, rgba(255, 255, 255, 0.12) 82%, transparent 100%),
     linear-gradient(165deg, var(--gdi-sapphire-bright) 0%, var(--gdi-sapphire-mid) 38%, var(--gdi-sapphire-mid) 62%, var(--gdi-sapphire-deep) 100%);
+
+  /* Soft neutral glass for quiet surfaces, input backgrounds and cards. */
   --gdi-frosted-glass-surface:
     radial-gradient(115% 100% at 16% -30%, rgba(255, 255, 255, 0.96), transparent 58%),
-    linear-gradient(155deg, var(--gdi-pearl-highlight) 0%, var(--gdi-pearl-deep) 50%, var(--gdi-blue-ash-100) 100%);
+    linear-gradient(155deg, var(--gdi-pearl-highlight) 0%, var(--gdi-pearl-deep) 50%, var(--gdi-ash-200) 100%);
   --gdi-crystal-glass-surface:
     radial-gradient(110% 95% at 20% -25%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.66) 38%, transparent 68%),
-    linear-gradient(155deg, var(--gdi-pearl-highlight) 0%, var(--gdi-pearl-deep) 62%, var(--gdi-blue-ash-100) 100%);
+    linear-gradient(155deg, var(--gdi-pearl-highlight) 0%, var(--gdi-pearl-deep) 62%, var(--gdi-ash-100) 100%);
 
   --gdi-focus-sapphire: rgba(0, 83, 252, 0.3);
   --gdi-focus-ruby: rgba(158, 0, 0, 0.28);

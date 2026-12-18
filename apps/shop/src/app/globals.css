@@ -20,7 +20,7 @@ body {
   font-family: var(--font-body);
   color: var(--gdi-graphite-mid);
   background:
-    radial-gradient(900px 300px at 52% -130px, rgba(0, 83, 252, 0.055), transparent 72%),
+    radial-gradient(900px 300px at 52% -130px, rgba(78, 78, 78, 0.055), transparent 72%),
     linear-gradient(180deg, var(--gdi-pearl-soft) 0%, var(--gdi-blue-ash-50) 58%, var(--gdi-pearl-highlight) 100%);
   -webkit-font-smoothing: antialiased;
 }
@@ -32,10 +32,10 @@ h3 {
 }
 
 .gdi-platform-header {
-  border-bottom: 1px solid rgba(191, 210, 230, 0.8);
+  border-bottom: 1px solid rgba(207, 207, 207, 0.8);
   padding-block: 0.7rem;
   background: linear-gradient(180deg, var(--gdi-pearl-highlight) 0%, var(--gdi-pearl-deep) 70%, var(--gdi-blue-ash-50) 100%);
-  box-shadow: 0 8px 24px -20px rgba(0, 24, 85, 0.42);
+  box-shadow: 0 8px 24px -20px rgba(23, 23, 23, 0.42);
 }
 
 .btn-gem-blue,
@@ -65,14 +65,14 @@ h3 {
 .btn-gem-blue,
 .btn-gem-red {
   color: #FFFFFF;
-  text-shadow: 0 1px 1px rgba(0, 24, 85, 0.3);
+  text-shadow: 0 1px 1px rgba(23, 23, 23, 0.3);
 }
 
 .btn-gem-blue {
-  border-color: rgba(197, 216, 234, 0.84);
+  border-color: rgba(213, 213, 213, 0.84);
   border-bottom-color: var(--gdi-sapphire-shadow);
   background: var(--gdi-sapphire-glass-surface);
-  box-shadow: 0 12px 20px -13px rgba(0, 24, 85, 0.55), 0 3px 6px rgba(32, 33, 34, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(0, 24, 85, 0.3);
+  box-shadow: 0 12px 20px -13px rgba(23, 23, 23, 0.55), 0 3px 6px rgba(32, 33, 34, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(23, 23, 23, 0.3);
 }
 
 .btn-gem-red {
@@ -90,7 +90,7 @@ h3 {
   border: 1px solid rgba(255, 255, 255, 0.26);
   border-radius: inherit;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 46%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 1px rgba(0, 15, 40, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 1px rgba(14, 14, 14, 0.18);
   content: "";
   pointer-events: none;
 }
@@ -115,7 +115,7 @@ h3 {
 .btn-gem-red:hover:not(:disabled) {
   transform: translateY(-2px);
   filter: brightness(1.035) saturate(1.035);
-  box-shadow: 0 16px 24px -14px rgba(0, 24, 85, 0.62), 0 4px 8px rgba(32, 33, 34, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.58), inset 0 -1px 0 rgba(0, 24, 85, 0.22);
+  box-shadow: 0 16px 24px -14px rgba(23, 23, 23, 0.62), 0 4px 8px rgba(32, 33, 34, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.58), inset 0 -1px 0 rgba(23, 23, 23, 0.22);
 }
 
 .btn-gem-red:hover:not(:disabled) {
@@ -134,13 +134,13 @@ h3 {
   transform: translateY(1px);
   border-bottom-width: 1px;
   filter: brightness(0.98);
-  box-shadow: inset 0 2px 4px rgba(0, 24, 85, 0.26), 0 2px 4px rgba(32, 33, 34, 0.12);
+  box-shadow: inset 0 2px 4px rgba(23, 23, 23, 0.26), 0 2px 4px rgba(32, 33, 34, 0.12);
 }
 
 .btn-gem-blue:focus-visible,
 .btn-gem-red:focus-visible,
 .btn-ghost:focus-visible {
-  outline: 3px solid rgba(0, 83, 252, 0.34);
+  outline: 3px solid rgba(78, 78, 78, 0.34);
   outline-offset: 3px;
 }
 

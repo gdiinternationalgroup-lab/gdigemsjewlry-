@@ -38,16 +38,24 @@ test("public-only server blocks authentication, dashboards, and non-health APIs"
   }
 });
 
-test("Academy homepage presents proposed courses and only verified contact information", async ({ page }) => {
+test("GDI homepage separates public platforms from the Academy and stays source-accurate", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /a closer look at gems.*jewellery/i })).toBeVisible();
-  await expect(page.getByText(/twelve proposed course outlines from the supplied GDI guide/i)).toBeVisible();
-  const shopPreview = page.locator('a.coming-soon-card[href="/shop"]');
+  await expect(page.getByRole("heading", { name: /explore the world of gems.*with a little more clarity/i })).toBeVisible();
+  await expect(page.getByText(/one place to explore GDI's public platforms/i)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Find your way in." })).toBeVisible();
+  await expect(page.locator(".home-platform-card")).toHaveCount(4);
+  const shopPreview = page.locator('a.home-platform-card[href="/shop"]');
   await expect(shopPreview).toHaveCount(1);
-  await expect(shopPreview).toContainText("Online Store");
-  await expect(page.getByRole("link", { name: "About Us", exact: true }).first()).toHaveAttribute("href", "/about");
+  await expect(shopPreview).toContainText(/no products, stock, orders or checkout/i);
+
+  const mainNavigation = page.getByRole("navigation", { name: "Main navigation" });
+  for (const [label, href] of [["Home", "/"], ["Academy", "/academy"], ["Service Hub", "/service-hub"], ["Online Store", "/shop"], ["About", "/about"], ["Live Feed / Market", "/international-market"]] as const) {
+    await expect(mainNavigation.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", href);
+  }
+  await expect(page.getByRole("link", { name: "About GDI", exact: true }).first()).toHaveAttribute("href", "/about");
   await expect(page.getByText("No. 265, Akkaravita, Gampaha, Sri Lanka.", { exact: true })).toBeVisible();
   await expect(page.getByText(/phone, email and other contact channels await verification/i)).toBeVisible();
+  await expect(page.getByText(/this is not a live data feed or price service/i)).toBeVisible();
   await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
   await expect(page.locator("form")).toHaveCount(0);
 
@@ -85,9 +93,10 @@ test("course bookmarks persist locally and filter to the saved course", async ({
   await saveButton.click();
 
   await expect(page.getByRole("button", { name: "Remove saved course: Gemmology - Basic Level 1" })).toBeVisible();
-  const savedLink = page.getByRole("link", { name: "Saved courses, 1 saved" });
-  await expect(savedLink).toBeVisible();
-  await savedLink.click();
+  const savedToggle = page.getByRole("button", { name: "Saved courses 1", exact: true });
+  await expect(savedToggle).toBeVisible();
+  await savedToggle.click();
+  await expect(savedToggle).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/\/courses\?saved=1$/);
   await expect(page.locator("[data-course-slug]")).toHaveCount(1);
   await expect(page.locator('[data-course-slug="gemmology-basic-level-1"]')).toBeVisible();
@@ -96,7 +105,7 @@ test("course bookmarks persist locally and filter to the saved course", async ({
   await expect(page.locator('[data-course-slug="gemmology-basic-level-1"]')).toBeVisible();
   await page.getByRole("button", { name: "Remove saved course: Gemmology - Basic Level 1" }).click();
   await expect(page.getByRole("heading", { name: "Your saved list is ready" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Saved courses, 0 saved" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Saved courses 0", exact: true })).toBeVisible();
 });
 
 test("course detail presents the PDF hours, days, fees and proposed outlines", async ({ page }) => {
@@ -151,7 +160,7 @@ test("public library, Academy Service Hub and Online Store remain informational"
   await expect(page.getByText(/restricted publications and downloads are not available/i)).toBeVisible();
 
   await page.goto("/service-hub");
-  await expect(page.getByRole("heading", { name: /gem & jewellery service hub.*coming soon/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /gem and jewellery service hub.*coming soon/i })).toBeVisible();
   await expect(page.getByText(/requests, bookings, quotations, payments, and request tracking are not available/i)).toBeVisible();
   await expect(page.locator("form")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /request|book|submit/i })).toHaveCount(0);
@@ -171,13 +180,13 @@ test("Master OS protects staff routes and offers account recovery", async ({ pag
 });
 
 test("Standalone Shop and Service Hub remain non-operational previews", async ({ page }) => {
-  await page.goto("http://127.0.0.1:3102/");
+  await page.goto("http://127.0.0.1:3102/", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: /online store.*coming soon/i })).toBeVisible();
   await expect(page.getByText(/product inquiries, orders, checkout, payment, shipping, returns, and refunds are not available/i)).toBeVisible();
   await expect(page.locator("form")).toHaveCount(0);
 
-  await page.goto("http://127.0.0.1:3103/");
-  await expect(page.getByRole("heading", { name: /gem & jewellery service hub.*coming soon/i })).toBeVisible();
+  await page.goto("http://127.0.0.1:3103/", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: /gem and jewellery service hub.*coming soon/i })).toBeVisible();
   await expect(page.getByText(/requests, bookings, quotations, payments, and request tracking are not available/i)).toBeVisible();
   await expect(page.locator("form")).toHaveCount(0);
 });
@@ -213,12 +222,16 @@ test.describe("mobile layout smoke", () => {
     await page.goto("/");
     const trigger = page.getByRole("button", { name: "Open navigation menu" });
     await trigger.click();
-    const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
+    const mobileNav = page.getByRole("navigation", { name: "Main navigation" });
     await expect(mobileNav).toBeVisible();
     await expect(page.getByRole("button", { name: "Close navigation menu" })).toHaveAttribute("aria-expanded", "true");
-    await mobileNav.locator("details.site-academy-dropdown > summary").click();
-    await mobileNav.getByRole("link", { name: "12 course outlines", exact: true }).click();
+    await mobileNav.getByRole("button", { name: "Open Academy menu" }).click();
+    await expect(mobileNav.getByRole("link", { name: /^Courses\b/ })).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: /^Jobs & careers\b/ })).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: /^Government opportunities\b/ })).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: /^Registration\b/ })).toBeVisible();
+    await mobileNav.getByRole("link", { name: /^Courses\b/ }).click();
     await expect(page).toHaveURL(/\/courses$/);
-    await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeHidden();
+    await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeHidden();
   });
 });

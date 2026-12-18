@@ -35,7 +35,7 @@ export default function OnlineGemShopPage() {
           </div>
         </aside>
 
-        <Link href="/academy" className="btn-gem-blue mt-8 inline-flex">
+        <Link href="/academy" className="btn-gem-red mt-8 inline-flex">
           Explore Academy <ArrowRight aria-hidden="true" className="h-4 w-4" />
         </Link>
       </div>

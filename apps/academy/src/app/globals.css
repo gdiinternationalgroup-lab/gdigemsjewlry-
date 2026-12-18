@@ -42,12 +42,12 @@
   --font-body: var(--gdi-font-family);
 
   --shadow-card:
-    0 14px 32px -12px rgba(0, 24, 85, 0.16),
+    0 14px 32px -12px rgba(23, 23, 23, 0.16),
     0 3px 10px rgba(32, 33, 34, 0.045),
     inset 0 1px 0 rgba(255, 255, 255, 0.96);
   --shadow-card-hover:
-    0 22px 42px -16px rgba(0, 24, 85, 0.22),
-    0 6px 16px rgba(0, 83, 252, 0.12),
+    0 22px 42px -16px rgba(23, 23, 23, 0.22),
+    0 6px 16px rgba(78, 78, 78, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
@@ -60,7 +60,7 @@
     font-family: var(--font-body);
     color: var(--text-primary);
     background:
-      radial-gradient(900px 280px at 50% -90px, rgba(0, 83, 252, 0.035), transparent 72%),
+      radial-gradient(900px 280px at 50% -90px, rgba(78, 78, 78, 0.035), transparent 72%),
       linear-gradient(180deg, var(--gdi-pearl-soft) 0%, var(--gdi-blue-ash-50) 58%, var(--gdi-pearl) 100%);
     -webkit-font-smoothing: antialiased;
     @apply selection:bg-sapphire selection:text-white;
@@ -107,14 +107,14 @@
   .btn-gem-blue,
   .btn-gem-red {
     color: #FFFFFF;
-    text-shadow: 0 1px 1px rgba(0, 24, 85, 0.3);
+    text-shadow: 0 1px 1px rgba(23, 23, 23, 0.3);
   }
 
   .btn-gem-blue {
-    border-color: rgba(197, 216, 234, 0.84);
+    border-color: rgba(213, 213, 213, 0.84);
     border-bottom-color: var(--gdi-sapphire-shadow);
     background: var(--gdi-sapphire-glass-surface);
-    box-shadow: 0 12px 20px -13px rgba(0, 24, 85, 0.55), 0 3px 6px rgba(32, 33, 34, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(0, 24, 85, 0.3);
+    box-shadow: 0 12px 20px -13px rgba(23, 23, 23, 0.55), 0 3px 6px rgba(32, 33, 34, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(23, 23, 23, 0.3);
   }
 
   .btn-gem-red {
@@ -132,7 +132,7 @@
     border: 1px solid rgba(255, 255, 255, 0.26);
     border-radius: inherit;
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 46%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 1px rgba(0, 15, 40, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 1px rgba(14, 14, 14, 0.18);
     content: "";
     pointer-events: none;
   }
@@ -157,7 +157,7 @@
   .btn-gem-red:hover:not(:disabled) {
     transform: translateY(-2px);
     filter: brightness(1.035) saturate(1.035);
-    box-shadow: 0 16px 24px -14px rgba(0, 24, 85, 0.62), 0 4px 8px rgba(32, 33, 34, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.58), inset 0 -1px 0 rgba(0, 24, 85, 0.22);
+    box-shadow: 0 16px 24px -14px rgba(23, 23, 23, 0.62), 0 4px 8px rgba(32, 33, 34, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.58), inset 0 -1px 0 rgba(23, 23, 23, 0.22);
   }
 
   .btn-gem-red:hover:not(:disabled) {
@@ -176,13 +176,13 @@
     transform: translateY(1px);
     border-bottom-width: 1px;
     filter: brightness(0.98);
-    box-shadow: inset 0 2px 4px rgba(0, 24, 85, 0.26), 0 2px 4px rgba(32, 33, 34, 0.12);
+    box-shadow: inset 0 2px 4px rgba(23, 23, 23, 0.26), 0 2px 4px rgba(32, 33, 34, 0.12);
   }
 
   .btn-gem-blue:focus-visible,
   .btn-gem-red:focus-visible,
   .btn-ghost:focus-visible {
-    outline: 3px solid rgba(0, 83, 252, 0.34);
+    outline: 3px solid rgba(78, 78, 78, 0.34);
     outline-offset: 3px;
   }
 
@@ -222,7 +222,7 @@
 
   .gem-card-interactive:hover {
     transform: translateY(-3px);
-    border-color: rgba(0, 83, 252, 0.42);
+    border-color: rgba(78, 78, 78, 0.42);
     box-shadow: var(--shadow-card-hover);
   }
 
@@ -264,13 +264,13 @@
   height: 1px;
   background: linear-gradient(
     90deg,
-    rgba(139, 213, 253, 0.08) 0%,
-    rgba(139, 213, 253, 0.92) 50%,
-    rgba(139, 213, 253, 0.08) 100%
+    rgba(200, 200, 200, 0.08) 0%,
+    rgba(200, 200, 200, 0.92) 50%,
+    rgba(200, 200, 200, 0.08) 100%
   );
   box-shadow:
-    0 1px 14px rgba(139, 213, 253, 0.55),
-    0 0 28px rgba(0, 83, 252, 0.35);
+    0 1px 14px rgba(200, 200, 200, 0.55),
+    0 0 28px rgba(78, 78, 78, 0.35);
   pointer-events: none;
 }
 
@@ -287,13 +287,13 @@
   height: 1px;
   background: linear-gradient(
     90deg,
-    rgba(139, 213, 253, 0.08) 0%,
-    rgba(139, 213, 253, 0.92) 50%,
-    rgba(139, 213, 253, 0.08) 100%
+    rgba(200, 200, 200, 0.08) 0%,
+    rgba(200, 200, 200, 0.92) 50%,
+    rgba(200, 200, 200, 0.08) 100%
   );
   box-shadow:
-    0 -1px 14px rgba(139, 213, 253, 0.55),
-    0 0 28px rgba(0, 83, 252, 0.35);
+    0 -1px 14px rgba(200, 200, 200, 0.55),
+    0 0 28px rgba(78, 78, 78, 0.35);
   pointer-events: none;
 }
 
