@@ -33,7 +33,7 @@ Rendered against the existing Academy development preview at `http://127.0.0.1:3
 ## Frontend checks
 
 - Academy, Service Hub, Shop, and shared UI TypeScript checks passed.
-- Production builds for Service Hub and Shop compiled successfully; Academy was validated with typecheck, lint, unit tests, and the live browser/route checks above.
+- Production builds for Academy (public-only environment), Service Hub, and Shop compiled successfully. The Academy build used an ignored alternate `.next` directory so the live preview stayed running.
 - Service Hub, Shop, and shared UI lint passed with no errors. Academy lint passed with no errors and 6 existing Next.js `<img>` performance warnings in login, registration, student QR, and the library item component; the shared UI default has 2 existing `<img>` warnings.
 - Focused Academy unit tests: **11/11 passed** (course catalogue and saved-course storage).
 
