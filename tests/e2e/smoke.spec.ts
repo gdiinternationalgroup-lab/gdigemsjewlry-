@@ -172,7 +172,18 @@ test("About page shows the ordered Board and Business Partners with review-safe 
   await expect(partners).toHaveText(["Sathyajith Dharmapriya Buthpitiya", "S M S Nilan"]);
   await expect(page.locator(".leadership-profile-grid--directors .leadership-profile-card")).toHaveCount(3);
   await expect(page.locator(".leadership-profile-grid--partners .leadership-profile-card")).toHaveCount(2);
-  await expect(page.locator(".leadership-portrait__placeholder")).toHaveCount(5);
+  await expect(page.locator(".leadership-portrait__placeholder")).toHaveCount(2);
+
+  const directorPortrait = page.locator(".leadership-profile-grid--directors .leadership-portrait__image");
+  await expect(directorPortrait).toHaveCount(1);
+  await expect(directorPortrait).toHaveAttribute("alt", "Sunil Premasiri, Director — GDI Group.");
+  await expect(directorPortrait).toHaveAttribute("src", /sunil-premasiri\.webp/);
+  const partnerPortraits = page.locator(".leadership-profile-grid--partners .leadership-portrait__image");
+  await expect(partnerPortraits).toHaveCount(2);
+  await expect(partnerPortraits.nth(0)).toHaveAttribute("alt", "Sathyajith Dharmapriya Buthpitiya, Business Partner and Senior Lecturer.");
+  await expect(partnerPortraits.nth(0)).toHaveAttribute("src", /sathyajith-dharmapriya-buthpitiya\.webp/);
+  await expect(partnerPortraits.nth(1)).toHaveAttribute("alt", "S M S Nilan, Business Partner and Founder of CEYTEQ (Ceylon Technology).");
+  await expect(partnerPortraits.nth(1)).toHaveAttribute("src", /s-m-s-nilan\.webp/);
   await expect(page.getByRole("heading", { name: "Education & Professional Expertise" })).toBeVisible();
   await expect(page.getByText(/not certification or endorsement claims/i)).toBeVisible();
   await expect(page.getByText(/no Google Partner or Meta Business Partner accreditation is implied/i)).toBeVisible();
@@ -194,7 +205,11 @@ test("Academy features the shared Main Lecturer profile and leaves other lecture
   await expect(page.getByRole("heading", { name: "Main Lecturer", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Sathyajith Dharmapriya Buthpitiya", exact: true })).toBeVisible();
   await expect(page.locator("#main-lecturer .main-lecturer-card__title")).toHaveText("Senior Lecturer — Gem & Jewelry Education, Marketing and Vocational Education");
-  await expect(page.locator("#main-lecturer .leadership-portrait__placeholder")).toHaveCount(1);
+  const mainLecturerPortrait = page.locator("#main-lecturer .leadership-portrait__image");
+  await expect(mainLecturerPortrait).toHaveCount(1);
+  await expect(mainLecturerPortrait).toHaveAttribute("alt", "Sathyajith Dharmapriya Buthpitiya, Business Partner and Senior Lecturer.");
+  await expect(mainLecturerPortrait).toHaveAttribute("src", /sathyajith-dharmapriya-buthpitiya\.webp/);
+  await expect(page.locator("#main-lecturer .leadership-portrait__placeholder")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Lecturers", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "No additional lecturer profiles supplied" })).toBeVisible();
 

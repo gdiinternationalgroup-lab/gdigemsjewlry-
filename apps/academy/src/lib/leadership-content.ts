@@ -26,18 +26,22 @@ export type PublicPersonProfile = {
 
 const PORTRAIT_PENDING: PortraitAsset = {
   status: "pending",
-  note: "No owner-approved professional portrait was present in the supplied attachments.",
+  note: "No owner-approved professional portrait has been supplied for this profile.",
 };
 
 export const LEADERSHIP_PUBLICATION_NOTICE =
-  "Leadership details are included for preview from owner-supplied information. Confirm name spelling, role wording, biographies, qualifications, affiliations, current appointment status and public-use permissions before release. Approved professional portraits were not included with the supplied files, so neutral placeholders are shown.";
+  "Leadership details are included for preview from owner-supplied information. Confirm name spelling, role wording, biographies, qualifications, affiliations and current appointment status before release. The three supplied portraits are mapped as requested; neutral placeholders remain for the other two Board members.";
 
 export const BOARD_OF_DIRECTORS: readonly PublicPersonProfile[] = [
   {
     id: "sunil-premasiri",
     name: "Makalandana Appuhamilage Sunil Premasiri",
     roles: ["Director, GDI Group"],
-    portrait: PORTRAIT_PENDING,
+    portrait: {
+      status: "approved",
+      src: "/images/leadership/sunil-premasiri.webp",
+      alt: "Sunil Premasiri, Director — GDI Group.",
+    },
     reviewNotes: [
       "English spelling is provisional; confirm the name with the owner before public release.",
     ],
@@ -70,7 +74,11 @@ export const SATHYAJITH_PROFILE: PublicPersonProfile = {
     "Sathyajith Dharmapriya Buthpitiya is an experienced academic and senior lecturer specializing in gem and jewelry education, marketing, vocational education and skills development. His professional experience includes senior visiting lecturer appointments at the University of Moratuwa and the University of Colombo, and previous service as Deputy Director of Career Guidance and Marketing at the Department of Technical Education & Training (DTET).",
   fullBiography:
     "Sathyajith Dharmapriya Buthpitiya is an experienced academic and senior lecturer specializing in gem and jewelry education, marketing and vocational education. His professional experience includes senior visiting lecturer appointments at the University of Moratuwa and the University of Colombo, and previous service as Deputy Director of Career Guidance and Marketing at the Department of Technical Education & Training (DTET).\n\nHe is an NVQ Assessor for Levels 3, 4, 5 and 6 in Jewellery Design & Manufacturing Technology, with practical expertise as a jewellery designer, lapidarist and stone setter. His international professional training in Italy, South Korea, China and Malaysia has contributed to his expertise in gem and jewelry education and skills development.",
-  portrait: PORTRAIT_PENDING,
+  portrait: {
+    status: "approved",
+    src: "/images/leadership/sathyajith-dharmapriya-buthpitiya.webp",
+    alt: "Sathyajith Dharmapriya Buthpitiya, Business Partner and Senior Lecturer.",
+  },
   education: [
     "Honorary PhD — explicitly honorary; not an earned research doctorate.",
     "MBA.",
@@ -104,7 +112,11 @@ const NILAN_PROFILE: PublicPersonProfile = {
   focus: ["Digital Marketing", "Technology", "Business Development"],
   shortBiography:
     "S M S Nilan is the founder of CEYTEQ (Ceylon Technology), a technology and digital marketing company. With a BSc in Computer Science from the University of London, he combines technical knowledge with digital marketing, business development and digital transformation expertise. As a business partner of GDI Group, he supports the development of its digital presence, brand strategy, marketing initiatives and technology ecosystem.",
-  portrait: PORTRAIT_PENDING,
+  portrait: {
+    status: "approved",
+    src: "/images/leadership/s-m-s-nilan.webp",
+    alt: "S M S Nilan, Business Partner and Founder of CEYTEQ (Ceylon Technology).",
+  },
   education: ["BSc in Computer Science — University of London (owner-supplied; degree wording awaits confirmation)."],
   expertise: [
     "Meta — Digital Marketing.",

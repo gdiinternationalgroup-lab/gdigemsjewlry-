@@ -31,9 +31,26 @@ describe("owner-supplied public leadership profiles", () => {
     expect(SATHYAJITH_PROFILE.education?.[0]).toContain("not an earned research doctorate");
   });
 
-  it("does not invent portraits and keeps unverified qualifications clearly flagged", () => {
-    const profiles = [...BOARD_OF_DIRECTORS, ...BUSINESS_PARTNERS];
-    expect(profiles.every(({ portrait }) => portrait.status === "pending")).toBe(true);
+  it("maps the supplied portraits to the named profiles and leaves two director placeholders", () => {
+    expect(BOARD_OF_DIRECTORS[0]?.portrait).toEqual({
+      status: "approved",
+      src: "/images/leadership/sunil-premasiri.webp",
+      alt: "Sunil Premasiri, Director — GDI Group.",
+    });
+    expect(BOARD_OF_DIRECTORS.slice(1).every(({ portrait }) => portrait.status === "pending")).toBe(true);
+
+    expect(SATHYAJITH_PROFILE.portrait).toEqual({
+      status: "approved",
+      src: "/images/leadership/sathyajith-dharmapriya-buthpitiya.webp",
+      alt: "Sathyajith Dharmapriya Buthpitiya, Business Partner and Senior Lecturer.",
+    });
+    expect(BUSINESS_PARTNERS[0]?.portrait).toBe(SATHYAJITH_PROFILE.portrait);
+    expect(BUSINESS_PARTNERS[1]?.portrait).toEqual({
+      status: "approved",
+      src: "/images/leadership/s-m-s-nilan.webp",
+      alt: "S M S Nilan, Business Partner and Founder of CEYTEQ (Ceylon Technology).",
+    });
+
     expect(BUSINESS_PARTNERS[1]?.education?.[0]).toMatch(/owner-supplied/i);
     expect(BUSINESS_PARTNERS[1]?.reviewNotes?.join(" ")).toMatch(/not certification or endorsement claims/i);
     expect(BUSINESS_PARTNERS[1]?.reviewNotes?.join(" ")).toMatch(/no Google Partner or Meta Business Partner accreditation/i);

@@ -169,7 +169,7 @@ export default function AboutPage() {
             <address className="mt-3 not-italic font-editorial text-2xl text-white sm:text-3xl">No. 265, Akkaravita, Gampaha, Sri Lanka.</address>
             <p className="mt-2 text-xs leading-5 text-white/60">The existing site uses “Akkaravita,” and the handover identifies the postal address as the only verified public contact. The supplied PDF spells the locality “Akarawita”; ask the owner to reconcile this discrepancy before changing the address. The PDF phone, email and website details are not verified for publication.</p>
           </div>
-          <div className="flex items-center gap-3 text-white/60"><Users className="h-5 w-5 text-sapphire-ice" aria-hidden="true" /><span className="max-w-48 text-xs leading-5">Leadership details above are owner-supplied for review; no professional portraits were included in the current upload.</span></div>
+          <div className="flex items-center gap-3 text-white/60"><Users className="h-5 w-5 text-sapphire-ice" aria-hidden="true" /><span className="max-w-48 text-xs leading-5">Owner-supplied portraits are shown for Sunil Premasiri, Sathyajith Dharmapriya Buthpitiya and S M S Nilan; the other two director portraits remain pending.</span></div>
         </div>
       </section>
 
