@@ -42,7 +42,9 @@ test("Academy homepage presents proposed courses and only verified contact infor
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /a closer look at gems.*jewellery/i })).toBeVisible();
   await expect(page.getByText(/twelve proposed course outlines from the supplied GDI guide/i)).toBeVisible();
-  await expect(page.getByRole("link", { name: /online store · coming soon/i }).last()).toHaveAttribute("href", "/shop");
+  const shopPreview = page.locator('a.coming-soon-card[href="/shop"]');
+  await expect(shopPreview).toHaveCount(1);
+  await expect(shopPreview).toContainText("Online Store");
   await expect(page.getByRole("link", { name: "About Us", exact: true }).first()).toHaveAttribute("href", "/about");
   await expect(page.getByText("No. 265, Akkaravita, Gampaha, Sri Lanka.", { exact: true })).toBeVisible();
   await expect(page.getByText(/phone, email and other contact channels await verification/i)).toBeVisible();
@@ -214,7 +216,8 @@ test.describe("mobile layout smoke", () => {
     const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
     await expect(mobileNav).toBeVisible();
     await expect(page.getByRole("button", { name: "Close navigation menu" })).toHaveAttribute("aria-expanded", "true");
-    await mobileNav.getByRole("link", { name: "Courses", exact: true }).click();
+    await mobileNav.locator("details.site-academy-dropdown > summary").click();
+    await mobileNav.getByRole("link", { name: "12 course outlines", exact: true }).click();
     await expect(page).toHaveURL(/\/courses$/);
     await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeHidden();
   });
