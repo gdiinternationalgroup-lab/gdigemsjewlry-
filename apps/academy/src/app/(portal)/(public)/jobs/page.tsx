@@ -3,7 +3,7 @@ import { BriefcaseBusiness } from "lucide-react";
 import { Badge } from "@gdi/ui";
 
 export const metadata: Metadata = {
-  title: "Career Information | GDI Academy",
+  title: "Career Information",
   description:
     "No verified job vacancies or placement commitments are currently published by GDI Academy.",
 };

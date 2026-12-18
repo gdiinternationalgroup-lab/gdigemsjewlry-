@@ -1,0 +1,767 @@
+{
+  "source": {
+    "file": "apps/academy/public/images/gdi-logo.png",
+    "sha256": "12c2f18a8a112b7c24f20fef554bc22f4a4f32bb44506a2714cd1cfe23bff2dc",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "method": "Exact RGB channel samples from the supplied RGBA PNG; fully transparent pixels excluded from counts; alpha retained in each sample and no flattening/compositing was applied."
+  },
+  "tokens": {
+    "Ruby Red": [
+      {
+        "role": "highlight",
+        "hex": "#FC0000",
+        "n": 147,
+        "maxAlpha": 254,
+        "sampleRegion": "rubyOrbit",
+        "sample": {
+          "x": 919,
+          "y": 293,
+          "alpha": 253
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 51,
+          "rubyGdiLetters": 96,
+          "sapphireGem": 36,
+          "globe": 49,
+          "silverBook": 2,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "light",
+        "hex": "#B00000",
+        "n": 95,
+        "maxAlpha": 253,
+        "sampleRegion": "rubyOrbit",
+        "sample": {
+          "x": 906,
+          "y": 180,
+          "alpha": 252
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 15,
+          "rubyGdiLetters": 80,
+          "sapphireGem": 9,
+          "globe": 10,
+          "silverBook": 1,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "mid",
+        "hex": "#9E0000",
+        "n": 146,
+        "maxAlpha": 253,
+        "sampleRegion": "rubyOrbit",
+        "sample": {
+          "x": 949,
+          "y": 262,
+          "alpha": 252
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 19,
+          "rubyGdiLetters": 127,
+          "sapphireGem": 7,
+          "globe": 11,
+          "silverBook": 3,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "deep",
+        "hex": "#7A0000",
+        "n": 99,
+        "maxAlpha": 253,
+        "sampleRegion": "rubyOrbit",
+        "sample": {
+          "x": 905,
+          "y": 183,
+          "alpha": 252
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 47,
+          "rubyGdiLetters": 52,
+          "sapphireGem": 16,
+          "globe": 22,
+          "silverBook": 6,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "shadow",
+        "hex": "#560000",
+        "n": 45,
+        "maxAlpha": 254,
+        "sampleRegion": "rubyOrbit",
+        "sample": {
+          "x": 913,
+          "y": 184,
+          "alpha": 252
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 34,
+          "rubyGdiLetters": 11,
+          "sapphireGem": 12,
+          "globe": 21,
+          "silverBook": 3,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "border",
+        "hex": "#F70000",
+        "n": 132,
+        "maxAlpha": 254,
+        "sampleRegion": "rubyOrbit",
+        "sample": {
+          "x": 882,
+          "y": 168,
+          "alpha": 251
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 25,
+          "rubyGdiLetters": 107,
+          "sapphireGem": 8,
+          "globe": 18,
+          "silverBook": 4,
+          "wordmark": 0
+        }
+      }
+    ],
+    "Sapphire Blue": [
+      {
+        "role": "highlight",
+        "hex": "#8BD5FD",
+        "n": 12,
+        "maxAlpha": 253,
+        "sampleRegion": "sapphireGem",
+        "sample": {
+          "x": 647,
+          "y": 222,
+          "alpha": 253
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 12,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 12,
+          "globe": 12,
+          "silverBook": 0,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "bright",
+        "hex": "#0053FC",
+        "n": 13,
+        "maxAlpha": 253,
+        "sampleRegion": "sapphireGem",
+        "sample": {
+          "x": 454,
+          "y": 262,
+          "alpha": 253
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 13,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 13,
+          "globe": 13,
+          "silverBook": 0,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "mid",
+        "hex": "#002064",
+        "n": 29,
+        "maxAlpha": 253,
+        "sampleRegion": "sapphireGem",
+        "sample": {
+          "x": 703,
+          "y": 216,
+          "alpha": 253
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 29,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 29,
+          "globe": 29,
+          "silverBook": 0,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "deep/shadow",
+        "hex": "#001855",
+        "n": 30,
+        "maxAlpha": 253,
+        "sampleRegion": "sapphireGem",
+        "sample": {
+          "x": 540,
+          "y": 216,
+          "alpha": 253
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 29,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 29,
+          "globe": 29,
+          "silverBook": 0,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "border",
+        "hex": "#6E8CB0",
+        "n": 13,
+        "maxAlpha": 253,
+        "sampleRegion": "sapphireGem",
+        "sample": {
+          "x": 826,
+          "y": 412,
+          "alpha": 253
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 1,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 10,
+          "globe": 10,
+          "silverBook": 12,
+          "wordmark": 0
+        }
+      }
+    ],
+    "Metallic Silver": [
+      {
+        "role": "highlight",
+        "hex": "#FFFFFF",
+        "n": 7285,
+        "maxAlpha": 254,
+        "sampleRegion": "silverBook",
+        "sample": {
+          "x": 664,
+          "y": 495,
+          "alpha": 254
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 1353,
+          "rubyGdiLetters": 659,
+          "sapphireGem": 1102,
+          "globe": 2668,
+          "silverBook": 1832,
+          "wordmark": 637
+        }
+      },
+      {
+        "role": "mid",
+        "hex": "#CED1D8",
+        "n": 43,
+        "maxAlpha": 253,
+        "sampleRegion": "globe",
+        "sample": {
+          "x": 573,
+          "y": 94,
+          "alpha": 253
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 14,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 2,
+          "globe": 43,
+          "silverBook": 1,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "deep",
+        "hex": "#A8ACB4",
+        "n": 15,
+        "maxAlpha": 253,
+        "sampleRegion": "globe",
+        "sample": {
+          "x": 673,
+          "y": 118,
+          "alpha": 253
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 11,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 1,
+          "globe": 15,
+          "silverBook": 1,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "shadow",
+        "hex": "#6F7178",
+        "n": 8,
+        "maxAlpha": 253,
+        "sampleRegion": "globe",
+        "sample": {
+          "x": 414,
+          "y": 163,
+          "alpha": 253
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 6,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 3,
+          "globe": 8,
+          "silverBook": 3,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "border",
+        "hex": "#C4C8CF",
+        "n": 29,
+        "maxAlpha": 254,
+        "sampleRegion": "globe",
+        "sample": {
+          "x": 708,
+          "y": 116,
+          "alpha": 254
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 19,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 2,
+          "globe": 28,
+          "silverBook": 0,
+          "wordmark": 1
+        }
+      }
+    ],
+    "Ice Blue": [
+      {
+        "role": "highlight",
+        "hex": "#8BD5FD",
+        "n": 12,
+        "maxAlpha": 253,
+        "sampleRegion": "sapphireGem",
+        "sample": {
+          "x": 647,
+          "y": 222,
+          "alpha": 253
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 12,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 12,
+          "globe": 12,
+          "silverBook": 0,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "mid",
+        "hex": "#C5D8EA",
+        "n": 22,
+        "maxAlpha": 253,
+        "sampleRegion": "sapphireGem",
+        "sample": {
+          "x": 420,
+          "y": 260,
+          "alpha": 253
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 18,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 21,
+          "globe": 22,
+          "silverBook": 10,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "deep",
+        "hex": "#6E8CB0",
+        "n": 13,
+        "maxAlpha": 253,
+        "sampleRegion": "silverBook",
+        "sample": {
+          "x": 959,
+          "y": 525,
+          "alpha": 252
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 1,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 10,
+          "globe": 10,
+          "silverBook": 12,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "shadow",
+        "hex": "#3D5771",
+        "n": 16,
+        "maxAlpha": 252,
+        "sampleRegion": "silverBook",
+        "sample": {
+          "x": 817,
+          "y": 565,
+          "alpha": 250
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 0,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 0,
+          "globe": 3,
+          "silverBook": 16,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "border",
+        "hex": "#BFD2E6",
+        "n": 18,
+        "maxAlpha": 253,
+        "sampleRegion": "silverBook",
+        "sample": {
+          "x": 533,
+          "y": 496,
+          "alpha": 253
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 8,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 17,
+          "globe": 17,
+          "silverBook": 14,
+          "wordmark": 0
+        }
+      }
+    ],
+    "Blue Ash": [
+      {
+        "role": "highlight",
+        "hex": "#C5D8EA",
+        "n": 22,
+        "maxAlpha": 253,
+        "sampleRegion": "silverBook",
+        "sample": {
+          "x": 515,
+          "y": 498,
+          "alpha": 253
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 18,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 21,
+          "globe": 22,
+          "silverBook": 10,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "mid",
+        "hex": "#A9BFD5",
+        "n": 16,
+        "maxAlpha": 253,
+        "sampleRegion": "sapphireGem",
+        "sample": {
+          "x": 380,
+          "y": 258,
+          "alpha": 253
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 15,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 15,
+          "globe": 16,
+          "silverBook": 5,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "deep",
+        "hex": "#6E8CB0",
+        "n": 13,
+        "maxAlpha": 253,
+        "sampleRegion": "silverBook",
+        "sample": {
+          "x": 959,
+          "y": 525,
+          "alpha": 252
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 1,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 10,
+          "globe": 10,
+          "silverBook": 12,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "shadow",
+        "hex": "#3D5771",
+        "n": 16,
+        "maxAlpha": 252,
+        "sampleRegion": "silverBook",
+        "sample": {
+          "x": 817,
+          "y": 565,
+          "alpha": 250
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 0,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 0,
+          "globe": 3,
+          "silverBook": 16,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "border",
+        "hex": "#BFD2E6",
+        "n": 18,
+        "maxAlpha": 253,
+        "sampleRegion": "silverBook",
+        "sample": {
+          "x": 533,
+          "y": 496,
+          "alpha": 253
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 8,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 17,
+          "globe": 17,
+          "silverBook": 14,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "surface 50",
+        "hex": "#F6F9FC",
+        "n": 27,
+        "maxAlpha": 253,
+        "sampleRegion": "globe",
+        "sample": {
+          "x": 532,
+          "y": 59,
+          "alpha": 252
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 15,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 11,
+          "globe": 19,
+          "silverBook": 5,
+          "wordmark": 2
+        }
+      },
+      {
+        "role": "surface 100",
+        "hex": "#EAF0F6",
+        "n": 9,
+        "maxAlpha": 253,
+        "sampleRegion": "globe",
+        "sample": {
+          "x": 500,
+          "y": 76,
+          "alpha": 252
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 2,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 2,
+          "globe": 4,
+          "silverBook": 1,
+          "wordmark": 4
+        }
+      },
+      {
+        "role": "surface 200",
+        "hex": "#D8E2EC",
+        "n": 3,
+        "maxAlpha": 253,
+        "sampleRegion": "globe",
+        "sample": {
+          "x": 605,
+          "y": 45,
+          "alpha": 252
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 1,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 1,
+          "globe": 2,
+          "silverBook": 0,
+          "wordmark": 0
+        }
+      }
+    ],
+    "Graphite Black": [
+      {
+        "role": "highlight/border",
+        "hex": "#383C40",
+        "n": 17,
+        "maxAlpha": 250,
+        "sampleRegion": "wordmark",
+        "sample": {
+          "x": 444,
+          "y": 762,
+          "alpha": 250
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 0,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 0,
+          "globe": 0,
+          "silverBook": 0,
+          "wordmark": 17
+        }
+      },
+      {
+        "role": "mid",
+        "hex": "#202122",
+        "n": 96,
+        "maxAlpha": 255,
+        "sampleRegion": "wordmark",
+        "sample": {
+          "x": 846,
+          "y": 681,
+          "alpha": 250
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 0,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 0,
+          "globe": 0,
+          "silverBook": 0,
+          "wordmark": 96
+        }
+      },
+      {
+        "role": "deep",
+        "hex": "#1A1B1C",
+        "n": 80,
+        "maxAlpha": 255,
+        "sampleRegion": "wordmark",
+        "sample": {
+          "x": 721,
+          "y": 705,
+          "alpha": 253
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 1,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 1,
+          "globe": 1,
+          "silverBook": 0,
+          "wordmark": 79
+        }
+      },
+      {
+        "role": "shadow",
+        "hex": "#141415",
+        "n": 97,
+        "maxAlpha": 255,
+        "sampleRegion": "wordmark",
+        "sample": {
+          "x": 742,
+          "y": 698,
+          "alpha": 250
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 0,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 0,
+          "globe": 0,
+          "silverBook": 0,
+          "wordmark": 97
+        }
+      }
+    ],
+    "Pearl White": [
+      {
+        "role": "highlight",
+        "hex": "#FFFFFF",
+        "n": 7285,
+        "maxAlpha": 254,
+        "sampleRegion": "silverBook",
+        "sample": {
+          "x": 664,
+          "y": 495,
+          "alpha": 254
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 1353,
+          "rubyGdiLetters": 659,
+          "sapphireGem": 1102,
+          "globe": 2668,
+          "silverBook": 1832,
+          "wordmark": 637
+        }
+      },
+      {
+        "role": "mid",
+        "hex": "#FDFDFD",
+        "n": 452,
+        "maxAlpha": 254,
+        "sampleRegion": "silverBook",
+        "sample": {
+          "x": 642,
+          "y": 507,
+          "alpha": 253
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 183,
+          "rubyGdiLetters": 59,
+          "sapphireGem": 117,
+          "globe": 258,
+          "silverBook": 74,
+          "wordmark": 6
+        }
+      },
+      {
+        "role": "deep",
+        "hex": "#FAFCFD",
+        "n": 149,
+        "maxAlpha": 254,
+        "sampleRegion": "silverBook",
+        "sample": {
+          "x": 790,
+          "y": 509,
+          "alpha": 253
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 69,
+          "rubyGdiLetters": 2,
+          "sapphireGem": 65,
+          "globe": 92,
+          "silverBook": 38,
+          "wordmark": 0
+        }
+      },
+      {
+        "role": "border",
+        "hex": "#D5D8DE",
+        "n": 38,
+        "maxAlpha": 254,
+        "sampleRegion": "globe",
+        "sample": {
+          "x": 573,
+          "y": 91,
+          "alpha": 253
+        },
+        "exactRgbCountByRegion": {
+          "rubyOrbit": 19,
+          "rubyGdiLetters": 0,
+          "sapphireGem": 3,
+          "globe": 38,
+          "silverBook": 1,
+          "wordmark": 0
+        }
+      }
+    ]
+  }
+}

@@ -3,7 +3,7 @@ import { Landmark } from "lucide-react";
 import { Badge } from "@gdi/ui";
 
 export const metadata: Metadata = {
-  title: "Government and Regulatory Information | GDI",
+  title: "Government and Regulatory Information",
   description:
     "Regulatory references are being reviewed. This GDI website is not an official government source.",
 };

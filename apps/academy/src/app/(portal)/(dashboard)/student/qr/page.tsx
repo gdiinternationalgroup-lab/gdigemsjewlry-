@@ -125,7 +125,7 @@ export default function StudentQrPage() {
   return (
     <div className="mx-auto max-w-xl">
       <div className="gem-card space-y-6 p-8 text-center">
-        <img src="/images/gdi-logo.webp" alt="GDI — International Academy of Gem and Jewellery" className="mx-auto h-28 w-auto object-contain" />
+        <img src="/images/gdi-logo.webp" alt="GDI International Academy of Gem and Jewellery" className="mx-auto h-28 w-auto object-contain" />
         <Badge tone={student.status === "active" ? "sapphire" : "cherry"}>
           {student.status === "active" ? "Official GDI Student Pass" : "Admission review pending"}
         </Badge>

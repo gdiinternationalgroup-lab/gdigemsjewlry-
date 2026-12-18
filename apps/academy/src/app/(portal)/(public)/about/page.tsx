@@ -5,9 +5,9 @@ import { ArrowRight, BookOpen, MapPin, ShieldAlert, Users } from "lucide-react";
 import { COURSE_CATEGORIES } from "@/lib/courses";
 
 export const metadata: Metadata = {
-  title: "About GDI | International Academy of Gem & Jewellery",
+  title: "About Us",
   description:
-    "Verified public information about GDI Academy, its course-guide subjects and outstanding institutional details awaiting owner approval.",
+    "Verified public information about GDI International Academy of Gem and Jewellery, its course-guide subjects and institutional details awaiting owner approval.",
 };
 
 const reviewItems = [
@@ -28,7 +28,7 @@ export default function AboutPage() {
               An academy identity, presented with care.
             </h1>
             <p className="mt-5 max-w-3xl text-base leading-7 text-steel sm:text-lg">
-              The supplied guide identifies GDI International Academy of Gem and Jewelry and presents twelve proposed learning outlines. Institutional history, official vision and mission, staff details and campus information have not been confirmed in the reviewed materials.
+              The supplied guide presents twelve proposed learning outlines for GDI International Academy of Gem and Jewellery. Institutional history, official vision and mission, staff details and campus information have not been confirmed in the reviewed materials.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/courses" className="btn-jewel">Explore course outlines <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
@@ -37,8 +37,8 @@ export default function AboutPage() {
           </div>
           <div className="about-crest-frame">
             <span className="about-preview__orbit" aria-hidden="true" />
-            <Image src="/images/gdi-crest.webp" alt="Original GDI crest, shown without alteration" width={520} height={328} className="relative z-10 w-52 object-contain sm:w-60" />
-            <span className="mt-4 text-[10px] font-bold uppercase tracking-[0.18em] text-champagne-deep">Original GDI mark</span>
+            <Image src="/images/gdi-logo.webp" alt="GDI International Academy of Gem and Jewellery" width={1254} height={1254} className="relative z-10 w-56 object-contain sm:w-64" />
+            <span className="mt-4 text-[10px] font-bold uppercase tracking-[0.18em] text-sapphire-deep">Official GDI identity</span>
           </div>
         </div>
       </section>
@@ -50,13 +50,13 @@ export default function AboutPage() {
               <span className="about-review-card__index">0{index + 1}</span>
               <h2 className="mt-5 font-editorial text-2xl text-nearblack">{item.title}</h2>
               <p className="mt-2 text-sm leading-6 text-steel">{item.text}</p>
-              <span className="mt-4 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-champagne-deep"><ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />Owner review required</span>
+              <span className="mt-4 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-sapphire-deep"><ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />Owner review required</span>
             </article>
           ))}
         </div>
       </section>
 
-      <section className="bg-[#F0EEE8] py-14 sm:py-20">
+      <section className="bg-blueash py-14 sm:py-20">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:items-start lg:px-12">
           <div>
             <p className="eyebrow">Educational themes in the supplied guide</p>
@@ -99,14 +99,14 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="bg-[#10233C] py-12 sm:py-16">
+      <section className="bg-midnight py-12 sm:py-16">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 sm:px-8 md:grid-cols-[1fr_auto] md:items-center lg:px-12">
           <div>
-            <div className="flex items-center gap-3"><MapPin className="h-5 w-5 text-champagne-light" aria-hidden="true" /><p className="eyebrow eyebrow--on-dark">Published postal address</p></div>
+            <div className="flex items-center gap-3"><MapPin className="h-5 w-5 text-sapphire-ice" aria-hidden="true" /><p className="eyebrow eyebrow--on-dark">Published postal address</p></div>
             <address className="mt-3 not-italic font-editorial text-2xl text-white sm:text-3xl">No. 265, Akkaravita, Gampaha, Sri Lanka.</address>
             <p className="mt-2 text-xs leading-5 text-white/60">The existing site uses “Akkaravita,” and the handover identifies the postal address as the only verified public contact. The supplied PDF spells the locality “Akarawita”; ask the owner to reconcile this discrepancy before changing the address. The PDF phone, email and website details are not verified for publication.</p>
           </div>
-          <div className="flex items-center gap-3 text-white/60"><Users className="h-5 w-5 text-champagne-light" aria-hidden="true" /><span className="max-w-48 text-xs leading-5">No unverified staff names, titles or portraits are shown.</span></div>
+          <div className="flex items-center gap-3 text-white/60"><Users className="h-5 w-5 text-sapphire-ice" aria-hidden="true" /><span className="max-w-48 text-xs leading-5">No unverified staff names, titles or portraits are shown.</span></div>
         </div>
       </section>
 

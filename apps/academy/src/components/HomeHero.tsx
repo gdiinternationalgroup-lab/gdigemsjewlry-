@@ -56,7 +56,7 @@ export function HomeHero() {
         <p className="eyebrow eyebrow--on-dark">GDI International Academy · Sri Lanka</p>
         <p className="home-hero__slide-label" aria-live="polite">{slide.label}</p>
         <h1 id="home-heading" className="font-editorial text-5xl leading-[1.02] text-white sm:text-6xl lg:text-7xl">
-          A closer look at <span className="text-champagne-light">gems</span> &amp; jewellery.
+          A closer look at <span className="text-ruby-bright">gems</span> &amp; jewellery.
         </h1>
         <p className="mt-5 max-w-2xl text-base leading-7 text-white/80 sm:text-lg">
           Explore twelve proposed course outlines from the supplied GDI guide, presented for private academic review.

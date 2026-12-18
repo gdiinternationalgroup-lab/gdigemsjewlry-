@@ -2,48 +2,52 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Local Tailwind aliases point to the shared logo-sampled GDI tokens. */
 :root {
-  /* === BRAND JEWEL ACCENTS (Used selectively for contrast) === */
-  --color-sapphire: #1A6FD4;
-  --color-sapphire-deep: #0D3E8A;
-  --color-ice-blue: #68BEFF;
-  --color-crystal: #EDF2F8;
+  --color-sapphire: var(--gdi-sapphire-bright);
+  --color-sapphire-deep: var(--gdi-sapphire-deep);
+  --color-ice-blue: var(--gdi-ice-blue-highlight);
+  --color-crystal: var(--gdi-blue-ash-100);
+  --color-cherry: var(--gdi-ruby-mid);
+  --color-cherry-deep: var(--gdi-ruby-deep);
+  --color-cherry-glow: var(--gdi-ruby-highlight);
+  --color-ruby: var(--gdi-ruby-mid);
+  --color-ruby-deep: var(--gdi-ruby-deep);
+  --color-ruby-bright: var(--gdi-ruby-highlight);
+  --color-ash-light: var(--gdi-blue-ash-50);
+  --color-ash-normal: var(--gdi-blue-ash-100);
+  --color-ash-mid: var(--gdi-blue-ash-200);
+  --color-ash-deep: var(--gdi-blue-ash-300);
+  --color-ash-dark: var(--gdi-sapphire-mid);
+  --color-ash-charcoal: var(--gdi-graphite-shadow);
+  --color-blueash: var(--gdi-blue-ash-100);
+  --color-blueash-mid: var(--gdi-blue-ash-200);
+  --color-blueash-deep: var(--gdi-blue-ash-300);
+  --color-pearl: var(--gdi-pearl);
+  --color-pearl-soft: var(--gdi-pearl-soft);
+  --color-midnight: var(--gdi-midnight);
+  --color-midnight-soft: var(--gdi-midnight-soft);
+  --color-silver: var(--gdi-silver-mid);
+  --color-steel: var(--gdi-ice-blue-shadow);
+  --color-navy: var(--gdi-sapphire-mid);
+  --color-near-black: var(--gdi-graphite-mid);
 
-  --color-cherry: #C8102E;
-  --color-cherry-deep: #8B0000;
-  --color-cherry-glow: #FF2A4A;
-
-  /* === 3-TONE ARCHITECTURAL ASH PALETTE (Light Ash · Mid Ash · Dark Ash) === */
-  --color-ash-light: #F4F5F7;
-  --color-ash-normal: #E5E8EE;
-  --color-ash-mid: #D4D9E2;
-  --color-ash-dark: #252A34;
-  --color-ash-charcoal: #1C2028;
-
-  --color-silver: #A4AEBD;
-  --color-steel: #565F6E;
-  --color-navy: #232832;
-  --color-near-black: #151922;
-
-  /* === PAGE TOKENS === */
-  --bg-page: #F2F4F7;
-  --bg-section-alt: #E5E8EE;
-  --bg-dark: #232832;
+  --bg-page: var(--gdi-pearl-soft);
+  --bg-section-alt: var(--gdi-blue-ash-100);
+  --bg-dark: var(--gdi-midnight);
   --text-primary: var(--color-near-black);
   --text-secondary: var(--color-steel);
 
-  /* === PROFESSIONAL TYPOGRAPHY === */
-  --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter Variable", system-ui, -apple-system, sans-serif;
-  --font-body: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: var(--gdi-font-family);
+  --font-body: var(--gdi-font-family);
 
-  /* === SCULPTED 3D SHADOWS === */
   --shadow-card:
-    0 14px 32px -10px rgba(21, 25, 34, 0.12),
-    0 3px 10px rgba(21, 25, 34, 0.05),
+    0 14px 32px -12px rgba(0, 24, 85, 0.16),
+    0 3px 10px rgba(32, 33, 34, 0.045),
     inset 0 1px 0 rgba(255, 255, 255, 0.96);
   --shadow-card-hover:
-    0 24px 48px -12px rgba(21, 25, 34, 0.2),
-    0 6px 18px rgba(26, 111, 212, 0.12),
+    0 22px 42px -16px rgba(0, 24, 85, 0.22),
+    0 6px 16px rgba(0, 83, 252, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
@@ -55,7 +59,9 @@
   body {
     font-family: var(--font-body);
     color: var(--text-primary);
-    background: linear-gradient(180deg, #F5F6F8 0%, #ECEEF2 50%, #F3F4F7 100%);
+    background:
+      radial-gradient(900px 280px at 50% -90px, rgba(0, 83, 252, 0.035), transparent 72%),
+      linear-gradient(180deg, var(--gdi-pearl-soft) 0%, var(--gdi-blue-ash-50) 58%, var(--gdi-pearl) 100%);
     -webkit-font-smoothing: antialiased;
     @apply selection:bg-sapphire selection:text-white;
   }
@@ -68,236 +74,165 @@
 }
 
 @layer components {
-  /* === 3D HIGHLIGHTED SAPPHIRE BUTTON === */
-  .btn-gem-blue {
+  /* Shared logo-derived ruby and sapphire glass controls. */
+  .btn-gem-blue,
+  .btn-gem-red,
+  .btn-ghost {
     position: relative;
-    overflow: hidden;
+    isolation: isolate;
     display: inline-flex;
+    min-width: 44px;
+    min-height: 48px;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    padding: 14px 28px;
+    gap: 0.55rem;
+    overflow: hidden;
+    box-sizing: border-box;
+    border: 1px solid var(--gdi-blue-ash-border);
+    border-bottom: 3px solid var(--gdi-sapphire-shadow);
+    border-radius: 14px;
+    padding: 0.78rem 1.2rem;
     font-family: var(--font-display);
-    font-size: 14px;
-    line-height: 1.1;
-    font-weight: 700;
-    letter-spacing: 0.015em;
-    color: #ffffff;
-    background: linear-gradient(
-      180deg,
-      #4DA6FF 0%,
-      #1E74DB 30%,
-      #1355AE 75%,
-      #0D3E8A 100%
-    );
-    border: 1px solid rgba(135, 200, 255, 0.65);
-    border-bottom: 3px solid #08295E;
-    border-radius: 12px;
-    box-shadow:
-      0 10px 22px -5px rgba(13, 62, 138, 0.45),
-      inset 0 1.5px 1px rgba(255, 255, 255, 0.5);
-    cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    font-size: 13px;
+    font-weight: 720;
+    letter-spacing: 0.012em;
+    line-height: 1.25;
+    text-align: center;
     text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 220ms ease, box-shadow 220ms ease, filter 220ms ease, border-color 220ms ease;
   }
 
-  .btn-gem-blue::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 65%;
-    height: 100%;
-    background: linear-gradient(
-      110deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.35) 50%,
-      transparent 100%
-    );
-    transition: left 0.55s ease;
-    pointer-events: none;
-  }
-
-  .btn-gem-blue:hover:not(:disabled)::after {
-    left: 145%;
-  }
-
-  .btn-gem-blue:hover:not(:disabled) {
-    background: linear-gradient(
-      180deg,
-      #68B6FF 0%,
-      #2982EC 30%,
-      #1862C4 75%,
-      #10489B 100%
-    );
-    box-shadow:
-      0 16px 30px -5px rgba(13, 62, 138, 0.58),
-      inset 0 2px 2px rgba(255, 255, 255, 0.65);
-    transform: translateY(-2.5px);
-  }
-
-  .btn-gem-blue:active:not(:disabled) {
-    transform: translateY(0);
-    border-bottom-width: 1px;
-  }
-
-  .btn-gem-blue:disabled {
-    opacity: 0.45;
-    box-shadow: none;
-    cursor: not-allowed;
-  }
-
-  /* === 3D HIGHLIGHTED RUBY MAIN CTA BUTTON === */
+  .btn-gem-blue,
   .btn-gem-red {
-    position: relative;
-    overflow: hidden;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 14px 30px;
-    font-family: var(--font-display);
-    font-size: 14px;
-    line-height: 1.1;
-    font-weight: 700;
-    letter-spacing: 0.015em;
-    color: #ffffff;
-    background: linear-gradient(
-      180deg,
-      #FF697E 0%,
-      #DE1836 30%,
-      #B30D26 75%,
-      #820014 100%
-    );
-    border: 1px solid rgba(255, 155, 170, 0.72);
-    border-bottom: 3px solid #59000D;
-    border-radius: 12px;
-    box-shadow:
-      0 12px 24px -5px rgba(200, 16, 46, 0.48),
-      inset 0 1.5px 1px rgba(255, 255, 255, 0.52);
-    cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-    text-decoration: none;
+    color: #FFFFFF;
+    text-shadow: 0 1px 1px rgba(0, 24, 85, 0.3);
   }
 
-  .btn-gem-red::after {
-    content: "";
+  .btn-gem-blue {
+    border-color: rgba(197, 216, 234, 0.84);
+    border-bottom-color: var(--gdi-sapphire-shadow);
+    background: var(--gdi-sapphire-glass-surface);
+    box-shadow: 0 12px 20px -13px rgba(0, 24, 85, 0.55), 0 3px 6px rgba(32, 33, 34, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(0, 24, 85, 0.3);
+  }
+
+  .btn-gem-red {
+    border-color: rgba(255, 255, 255, 0.74);
+    border-bottom-color: var(--gdi-ruby-shadow);
+    background: var(--gdi-ruby-glass-surface);
+    box-shadow: 0 12px 20px -13px rgba(86, 0, 0, 0.52), 0 3px 6px rgba(32, 33, 34, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(86, 0, 0, 0.3);
+  }
+
+  .btn-gem-blue::before,
+  .btn-gem-red::before {
     position: absolute;
-    top: 0;
-    left: -100%;
-    width: 65%;
-    height: 100%;
-    background: linear-gradient(
-      110deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.4) 50%,
-      transparent 100%
-    );
-    transition: left 0.55s ease;
+    z-index: -1;
+    inset: 1px;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 46%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 1px rgba(0, 15, 40, 0.18);
+    content: "";
     pointer-events: none;
   }
 
-  .btn-gem-red:hover:not(:disabled)::after {
-    left: 145%;
+  .btn-gem-blue::after,
+  .btn-gem-red::after {
+    position: absolute;
+    z-index: 1;
+    top: 1px;
+    left: 14%;
+    width: 72%;
+    height: 1px;
+    border-radius: 50%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.22), transparent);
+    content: "";
+    opacity: 0.82;
+    pointer-events: none;
+    transition: opacity 220ms ease, width 220ms ease, left 220ms ease;
+  }
+
+  .btn-gem-blue:hover:not(:disabled),
+  .btn-gem-red:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.035) saturate(1.035);
+    box-shadow: 0 16px 24px -14px rgba(0, 24, 85, 0.62), 0 4px 8px rgba(32, 33, 34, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.58), inset 0 -1px 0 rgba(0, 24, 85, 0.22);
   }
 
   .btn-gem-red:hover:not(:disabled) {
-    background: linear-gradient(
-      180deg,
-      #FF8293 0%,
-      #EC2240 30%,
-      #C6102C 75%,
-      #940017 100%
-    );
-    box-shadow:
-      0 16px 32px -5px rgba(200, 16, 46, 0.62),
-      inset 0 2px 2px rgba(255, 255, 255, 0.68);
-    transform: translateY(-2.5px);
+    box-shadow: 0 16px 24px -14px rgba(86, 0, 0, 0.6), 0 4px 8px rgba(32, 33, 34, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.58), inset 0 -1px 0 rgba(86, 0, 0, 0.22);
   }
 
+  .btn-gem-blue:hover::after,
+  .btn-gem-red:hover::after {
+    left: 10%;
+    width: 80%;
+    opacity: 1;
+  }
+
+  .btn-gem-blue:active:not(:disabled),
   .btn-gem-red:active:not(:disabled) {
-    transform: translateY(0);
+    transform: translateY(1px);
     border-bottom-width: 1px;
+    filter: brightness(0.98);
+    box-shadow: inset 0 2px 4px rgba(0, 24, 85, 0.26), 0 2px 4px rgba(32, 33, 34, 0.12);
   }
 
-  .btn-gem-red:disabled {
-    opacity: 0.45;
-    box-shadow: none;
+  .btn-gem-blue:focus-visible,
+  .btn-gem-red:focus-visible,
+  .btn-ghost:focus-visible {
+    outline: 3px solid rgba(0, 83, 252, 0.34);
+    outline-offset: 3px;
+  }
+
+  .btn-gem-red:focus-visible {
+    outline-color: rgba(158, 0, 0, 0.34);
+  }
+
+  .btn-gem-blue:disabled,
+  .btn-gem-red:disabled,
+  .btn-ghost:disabled,
+  .btn-gem-blue[aria-disabled="true"],
+  .btn-gem-red[aria-disabled="true"],
+  .btn-ghost[aria-disabled="true"] {
+    transform: none;
+    filter: saturate(0.48);
+    opacity: 0.58;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
     cursor: not-allowed;
   }
 
-  /* === 3D BRUSHED PLATINUM-ASH GHOST BUTTON === */
   .btn-ghost {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 13px 26px;
-    font-family: var(--font-display);
-    font-size: 14px;
-    line-height: 1.1;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    color: #1C2028;
-    background: linear-gradient(
-      180deg,
-      #FFFFFF 0%,
-      #ECEFF4 100%
-    );
-    border: 1px solid #C8CFD9;
-    border-bottom: 3px solid #B5BECB;
-    border-radius: 12px;
-    box-shadow:
-      0 6px 16px -6px rgba(21, 25, 34, 0.14),
-      inset 0 1px 0 #FFFFFF;
-    cursor: pointer;
-    transition: all 0.25s ease;
-    text-decoration: none;
+    border-color: var(--gdi-blue-ash-border);
+    border-bottom-color: var(--gdi-blue-ash-deep);
+    background: var(--gdi-frosted-glass-surface);
+    color: var(--gdi-graphite-mid);
+    box-shadow: 0 8px 16px -12px rgba(32, 33, 34, 0.2), inset 0 1px 0 #FFFFFF;
   }
 
-  .btn-ghost:hover:not(:disabled) {
-    background: linear-gradient(180deg, #FFFFFF 0%, #E2E6EE 100%);
-    border-color: #1A6FD4;
-    color: #0D3E8A;
-    box-shadow:
-      0 12px 24px -6px rgba(21, 25, 34, 0.2),
-      inset 0 1px 0 #FFFFFF;
-    transform: translateY(-2px);
-  }
-
-  /* === 3D PLATINUM & ASH CARD === */
   .gem-card {
-    background: linear-gradient(
-      165deg,
-      rgba(255, 255, 255, 0.98) 0%,
-      rgba(247, 248, 251, 0.96) 55%,
-      rgba(238, 241, 246, 0.95) 100%
-    );
-    border: 1px solid rgba(185, 194, 208, 0.65);
-    border-radius: 18px;
-    box-shadow: var(--shadow-card);
-    backdrop-filter: blur(14px);
     overflow: hidden;
-    transition:
-      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.3s ease,
-      border-color 0.3s ease;
+    border: 1px solid var(--gdi-blue-ash-200);
+    border-radius: 18px;
+    background: linear-gradient(155deg, #FFFFFF 0%, var(--gdi-pearl-soft) 56%, var(--gdi-blue-ash-50) 100%);
+    box-shadow: var(--shadow-card);
+    transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
   }
 
   .gem-card-interactive:hover {
-    border-color: rgba(26, 111, 212, 0.45);
+    transform: translateY(-3px);
+    border-color: rgba(0, 83, 252, 0.42);
     box-shadow: var(--shadow-card-hover);
-    transform: translateY(-5px);
   }
 
-  /* === UNIFORM CLEAN LIGHT ASH SURFACES === */
   .surface-ash-blue,
   .surface-ash-light,
   .surface-crystal-band,
   .surface-ash-mid,
   .surface-royal-sapphire,
   .surface-dark-ash {
-    background: linear-gradient(180deg, #F7F8FA 0%, #F1F3F7 50%, #F6F7FA 100%);
+    background: linear-gradient(145deg, var(--gdi-blue-ash-50) 0%, var(--gdi-blue-ash-100) 52%, var(--gdi-pearl-soft) 100%);
     color: var(--text-primary);
   }
 }
@@ -329,13 +264,13 @@
   height: 1px;
   background: linear-gradient(
     90deg,
-    rgba(91, 184, 255, 0.08) 0%,
-    rgba(91, 184, 255, 0.92) 50%,
-    rgba(91, 184, 255, 0.08) 100%
+    rgba(139, 213, 253, 0.08) 0%,
+    rgba(139, 213, 253, 0.92) 50%,
+    rgba(139, 213, 253, 0.08) 100%
   );
   box-shadow:
-    0 1px 14px rgba(91, 184, 255, 0.55),
-    0 0 28px rgba(26, 111, 212, 0.35);
+    0 1px 14px rgba(139, 213, 253, 0.55),
+    0 0 28px rgba(0, 83, 252, 0.35);
   pointer-events: none;
 }
 
@@ -352,13 +287,13 @@
   height: 1px;
   background: linear-gradient(
     90deg,
-    rgba(91, 184, 255, 0.08) 0%,
-    rgba(91, 184, 255, 0.92) 50%,
-    rgba(91, 184, 255, 0.08) 100%
+    rgba(139, 213, 253, 0.08) 0%,
+    rgba(139, 213, 253, 0.92) 50%,
+    rgba(139, 213, 253, 0.08) 100%
   );
   box-shadow:
-    0 -1px 14px rgba(91, 184, 255, 0.55),
-    0 0 28px rgba(26, 111, 212, 0.35);
+    0 -1px 14px rgba(139, 213, 253, 0.55),
+    0 0 28px rgba(0, 83, 252, 0.35);
   pointer-events: none;
 }
 

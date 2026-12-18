@@ -36,7 +36,7 @@ export function CourseCard({ course }: { course: AcademyCourse }) {
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex-1">
           <div className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-sapphire-deep">
-            <span className="h-px w-5 bg-champagne" aria-hidden="true" />
+            <span className="h-px w-5 bg-sapphire" aria-hidden="true" />
             Course {String(course.number).padStart(2, "0")} of 12
           </div>
           <h3 className="font-editorial text-[1.35rem] leading-tight text-nearblack sm:text-2xl">
@@ -49,7 +49,7 @@ export function CourseCard({ course }: { course: AcademyCourse }) {
           </p>
         </div>
 
-        <div className="my-5 grid grid-cols-2 gap-3 border-y border-[#E8E2D6] py-4">
+        <div className="my-5 grid grid-cols-2 gap-3 border-y border-blueash-mid py-4">
           <div className="flex items-start gap-2 text-xs text-steel">
             <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-sapphire" aria-hidden="true" />
             <span>
@@ -70,7 +70,7 @@ export function CourseCard({ course }: { course: AcademyCourse }) {
           <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-steel">
             {course.category}
           </span>
-          <Link href={`/courses/${course.slug}`} className="btn-jewel btn-jewel--compact">
+          <Link href={`/courses/${course.slug}`} className="btn-jewel btn-jewel--sapphire btn-jewel--compact">
             View course <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>

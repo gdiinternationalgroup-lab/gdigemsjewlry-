@@ -7,12 +7,12 @@ import { CourseCatalogue } from "@/components/CourseCatalogue";
 import { COURSE_FEE_NOTICE, COURSE_PROGRAM_TOTALS, COURSE_SOURCE_NOTICE } from "@/lib/courses";
 
 export const metadata: Metadata = {
-  title: "Course Catalogue | GDI International Academy",
+  title: "Course Catalogue",
   description:
     "Explore twelve proposed gemmology, gemstone trade, lapidary and jewellery course outlines from the supplied GDI course guide. For private academic review.",
   robots: { index: false, follow: false },
   openGraph: {
-    title: "GDI Academy · 12 Course Outlines",
+    title: "GDI International Academy of Gem and Jewellery · 12 Course Outlines",
     description:
       "A private-review catalogue of twelve proposed gem and jewellery learning outlines.",
     images: ["/images/hero-sapphire-arrangement.webp"],
@@ -38,7 +38,7 @@ export default function CoursesPage() {
           <div className="max-w-3xl">
             <p className="eyebrow eyebrow--on-dark">GDI International Academy · Private review</p>
             <h1 className="mt-5 font-editorial text-4xl leading-[1.05] text-white sm:text-6xl lg:text-7xl">
-              The complete <span className="text-champagne-light">course guide</span>
+              The complete <span className="text-sapphire-ice">course guide</span>
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-white/80 sm:text-lg">
               Twelve course outlines drawn from the supplied GDI guide. Search the proposed topics and save outlines privately in this browser.
@@ -53,9 +53,9 @@ export default function CoursesPage() {
             </div>
           </div>
           <aside className="review-stamp">
-            <ShieldAlert className="h-5 w-5 text-champagne-light" aria-hidden="true" />
+            <ShieldAlert className="h-5 w-5 text-sapphire-ice" aria-hidden="true" />
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-champagne-light">Draft status</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-sapphire-ice">Draft status</p>
               <p className="mt-1 text-sm font-semibold text-white">Not an official accredited syllabus</p>
             </div>
           </aside>
@@ -74,7 +74,7 @@ export default function CoursesPage() {
             </p>
           </div>
           <div className="catalogue-count-card">
-            <BookOpen className="h-5 w-5 text-champagne-deep" aria-hidden="true" />
+            <BookOpen className="h-5 w-5 text-sapphire-deep" aria-hidden="true" />
             <span><strong>12</strong> proposed outlines</span>
             <span className="catalogue-count-card__divider" aria-hidden="true" />
             <span><strong>8</strong> browse filters</span>
@@ -84,10 +84,10 @@ export default function CoursesPage() {
         <Suspense fallback={
           <div role="status" className="space-y-5" aria-label="Loading course catalogue">
             <span className="sr-only">Loading catalogue filters…</span>
-            <div className="h-14 animate-pulse rounded-2xl border border-[#E2DACE] bg-white" />
-            <div className="h-10 animate-pulse rounded-xl bg-[#ECE8DE]" />
+            <div className="h-14 animate-pulse rounded-2xl border border-blueash-mid bg-white" />
+            <div className="h-10 animate-pulse rounded-xl bg-blueash" />
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {[1, 2, 3].map((item) => <div key={item} className="h-80 animate-pulse rounded-2xl border border-[#E2DACE] bg-white" />)}
+              {[1, 2, 3].map((item) => <div key={item} className="h-80 animate-pulse rounded-2xl border border-blueash-mid bg-white" />)}
             </div>
           </div>
         }>
@@ -107,7 +107,7 @@ export default function CoursesPage() {
           </aside>
         </div>
 
-        <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-[#DCD4C5] bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-7">
+        <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-blueash-mid bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-7">
           <div>
             <p className="font-editorial text-xl text-nearblack">Interested in a course outline?</p>
             <p className="mt-1 text-sm leading-6 text-steel">The button opens published contact information only; it does not submit an enquiry or store personal details.</p>

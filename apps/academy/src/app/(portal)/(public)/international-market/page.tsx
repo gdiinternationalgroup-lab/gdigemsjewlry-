@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Badge } from "@gdi/ui";
 
 export const metadata: Metadata = {
-  title: "International Market Information | GDI",
+  title: "Market Updates",
   description:
     "International gem-market information is being reviewed before publication. This page does not provide trade or valuation services.",
 };

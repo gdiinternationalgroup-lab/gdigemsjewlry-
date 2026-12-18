@@ -4,7 +4,7 @@ import { ArrowRight, GraduationCap, ShieldCheck } from "lucide-react";
 import { Badge } from "@gdi/ui";
 
 export const metadata: Metadata = {
-  title: "Academic Information | GDI Academy",
+  title: "Academic Information",
   description:
     "Academic and qualification information is being reviewed and will be published after GDI approval.",
 };

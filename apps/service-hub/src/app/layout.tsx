@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
-import { EcosystemBanner, GdiLogo } from "@gdi/ui";
+import "@fontsource-variable/manrope";
+import "@gdi/ui/brand.css";
+import { EcosystemBanner } from "@gdi/ui";
+import { GdiOfficialLogo } from "@gdi/ui/public-brand";
 import { isSupabaseConfigured } from "@gdi/supabase";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "GDI Service Hub — Coming Soon | Gem & Jewellery",
+  title: "Gem and Jewellery Service Hub | GDI International Academy of Gem and Jewellery",
   description:
     "Informational preview only. Service requests, bookings, quotations, payment, and request tracking are unavailable.",
 };
@@ -16,26 +19,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="min-h-screen bg-white font-body text-nearblack">
+      <body className="min-h-screen bg-pearl-soft font-body text-nearblack">
         <EcosystemBanner
           activePlatform="service-hub"
           supabaseConfigured={isSupabaseConfigured()}
         />
-        <header className="border-b border-sapphire/20 bg-gradient-to-b from-white via-[#F3F8FE] to-[#E7F1FC] py-4 shadow-sm">
-          <div className="mx-auto max-w-7xl px-6 lg:px-12">
-            <GdiLogo lightText={false} />
+        <header className="gdi-platform-header">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-12">
+            <GdiOfficialLogo lightText={false} />
           </div>
         </header>
         {children}

@@ -7,20 +7,26 @@ import { usePathname } from "next/navigation";
 import { Bookmark, ChevronDown, Menu, X } from "lucide-react";
 import { useSavedCourses } from "@/components/SavedCoursesProvider";
 
+const OFFICIAL_NAME = "GDI International Academy of Gem and Jewellery";
+
 const PRIMARY_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/about", label: "About Us" },
   { href: "/academy", label: "Academy" },
-  { href: "/courses", label: "Courses" },
-  { href: "/academic", label: "Academic Info" },
-  { href: "/library", label: "Library" },
-  { href: "/international-market", label: "International Market" },
+  { href: "/service-hub", label: "Service Hub" },
+  { href: "/shop", label: "Online Store" },
+  { href: "/international-market", label: "Market Updates" },
+  { href: "/about", label: "About Us" },
   { href: "/#contact", label: "Contact Us" },
 ] as const;
 
-const COMING_SOON_LINKS = [
-  { href: "/service-hub", label: "Service Hub · Coming Soon" },
-  { href: "/shop", label: "Online Store · Coming Soon" },
+const ACADEMY_LINKS = [
+  { href: "/academy", label: "Academy overview" },
+  { href: "/courses", label: "12 course outlines" },
+  { href: "/academic", label: "Academic information" },
+  { href: "/jobs", label: "Career information" },
+  { href: "/government", label: "Government information" },
+  { href: "/library", label: "Library" },
+  { href: "/future", label: "Industry outlook" },
 ] as const;
 
 function isCurrentPath(pathname: string, href: string) {
@@ -29,14 +35,55 @@ function isCurrentPath(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function navLinkClass(active: boolean, prominent = false) {
-  return [
-    "site-nav-link",
-    active ? "is-active" : "",
-    prominent ? "site-nav-link--courses" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+function isAcademySection(pathname: string) {
+  return ACADEMY_LINKS.some((item) => isCurrentPath(pathname, item.href));
+}
+
+function navLinkClass(active: boolean) {
+  return ["site-nav-link", active ? "is-active" : ""].filter(Boolean).join(" ");
+}
+
+function AcademyDropdown({
+  pathname,
+  mobile = false,
+  onNavigate,
+}: {
+  pathname: string;
+  mobile?: boolean;
+  onNavigate?: () => void;
+}) {
+  const active = isAcademySection(pathname);
+
+  function closeDropdown(event: React.MouseEvent<HTMLAnchorElement>) {
+    event.currentTarget.closest("details")?.removeAttribute("open");
+    onNavigate?.();
+  }
+
+  return (
+    <details className={`site-nav-dropdown site-academy-dropdown ${mobile ? "site-mobile-nav__academy" : ""}`}>
+      <summary
+        className={`site-nav-link site-nav-dropdown__summary ${active ? "is-active" : ""}`}
+        aria-current={active ? "page" : undefined}
+      >
+        Academy <ChevronDown className="h-3 w-3" aria-hidden="true" />
+      </summary>
+      <div className="site-nav-dropdown__menu">
+        {ACADEMY_LINKS.map((item) => {
+          const current = isCurrentPath(pathname, item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={current ? "page" : undefined}
+              onClick={closeDropdown}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
+      </div>
+    </details>
+  );
 }
 
 export function Navbar() {
@@ -56,58 +103,55 @@ export function Navbar() {
     }
   }
 
-  function closeDropdown(event: React.MouseEvent<HTMLAnchorElement>) {
-    event.currentTarget.closest("details")?.removeAttribute("open");
+  function renderPrimaryLink(item: (typeof PRIMARY_LINKS)[number], mobile = false) {
+    if (item.href === "/academy") {
+      return (
+        <AcademyDropdown
+          key={item.href}
+          pathname={pathname}
+          mobile={mobile}
+          onNavigate={mobile ? () => setMobileOpen(false) : undefined}
+        />
+      );
+    }
+
+    const active = isCurrentPath(pathname, item.href);
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        aria-current={active ? "page" : undefined}
+        className={navLinkClass(active)}
+        onClick={mobile ? () => setMobileOpen(false) : undefined}
+      >
+        {item.label}
+      </Link>
+    );
   }
 
   return (
     <header className="site-header" onKeyDown={handleHeaderKeyDown}>
       <a className="site-skip-link" href="#main-content">Skip to content</a>
       <div className="site-header__inner">
-        <Link href="/" className="site-brand" aria-label="GDI Academy home">
+        <Link href="/" className="site-brand" aria-label={`${OFFICIAL_NAME} home`}>
           <span className="site-brand__crest">
             <Image
-              src="/images/gdi-crest.webp"
+              src="/images/gdi-logo.webp"
               alt=""
-              width={520}
-              height={328}
+              width={1254}
+              height={1254}
               priority
-              className="h-11 w-[68px] object-contain"
+              className="site-brand__logo"
             />
           </span>
           <span className="site-brand__wordmark">
-            <span className="site-brand__eyebrow">GDI International</span>
-            <span className="site-brand__name">Academy of Gem &amp; Jewellery</span>
+            <span className="site-brand__eyebrow">GDI</span>
+            <span className="site-brand__name">International Academy of Gem and Jewellery</span>
           </span>
         </Link>
 
         <nav aria-label="Main navigation" className="site-primary-nav">
-          {PRIMARY_LINKS.map((item) => {
-            const active = isCurrentPath(pathname, item.href);
-            const isCourses = item.href === "/courses";
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={navLinkClass(active, isCourses)}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-          <details className="site-nav-dropdown">
-            <summary className="site-nav-link site-nav-dropdown__summary">
-              More <ChevronDown className="h-3 w-3" aria-hidden="true" />
-            </summary>
-            <div className="site-nav-dropdown__menu">
-              {COMING_SOON_LINKS.map((item) => (
-                <Link key={item.href} href={item.href} onClick={closeDropdown}>
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-          </details>
+          {PRIMARY_LINKS.map((item) => renderPrimaryLink(item))}
         </nav>
 
         <div className="site-header__actions">
@@ -141,32 +185,7 @@ export function Navbar() {
         hidden={!mobileOpen}
       >
         <div className="site-mobile-nav__links">
-          {PRIMARY_LINKS.map((item) => {
-            const active = isCurrentPath(pathname, item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={navLinkClass(active, item.href === "/courses")}
-                onClick={() => setMobileOpen(false)}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-          <details className="site-nav-dropdown site-mobile-nav__more">
-            <summary className="site-nav-link site-nav-dropdown__summary">
-              More <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-            </summary>
-            <div className="site-nav-dropdown__menu">
-              {COMING_SOON_LINKS.map((item) => (
-                <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)}>
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-          </details>
+          {PRIMARY_LINKS.map((item) => renderPrimaryLink(item, true))}
         </div>
         <Link href="/courses?saved=1" className="site-mobile-nav__saved" onClick={() => setMobileOpen(false)}>
           <Bookmark className="h-4 w-4" aria-hidden="true" />

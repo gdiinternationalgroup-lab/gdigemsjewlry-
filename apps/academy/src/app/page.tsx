@@ -10,11 +10,10 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { COURSE_CATEGORIES, COURSES } from "@/lib/courses";
 
 export const metadata: Metadata = {
-  title: "GDI International Academy of Gem & Jewellery",
   description:
     "Explore GDI Academy public information and twelve proposed gemmology, gemstone trade and jewellery learning outlines from the supplied course guide.",
   openGraph: {
-    title: "GDI International Academy of Gem & Jewellery",
+    title: "GDI International Academy of Gem and Jewellery",
     description:
       "Twelve proposed gem and jewellery course outlines, presented for private academic review.",
     images: ["/images/hero-students-lab.webp"],
@@ -48,7 +47,7 @@ export default function HomePage() {
   const featuredCourses = COURSES.filter((course) => featuredSlugs.has(course.slug));
 
   return (
-    <div className="min-h-screen bg-[#F7F6F1]">
+    <div className="home-page min-h-screen">
       <Navbar />
       <main id="main-content" tabIndex={-1}>
         <HomeHero />
@@ -58,7 +57,7 @@ export default function HomePage() {
             <div className="flex items-start gap-4">
               <span className="home-intro-band__mark"><BookOpen className="h-5 w-5" aria-hidden="true" /></span>
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-champagne-deep">Private academic review · Source-led content</p>
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-sapphire-deep">Private academic review · Source-led content</p>
                 <p className="mt-1 max-w-3xl text-sm leading-6 text-steel">
                   The supplied document describes proposed learning outlines. Lecturer approval, availability, delivery, assessment and certification terms are not confirmed.
                 </p>
@@ -124,7 +123,7 @@ export default function HomePage() {
         </section>
 
         <section className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-12 lg:py-24">
-          <div className="relative overflow-hidden rounded-[1.6rem] border border-[#D9D1C1] bg-white p-2 shadow-[0_24px_55px_-30px_rgba(24,38,57,.35)]">
+          <div className="relative overflow-hidden rounded-[1.6rem] border border-blueash-mid bg-white p-2 shadow-[0_24px_55px_-30px_rgba(24,38,57,.35)]">
             <div className="relative aspect-[4/3] overflow-hidden rounded-[1.25rem]">
               <Image
                 src="/images/course-field-mining.webp"
@@ -149,7 +148,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="bg-[#F0EEE8] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+        <section className="home-information-section px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
           <div className="mx-auto max-w-7xl">
             <div className="grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:items-center">
               <div>
@@ -188,14 +187,14 @@ export default function HomePage() {
         <section className="about-preview">
           <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-12 lg:py-24">
             <div className="about-preview__crest">
-              <Image src="/images/gdi-crest.webp" alt="Original GDI crest" width={520} height={328} className="w-48 object-contain sm:w-60" />
+              <Image src="/images/gdi-logo.webp" alt="GDI International Academy of Gem and Jewellery" width={1254} height={1254} className="w-48 object-contain sm:w-60" />
               <span className="about-preview__orbit" aria-hidden="true" />
             </div>
             <div>
               <p className="eyebrow eyebrow--on-dark">About GDI · Verified information only</p>
               <h2 className="mt-3 font-editorial text-4xl leading-tight text-white sm:text-5xl">A story still being written with care.</h2>
               <p className="mt-5 text-sm leading-7 text-white/70 sm:text-base">
-                The materials reviewed for this site identify GDI International Academy of Gem and Jewelry and provide a postal address. They do not supply owner-approved vision, mission, institutional history, campus details or staff biographies.
+                The materials reviewed for this site provide a postal address for GDI International Academy of Gem and Jewellery. They do not supply owner-approved vision, mission, institutional history, campus details or staff biographies.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link href="/about" className="btn-jewel">About GDI <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
@@ -213,11 +212,11 @@ export default function HomePage() {
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
             {[
-              { title: "Gem & Jewellery Service Hub", href: "/service-hub", copy: "Coming Soon · No lab requests, quotations or bookings are accepted." },
+              { title: "Gem and Jewellery Service Hub", href: "/service-hub", copy: "Coming Soon · No lab requests, quotations or bookings are accepted." },
               { title: "Online Store", href: "/shop", copy: "Coming Soon · No product listings, orders or payments are available." },
             ].map((item) => (
               <Link key={item.href} href={item.href} className="coming-soon-card">
-                <div className="flex items-center gap-3"><Gem className="h-5 w-5 text-champagne-deep" aria-hidden="true" /><span className="eyebrow">Coming Soon</span></div>
+                <div className="flex items-center gap-3"><Gem className="h-5 w-5 text-sapphire-deep" aria-hidden="true" /><span className="eyebrow">Coming Soon</span></div>
                 <h3 className="mt-4 font-editorial text-2xl text-nearblack">{item.title}</h3>
                 <p className="mt-2 text-sm leading-6 text-steel">{item.copy}</p>
                 <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-sapphire-deep">Read status <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
@@ -230,7 +229,7 @@ export default function HomePage() {
           <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-12">
             <div>
               <p className="eyebrow eyebrow--on-dark">Contact information</p>
-              <p className="mt-2 flex items-center gap-2 text-base text-white"><MapPin className="h-4 w-4 text-champagne-light" aria-hidden="true" />No. 265, Akkaravita, Gampaha, Sri Lanka.</p>
+              <p className="mt-2 flex items-center gap-2 text-base text-white"><MapPin className="h-4 w-4 text-sapphire-ice" aria-hidden="true" />No. 265, Akkaravita, Gampaha, Sri Lanka.</p>
               <p className="mt-1 text-xs text-white/60">Postal address supplied for this website; other contact channels await verification.</p>
             </div>
             <Link href="/about" className="btn-jewel btn-jewel--glass shrink-0"><Sparkles className="h-4 w-4" aria-hidden="true" />About the Academy</Link>

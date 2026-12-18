@@ -3,7 +3,7 @@ import { BookOpen, LockKeyhole } from "lucide-react";
 import { Badge } from "@gdi/ui";
 
 export const metadata: Metadata = {
-  title: "Library Information | GDI Academy",
+  title: "Library Information",
   description:
     "Library resources and access controls are being reviewed. No downloads are available from this public page.",
 };

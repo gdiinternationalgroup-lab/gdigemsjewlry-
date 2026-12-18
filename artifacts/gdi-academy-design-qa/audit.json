@@ -1,0 +1,1333 @@
+{
+  "preview": "http://127.0.0.1:3210",
+  "date": "2026-12-17",
+  "responsive": [
+    {
+      "route": "/",
+      "width": 360,
+      "status": 200,
+      "viewport": 360,
+      "document": 360,
+      "body": 360,
+      "height": 12032,
+      "brandFontSize": "9.5px",
+      "brandBox": {
+        "width": 176,
+        "height": 23
+      },
+      "pass": true
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "status": 200,
+      "viewport": 390,
+      "document": 390,
+      "body": 390,
+      "height": 11985,
+      "brandFontSize": "9.5px",
+      "brandBox": {
+        "width": 176,
+        "height": 23
+      },
+      "pass": true
+    },
+    {
+      "route": "/",
+      "width": 430,
+      "status": 200,
+      "viewport": 430,
+      "document": 430,
+      "body": 430,
+      "height": 12170,
+      "brandFontSize": "9.5px",
+      "brandBox": {
+        "width": 201,
+        "height": 24
+      },
+      "pass": true
+    },
+    {
+      "route": "/",
+      "width": 768,
+      "status": 200,
+      "viewport": 768,
+      "document": 768,
+      "body": 768,
+      "height": 8856,
+      "title": "GDI International Academy of Gem and Jewellery",
+      "h1": "A closer look at gems & jewellery.",
+      "pass": true
+    },
+    {
+      "route": "/",
+      "width": 1024,
+      "status": 200,
+      "viewport": 1024,
+      "document": 1024,
+      "body": 1024,
+      "height": 7096,
+      "title": "GDI International Academy of Gem and Jewellery",
+      "h1": "A closer look at gems & jewellery.",
+      "pass": true
+    },
+    {
+      "route": "/",
+      "width": 1440,
+      "status": 200,
+      "viewport": 1440,
+      "document": 1440,
+      "body": 1440,
+      "height": 6317,
+      "title": "GDI International Academy of Gem and Jewellery",
+      "h1": "A closer look at gems & jewellery.",
+      "pass": true
+    },
+    {
+      "route": "/",
+      "width": 1920,
+      "status": 200,
+      "viewport": 1920,
+      "document": 1920,
+      "body": 1920,
+      "height": 6317,
+      "title": "GDI International Academy of Gem and Jewellery",
+      "h1": "A closer look at gems & jewellery.",
+      "pass": true
+    },
+    {
+      "route": "/academy",
+      "width": 360,
+      "status": 200,
+      "viewport": 360,
+      "document": 360,
+      "body": 360,
+      "height": 4489,
+      "brandFontSize": "9.5px",
+      "brandBox": {
+        "width": 176,
+        "height": 23
+      },
+      "pass": true
+    },
+    {
+      "route": "/academy",
+      "width": 390,
+      "status": 200,
+      "viewport": 390,
+      "document": 390,
+      "body": 390,
+      "height": 4437,
+      "brandFontSize": "9.5px",
+      "brandBox": {
+        "width": 176,
+        "height": 23
+      },
+      "pass": true
+    },
+    {
+      "route": "/academy",
+      "width": 430,
+      "status": 200,
+      "viewport": 430,
+      "document": 430,
+      "body": 430,
+      "height": 4414,
+      "brandFontSize": "9.5px",
+      "brandBox": {
+        "width": 201,
+        "height": 24
+      },
+      "pass": true
+    },
+    {
+      "route": "/academy",
+      "width": 768,
+      "status": 200,
+      "viewport": 768,
+      "document": 768,
+      "body": 768,
+      "height": 3267,
+      "title": "Academy Overview | GDI International Academy of Gem and Jewellery",
+      "h1": "Explore the proposed course guide.",
+      "pass": true
+    },
+    {
+      "route": "/academy",
+      "width": 1024,
+      "status": 200,
+      "viewport": 1024,
+      "document": 1024,
+      "body": 1024,
+      "height": 2969,
+      "title": "Academy Overview | GDI International Academy of Gem and Jewellery",
+      "h1": "Explore the proposed course guide.",
+      "pass": true
+    },
+    {
+      "route": "/academy",
+      "width": 1440,
+      "status": 200,
+      "viewport": 1440,
+      "document": 1440,
+      "body": 1440,
+      "height": 2234,
+      "title": "Academy Overview | GDI International Academy of Gem and Jewellery",
+      "h1": "Explore the proposed course guide.",
+      "pass": true
+    },
+    {
+      "route": "/academy",
+      "width": 1920,
+      "status": 200,
+      "viewport": 1920,
+      "document": 1920,
+      "body": 1920,
+      "height": 2234,
+      "title": "Academy Overview | GDI International Academy of Gem and Jewellery",
+      "h1": "Explore the proposed course guide.",
+      "pass": true
+    },
+    {
+      "route": "/about",
+      "width": 360,
+      "status": 200,
+      "viewport": 360,
+      "document": 360,
+      "body": 360,
+      "height": 5502,
+      "brandFontSize": "9.5px",
+      "brandBox": {
+        "width": 176,
+        "height": 23
+      },
+      "pass": true
+    },
+    {
+      "route": "/about",
+      "width": 390,
+      "status": 200,
+      "viewport": 390,
+      "document": 390,
+      "body": 390,
+      "height": 5321,
+      "brandFontSize": "9.5px",
+      "brandBox": {
+        "width": 176,
+        "height": 23
+      },
+      "pass": true
+    },
+    {
+      "route": "/about",
+      "width": 430,
+      "status": 200,
+      "viewport": 430,
+      "document": 430,
+      "body": 430,
+      "height": 5239,
+      "brandFontSize": "9.5px",
+      "brandBox": {
+        "width": 201,
+        "height": 24
+      },
+      "pass": true
+    },
+    {
+      "route": "/about",
+      "width": 768,
+      "status": 200,
+      "viewport": 768,
+      "document": 768,
+      "body": 768,
+      "height": 4691,
+      "title": "About Us | GDI International Academy of Gem and Jewellery",
+      "h1": "An academy identity, presented with care.",
+      "pass": true
+    },
+    {
+      "route": "/about",
+      "width": 1024,
+      "status": 200,
+      "viewport": 1024,
+      "document": 1024,
+      "body": 1024,
+      "height": 3177,
+      "title": "About Us | GDI International Academy of Gem and Jewellery",
+      "h1": "An academy identity, presented with care.",
+      "pass": true
+    },
+    {
+      "route": "/about",
+      "width": 1440,
+      "status": 200,
+      "viewport": 1440,
+      "document": 1440,
+      "body": 1440,
+      "height": 3093,
+      "title": "About Us | GDI International Academy of Gem and Jewellery",
+      "h1": "An academy identity, presented with care.",
+      "pass": true
+    },
+    {
+      "route": "/about",
+      "width": 1920,
+      "status": 200,
+      "viewport": 1920,
+      "document": 1920,
+      "body": 1920,
+      "height": 3093,
+      "title": "About Us | GDI International Academy of Gem and Jewellery",
+      "h1": "An academy identity, presented with care.",
+      "pass": true
+    },
+    {
+      "route": "/courses",
+      "width": 360,
+      "status": 200,
+      "viewport": 360,
+      "document": 360,
+      "body": 360,
+      "height": 10186,
+      "brandFontSize": "9.5px",
+      "brandBox": {
+        "width": 176,
+        "height": 23
+      },
+      "pass": true
+    },
+    {
+      "route": "/courses",
+      "width": 390,
+      "status": 200,
+      "viewport": 390,
+      "document": 390,
+      "body": 390,
+      "height": 10303,
+      "brandFontSize": "9.5px",
+      "brandBox": {
+        "width": 176,
+        "height": 23
+      },
+      "pass": true
+    },
+    {
+      "route": "/courses",
+      "width": 430,
+      "status": 200,
+      "viewport": 430,
+      "document": 430,
+      "body": 430,
+      "height": 10457,
+      "brandFontSize": "9.5px",
+      "brandBox": {
+        "width": 201,
+        "height": 24
+      },
+      "pass": true
+    },
+    {
+      "route": "/courses",
+      "width": 768,
+      "status": 200,
+      "viewport": 768,
+      "document": 768,
+      "body": 768,
+      "height": 6335,
+      "title": "Course Catalogue | GDI International Academy of Gem and Jewellery",
+      "h1": "The complete course guide",
+      "pass": true
+    },
+    {
+      "route": "/courses",
+      "width": 1024,
+      "status": 200,
+      "viewport": 1024,
+      "document": 1024,
+      "body": 1024,
+      "height": 6076,
+      "title": "Course Catalogue | GDI International Academy of Gem and Jewellery",
+      "h1": "The complete course guide",
+      "pass": true
+    },
+    {
+      "route": "/courses",
+      "width": 1440,
+      "status": 200,
+      "viewport": 1440,
+      "document": 1440,
+      "body": 1440,
+      "height": 4562,
+      "title": "Course Catalogue | GDI International Academy of Gem and Jewellery",
+      "h1": "The complete course guide",
+      "pass": true
+    },
+    {
+      "route": "/courses",
+      "width": 1920,
+      "status": 200,
+      "viewport": 1920,
+      "document": 1920,
+      "body": 1920,
+      "height": 4562,
+      "title": "Course Catalogue | GDI International Academy of Gem and Jewellery",
+      "h1": "The complete course guide",
+      "pass": true
+    }
+  ],
+  "courses": {
+    "count": 12,
+    "routes": [
+      {
+        "route": "/courses/gemmology-basic-level-1",
+        "status": 200,
+        "title": "Gemmology - Basic Level 1 | GDI International Academy of Gem and Jewellery",
+        "h1": "Gemmology - Basic Level 1",
+        "document": 1440,
+        "images": [
+          {
+            "src": "http://127.0.0.1:3210/images/academy-lab.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/academy-lab.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-blue-sapphire.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-spectroscopy-tech.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/hero-gems.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-spectroscopy-tech.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/global-gem-trade.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/hero-sapphire-arrangement.webp",
+            "complete": true,
+            "width": 1408
+          }
+        ],
+        "pass": true
+      },
+      {
+        "route": "/courses/gemmology-advanced",
+        "status": 200,
+        "title": "Gemmology - Advanced | GDI International Academy of Gem and Jewellery",
+        "h1": "Gemmology - Advanced",
+        "document": 1440,
+        "images": [
+          {
+            "src": "http://127.0.0.1:3210/images/gem-spectroscopy-tech.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-spectroscopy-tech.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/academy-lab.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-blue-sapphire.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-alexandrite.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/academy-lab.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/global-gem-trade.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/hero-sapphire-arrangement.webp",
+            "complete": true,
+            "width": 1408
+          }
+        ],
+        "pass": true
+      },
+      {
+        "route": "/courses/gem-trading",
+        "status": 200,
+        "title": "Gem Trading | GDI International Academy of Gem and Jewellery",
+        "h1": "Gem Trading",
+        "document": 1440,
+        "images": [
+          {
+            "src": "http://127.0.0.1:3210/images/global-gem-trade.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/global-gem-trade.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/hero-gems.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-blue-sapphire.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-padparadscha.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/academy-lab.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-spectroscopy-tech.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/hero-sapphire-arrangement.webp",
+            "complete": true,
+            "width": 1408
+          }
+        ],
+        "pass": true
+      },
+      {
+        "route": "/courses/geuda-heat-treatment",
+        "status": 200,
+        "title": "Geuda Heat Treatment | GDI International Academy of Gem and Jewellery",
+        "h1": "Geuda Heat Treatment",
+        "document": 1440,
+        "images": [
+          {
+            "src": "http://127.0.0.1:3210/images/hero-sapphire-arrangement.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/hero-sapphire-arrangement.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-blue-sapphire.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/academy-lab.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/hero-gems.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/academy-lab.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-spectroscopy-tech.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/global-gem-trade.webp",
+            "complete": true,
+            "width": 1408
+          }
+        ],
+        "pass": true
+      },
+      {
+        "route": "/courses/gem-cutting-lapidary-art",
+        "status": 200,
+        "title": "Gem Cutting (Lapidary Art) | GDI International Academy of Gem and Jewellery",
+        "h1": "Gem Cutting (Lapidary Art)",
+        "document": 1440,
+        "images": [
+          {
+            "src": "http://127.0.0.1:3210/images/gem-cutting-lapidary.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-cutting-lapidary.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/hero-gems.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-blue-sapphire.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-star-sapphire.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/academy-lab.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-spectroscopy-tech.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/global-gem-trade.webp",
+            "complete": true,
+            "width": 1408
+          }
+        ],
+        "pass": true
+      },
+      {
+        "route": "/courses/jewellery-design-manual",
+        "status": 200,
+        "title": "Jewellery Design (Manual) | GDI International Academy of Gem and Jewellery",
+        "h1": "Jewellery Design (Manual)",
+        "document": 1440,
+        "images": [
+          {
+            "src": "http://127.0.0.1:3210/images/hero-gems.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/hero-gems.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/course-vip-mentorship.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/jewellery-design-cad.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-blue-sapphire.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/jewellery-design-cad.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/academy-lab.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-spectroscopy-tech.webp",
+            "complete": true,
+            "width": 1408
+          }
+        ],
+        "pass": true
+      },
+      {
+        "route": "/courses/jewellery-cad-cam",
+        "status": 200,
+        "title": "Jewellery CAD/CAM | GDI International Academy of Gem and Jewellery",
+        "h1": "Jewellery CAD/CAM",
+        "document": 1440,
+        "images": [
+          {
+            "src": "http://127.0.0.1:3210/images/jewellery-design-cad.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/jewellery-design-cad.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/course-online-cohort.webp",
+            "complete": true,
+            "width": 1376
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-blue-sapphire.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/course-vip-mentorship.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/hero-gems.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/academy-lab.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-spectroscopy-tech.webp",
+            "complete": true,
+            "width": 1408
+          }
+        ],
+        "pass": true
+      },
+      {
+        "route": "/courses/jewellery-manufacturing-master-model-making",
+        "status": 200,
+        "title": "Jewellery Manufacturing (Master Model Making) | GDI International Academy of Gem and Jewellery",
+        "h1": "Jewellery Manufacturing (Master Model Making)",
+        "document": 1440,
+        "images": [
+          {
+            "src": "http://127.0.0.1:3210/images/course-vip-mentorship.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/course-vip-mentorship.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/jewellery-design-cad.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-cutting-lapidary.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/hero-students-lab.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/hero-students-lab.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/academy-lab.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-spectroscopy-tech.webp",
+            "complete": true,
+            "width": 1408
+          }
+        ],
+        "pass": true
+      },
+      {
+        "route": "/courses/jewellery-casting",
+        "status": 200,
+        "title": "Jewellery Casting | GDI International Academy of Gem and Jewellery",
+        "h1": "Jewellery Casting",
+        "document": 1440,
+        "images": [
+          {
+            "src": "http://127.0.0.1:3210/images/hero-students-lab.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/hero-students-lab.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/jewellery-design-cad.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/hero-gems.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/course-vip-mentorship.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/course-vip-mentorship.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/academy-lab.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-spectroscopy-tech.webp",
+            "complete": true,
+            "width": 1408
+          }
+        ],
+        "pass": true
+      },
+      {
+        "route": "/courses/jewellery-stone-setting",
+        "status": 200,
+        "title": "Jewellery Stone Setting | GDI International Academy of Gem and Jewellery",
+        "h1": "Jewellery Stone Setting",
+        "document": 1440,
+        "images": [
+          {
+            "src": "http://127.0.0.1:3210/images/gem-star-sapphire.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-star-sapphire.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/course-vip-mentorship.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/jewellery-design-cad.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-ruby.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-ruby.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/academy-lab.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-spectroscopy-tech.webp",
+            "complete": true,
+            "width": 1408
+          }
+        ],
+        "pass": true
+      },
+      {
+        "route": "/courses/micro-setting",
+        "status": 200,
+        "title": "Micro Setting | GDI International Academy of Gem and Jewellery",
+        "h1": "Micro Setting",
+        "document": 1440,
+        "images": [
+          {
+            "src": "http://127.0.0.1:3210/images/gem-ruby.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-ruby.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-cats-eye.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-star-sapphire.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/jewellery-design-cad.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-star-sapphire.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/academy-lab.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-spectroscopy-tech.webp",
+            "complete": true,
+            "width": 1408
+          }
+        ],
+        "pass": true
+      },
+      {
+        "route": "/courses/jewellery-electroplating-gold-rhodium-silver",
+        "status": 200,
+        "title": "Jewellery Electroplating (Gold, Rhodium & Silver) | GDI International Academy of Gem and Jewellery",
+        "h1": "Jewellery Electroplating (Gold, Rhodium & Silver)",
+        "document": 1440,
+        "images": [
+          {
+            "src": "http://127.0.0.1:3210/images/gem-padparadscha.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-padparadscha.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-cats-eye.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-blue-sapphire.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-ruby.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/academy-lab.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/gem-spectroscopy-tech.webp",
+            "complete": true,
+            "width": 1408
+          },
+          {
+            "src": "http://127.0.0.1:3210/images/global-gem-trade.webp",
+            "complete": true,
+            "width": 1408
+          }
+        ],
+        "pass": true
+      }
+    ]
+  },
+  "screenshots": [
+    {
+      "route": "/",
+      "device": "desktop-1440",
+      "path": "artifacts/gdi-academy-design-qa/screenshots/official-brand-home-desktop-1440.png",
+      "status": 200,
+      "verifiedAfterMobileWordmarkAdjustment": true
+    },
+    {
+      "route": "/",
+      "device": "mobile-390",
+      "path": "artifacts/gdi-academy-design-qa/screenshots/official-brand-home-mobile-390.png",
+      "status": 200,
+      "verifiedAfterMobileWordmarkAdjustment": true
+    },
+    {
+      "route": "/",
+      "device": "mobile-menu-390",
+      "path": "artifacts/gdi-academy-design-qa/screenshots/official-brand-mobile-menu-390.png",
+      "status": 200,
+      "links": [
+        "Home",
+        "Academy",
+        "Academy overview",
+        "12 course outlines",
+        "Academic information",
+        "Career information",
+        "Government information",
+        "Library",
+        "Industry outlook",
+        "Service Hub",
+        "Online Store",
+        "Market Updates",
+        "About Us",
+        "Contact Us",
+        "Saved courses 0"
+      ],
+      "verifiedAfterMobileWordmarkAdjustment": true
+    },
+    {
+      "route": "/academy",
+      "device": "desktop-1440",
+      "path": "artifacts/gdi-academy-design-qa/screenshots/official-brand-academy-desktop-1440.png",
+      "status": 200,
+      "verifiedAfterMobileWordmarkAdjustment": true
+    },
+    {
+      "route": "/academy",
+      "device": "mobile-390",
+      "path": "artifacts/gdi-academy-design-qa/screenshots/official-brand-academy-mobile-390.png",
+      "status": 200,
+      "verifiedAfterMobileWordmarkAdjustment": true
+    },
+    {
+      "route": "/courses",
+      "device": "desktop-1440",
+      "path": "artifacts/gdi-academy-design-qa/screenshots/official-brand-courses-desktop-1440.png",
+      "status": 200,
+      "verifiedAfterMobileWordmarkAdjustment": true
+    },
+    {
+      "route": "/courses",
+      "device": "mobile-390",
+      "path": "artifacts/gdi-academy-design-qa/screenshots/official-brand-courses-mobile-390.png",
+      "status": 200,
+      "verifiedAfterMobileWordmarkAdjustment": true
+    }
+  ],
+  "errors": [],
+  "summary": {
+    "responsivePass": 28,
+    "responsiveTotal": 28,
+    "coursePass": 12,
+    "courseTotal": 12,
+    "browserErrors": 0,
+    "routeSmokePass": 8,
+    "routeSmokeTotal": 8
+  },
+  "routeSmoke": [
+    {
+      "route": "/academic",
+      "status": 200,
+      "title": "Academic Information | GDI International Academy of Gem and Jewellery",
+      "h1": "GDI Academy academic information",
+      "pass": true
+    },
+    {
+      "route": "/jobs",
+      "status": 200,
+      "title": "Career Information | GDI International Academy of Gem and Jewellery",
+      "h1": "Career opportunities",
+      "pass": true
+    },
+    {
+      "route": "/government",
+      "status": 200,
+      "title": "Government and Regulatory Information | GDI International Academy of Gem and Jewellery",
+      "h1": "Government and regulatory information",
+      "pass": true
+    },
+    {
+      "route": "/library",
+      "status": 200,
+      "title": "Library Information | GDI International Academy of Gem and Jewellery",
+      "h1": "GDI Academy library",
+      "pass": true
+    },
+    {
+      "route": "/future",
+      "status": 200,
+      "title": "Industry Outlook | GDI International Academy of Gem and Jewellery",
+      "h1": "Gem and jewellery industry outlook",
+      "pass": true
+    },
+    {
+      "route": "/international-market",
+      "status": 200,
+      "title": "Market Updates | GDI International Academy of Gem and Jewellery",
+      "h1": "International market information",
+      "pass": true
+    },
+    {
+      "route": "/service-hub",
+      "status": 200,
+      "title": "GDI International Academy of Gem and Jewellery",
+      "h1": "Gem and Jewellery Service Hub — Coming Soon",
+      "pass": true
+    },
+    {
+      "route": "/shop",
+      "status": 200,
+      "title": "GDI International Academy of Gem and Jewellery",
+      "h1": "GDI Online Store — Coming Soon",
+      "pass": true
+    }
+  ],
+  "interactions": {
+    "initialCourseCount": 12,
+    "gemmologySearchCount": 2,
+    "gemTradeFilterCount": 1,
+    "savedButtonLabel": "Save course: Gemmology - Basic Level 1",
+    "savedButtonPressed": "true",
+    "headerSavedCount": "1",
+    "savedOnlyCount": 1,
+    "savedAfterReload": 1,
+    "countAfterUnsave": "0",
+    "reducedMotionHonoured": true,
+    "mobileMenuTarget": {
+      "width": 44,
+      "height": 44
+    },
+    "mobileMenuVisible": true,
+    "escapeClosesMobileMenu": true,
+    "academyDropdownVisible": true,
+    "academyMobileNavigationWorks": true,
+    "mobileMenuClosesAfterNavigation": true,
+    "reducedMotionMediaMatch": true,
+    "reducedMotionTransition": "1e-05s"
+  },
+  "mobileWordmarkCheck": {
+    "fontSizeAt390": "9.5px",
+    "screenshots": [
+      "artifacts/gdi-academy-design-qa/screenshots/official-brand-home-mobile-390.png",
+      "artifacts/gdi-academy-design-qa/screenshots/official-brand-mobile-menu-390.png",
+      "artifacts/gdi-academy-design-qa/screenshots/official-brand-academy-mobile-390.png",
+      "artifacts/gdi-academy-design-qa/screenshots/official-brand-courses-mobile-390.png"
+    ],
+    "checks": [
+      {
+        "route": "/",
+        "width": 360,
+        "status": 200,
+        "viewport": 360,
+        "document": 360,
+        "body": 360,
+        "height": 12032,
+        "brandFontSize": "9.5px",
+        "brandBox": {
+          "width": 176,
+          "height": 23
+        },
+        "pass": true
+      },
+      {
+        "route": "/",
+        "width": 390,
+        "status": 200,
+        "viewport": 390,
+        "document": 390,
+        "body": 390,
+        "height": 11985,
+        "brandFontSize": "9.5px",
+        "brandBox": {
+          "width": 176,
+          "height": 23
+        },
+        "pass": true
+      },
+      {
+        "route": "/",
+        "width": 430,
+        "status": 200,
+        "viewport": 430,
+        "document": 430,
+        "body": 430,
+        "height": 12170,
+        "brandFontSize": "9.5px",
+        "brandBox": {
+          "width": 201,
+          "height": 24
+        },
+        "pass": true
+      },
+      {
+        "route": "/academy",
+        "width": 360,
+        "status": 200,
+        "viewport": 360,
+        "document": 360,
+        "body": 360,
+        "height": 4489,
+        "brandFontSize": "9.5px",
+        "brandBox": {
+          "width": 176,
+          "height": 23
+        },
+        "pass": true
+      },
+      {
+        "route": "/academy",
+        "width": 390,
+        "status": 200,
+        "viewport": 390,
+        "document": 390,
+        "body": 390,
+        "height": 4437,
+        "brandFontSize": "9.5px",
+        "brandBox": {
+          "width": 176,
+          "height": 23
+        },
+        "pass": true
+      },
+      {
+        "route": "/academy",
+        "width": 430,
+        "status": 200,
+        "viewport": 430,
+        "document": 430,
+        "body": 430,
+        "height": 4414,
+        "brandFontSize": "9.5px",
+        "brandBox": {
+          "width": 201,
+          "height": 24
+        },
+        "pass": true
+      },
+      {
+        "route": "/about",
+        "width": 360,
+        "status": 200,
+        "viewport": 360,
+        "document": 360,
+        "body": 360,
+        "height": 5502,
+        "brandFontSize": "9.5px",
+        "brandBox": {
+          "width": 176,
+          "height": 23
+        },
+        "pass": true
+      },
+      {
+        "route": "/about",
+        "width": 390,
+        "status": 200,
+        "viewport": 390,
+        "document": 390,
+        "body": 390,
+        "height": 5321,
+        "brandFontSize": "9.5px",
+        "brandBox": {
+          "width": 176,
+          "height": 23
+        },
+        "pass": true
+      },
+      {
+        "route": "/about",
+        "width": 430,
+        "status": 200,
+        "viewport": 430,
+        "document": 430,
+        "body": 430,
+        "height": 5239,
+        "brandFontSize": "9.5px",
+        "brandBox": {
+          "width": 201,
+          "height": 24
+        },
+        "pass": true
+      },
+      {
+        "route": "/courses",
+        "width": 360,
+        "status": 200,
+        "viewport": 360,
+        "document": 360,
+        "body": 360,
+        "height": 10186,
+        "brandFontSize": "9.5px",
+        "brandBox": {
+          "width": 176,
+          "height": 23
+        },
+        "pass": true
+      },
+      {
+        "route": "/courses",
+        "width": 390,
+        "status": 200,
+        "viewport": 390,
+        "document": 390,
+        "body": 390,
+        "height": 10303,
+        "brandFontSize": "9.5px",
+        "brandBox": {
+          "width": 176,
+          "height": 23
+        },
+        "pass": true
+      },
+      {
+        "route": "/courses",
+        "width": 430,
+        "status": 200,
+        "viewport": 430,
+        "document": 430,
+        "body": 430,
+        "height": 10457,
+        "brandFontSize": "9.5px",
+        "brandBox": {
+          "width": 201,
+          "height": 24
+        },
+        "pass": true
+      }
+    ]
+  }
+}

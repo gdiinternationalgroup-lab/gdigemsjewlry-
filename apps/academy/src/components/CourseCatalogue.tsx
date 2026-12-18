@@ -102,7 +102,7 @@ export function CourseCatalogue() {
 
       <section aria-labelledby="discipline-filter-heading" className="space-y-3">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-steel">
-          <SlidersHorizontal className="h-4 w-4 text-champagne-deep" aria-hidden="true" />
+          <SlidersHorizontal className="h-4 w-4 text-sapphire-deep" aria-hidden="true" />
           <h2 id="discipline-filter-heading">Browse by discipline</h2>
         </div>
         <div className="flex gap-2 overflow-x-auto pb-2" role="group" aria-label="Filter courses by discipline">
@@ -123,14 +123,14 @@ export function CourseCatalogue() {
         </div>
       </section>
 
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#DDD6C8] pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-blueash-mid pb-4">
         <p className="text-sm text-steel" aria-live="polite" role="status">
           <span className="font-semibold text-nearblack">{visibleCourses.length}</span>{" "}
           {visibleCourses.length === 1 ? "course outline" : "course outlines"}
           {savedOnly ? " saved in this browser" : " in the supplied guide"}
         </p>
         {(query || category !== "All disciplines" || savedOnly) && (
-          <button type="button" className="text-xs font-semibold text-sapphire-deep underline underline-offset-4" onClick={resetFilters}>
+          <button type="button" className="catalogue-clear-filters text-xs font-semibold text-sapphire-deep underline underline-offset-4" onClick={resetFilters}>
             Clear filters
           </button>
         )}
