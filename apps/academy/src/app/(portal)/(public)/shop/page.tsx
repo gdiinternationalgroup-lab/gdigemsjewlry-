@@ -1,44 +1,69 @@
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Info } from "lucide-react";
-import { Badge } from "@gdi/ui";
+import { SHOP_FRONTS } from "@/lib/public-content";
+import { PublicPageIntro } from "@/components/PublicPageIntro";
+
+export const metadata: Metadata = {
+  title: "Online Store Preview",
+  description:
+    "Explore two showroom-style GDI Online Store category previews. No products, pricing, stock, checkout, payment or order workflow is available.",
+};
 
 export default function OnlineGemShopPage() {
   return (
-    <section className="bg-gradient-to-b from-white to-[#F3F6FA] py-16 sm:py-24">
-      <div className="mx-auto max-w-5xl px-6 lg:px-12">
-        <div className="max-w-3xl space-y-6">
-          <Badge tone="cherry">Platform 03 · Coming Soon</Badge>
-          <h1 className="font-display text-4xl font-extrabold tracking-[-0.04em] text-[#0A1428] sm:text-5xl">
-            Online Store — Coming Soon
-          </h1>
-          <p className="text-base leading-8 text-steel sm:text-lg">
-            This is a concept preview, not a storefront. No gemstones or jewellery
-            are listed for sale, and no product, stock, certification, or price
-            information is being offered here.
-          </p>
-        </div>
+    <main className="public-page public-page--store">
+      <div className="public-page__inner">
+        <PublicPageIntro
+          eyebrow="Platform 03 · showroom preview"
+          title="GDI Online Store"
+          summary="Explore two distinct category areas: a Gem & Jewelry Shop and a Machines, Equipment & Materials Shop. This is an informational showroom concept, not a live storefront."
+          tone="cherry"
+        />
 
-        <aside
-          aria-label="Shop availability"
-          className="mt-10 flex gap-4 rounded-2xl border border-cherry/20 bg-white p-6 shadow-sm sm:p-8"
-        >
-          <Info aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-cherry" />
-          <div className="space-y-2">
-            <h2 className="font-display text-lg font-bold text-nearblack">
-              Shopping workflows are unavailable
-            </h2>
-            <p className="text-sm leading-7 text-steel">
-              Product inquiries, orders, checkout, payment, shipping, returns,
-              and refunds are not available here. This preview does not collect
-              contact or payment details.
-            </p>
+        <aside className="public-availability-note" aria-label="Shop availability">
+          <Info aria-hidden="true" />
+          <div>
+            <h2>Purchasing is unavailable</h2>
+            <p>No products, stock, prices or specifications are listed. Checkout, payment, order placement, shipping and returns are disabled; this site does not collect order or payment details.</p>
           </div>
         </aside>
 
-        <Link href="/academy" className="btn-gem-blue mt-8 inline-flex">
-          Explore Academy <ArrowRight aria-hidden="true" className="h-4 w-4" />
-        </Link>
+        <section className="public-content-section" aria-labelledby="storefronts-heading">
+          <div className="public-section-heading">
+            <div><p className="public-eyebrow">Two independent showroom sections</p><h2 id="storefronts-heading">Choose a shop area</h2></div>
+            <p>Each area has its own page and category structure. Category labels are concepts only, not evidence of current inventory.</p>
+          </div>
+          <div className="shopfront-grid">
+            {SHOP_FRONTS.map((front, index) => {
+              const visual = front.categories[0];
+              return (
+                <Link href={front.href} key={front.id} className={`shopfront-card shopfront-card--${front.id}`}>
+                  <span className="shopfront-card__visual">
+                    {visual ? <Image src={visual.image} alt={visual.imageAlt} fill sizes="(max-width: 700px) 100vw, 50vw" loading="lazy" /> : null}
+                    <span className="shopfront-card__visual-wash" aria-hidden="true" />
+                    <span className="shopfront-card__serial">SHOWROOM · 0{index + 1}</span>
+                    <span className="shopfront-card__visual-note">Illustrative imagery</span>
+                  </span>
+                  <span className="shopfront-card__copy">
+                    <span className="shopfront-card__eyebrow">Category preview · no purchasing</span>
+                    <strong>{front.title}</strong>
+                    <span>{front.description}</span>
+                    <span className="shopfront-card__categories">{front.categories.map((category) => <span key={category.id}>{category.title}</span>)}</span>
+                    <span className="shopfront-card__link">Explore this shop area <ArrowRight aria-hidden="true" /></span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        <div className="shop-preview-footnote">
+          <Info aria-hidden="true" />
+          <p>All images are illustrative references, not verified GDI stock or product listings. Product descriptions, prices, availability and specifications are not being offered here.</p>
+        </div>
       </div>
-    </section>
+    </main>
   );
 }

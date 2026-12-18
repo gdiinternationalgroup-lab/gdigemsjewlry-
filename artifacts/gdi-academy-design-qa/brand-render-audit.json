@@ -1,0 +1,70 @@
+{
+  "title": "GDI International Academy of Gem and Jewellery",
+  "officialName": "GDI International Academy of Gem and Jewellery home",
+  "wordmark": "GDI International Academy of Gem and Jewellery",
+  "logo": {
+    "complete": true,
+    "naturalWidth": 1254,
+    "naturalHeight": 1254,
+    "box": {
+      "x": 43,
+      "y": 9,
+      "width": 72,
+      "height": 72
+    }
+  },
+  "nav": [
+    "Home",
+    "Academy",
+    "Service Hub",
+    "Online Store",
+    "Market Updates",
+    "About Us",
+    "Contact Us"
+  ],
+  "font": "\"Manrope Variable\", Manrope, system-ui, sans-serif",
+  "fontLoaded": true,
+  "colors": {
+    "--gdi-ruby-highlight": "#fc0000",
+    "--gdi-ruby-mid": "#9e0000",
+    "--gdi-ruby-shadow": "#560000",
+    "--gdi-sapphire-highlight": "#8bd5fd",
+    "--gdi-sapphire-mid": "#002064",
+    "--gdi-sapphire-shadow": "#001855",
+    "--gdi-silver-mid": "#ced1d8",
+    "--gdi-ice-blue-mid": "#c5d8ea",
+    "--gdi-blue-ash-mid": "#a9bfd5",
+    "--gdi-graphite-mid": "#202122",
+    "--gdi-pearl-mid": "#fdfdfd"
+  },
+  "buttons": [
+    {
+      "text": "Explore all courses",
+      "box": {
+        "x": 86,
+        "y": 595,
+        "width": 186,
+        "height": 48
+      },
+      "background": "radial-gradient(118% 100% at 17% -42%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.12) 28%, rgba(0, 0, 0, 0) 60%), linear-gradient(132deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 42%, rgba(255, 255, 255, 0.08) 44%, rgba(0, 0, 0, 0) 51%, rgba(0, 0, 0, 0) 100%), linear-gradient(102deg, rgba(255, 255, 255, 0.23) 0%, rgba(0, 0, 0, 0) 19%, rgba(255, 255, 255, 0.08) 44%, rgba(0, 0, 0, 0) 62%, rgba(255, 255, 255, 0.13) 82%, rgba(0, 0, 0, 0) 100%), linear-gradient(165deg, rgb(176, 0, 0) 0%, rgb(158, 0, 0) 45%, rgb(122, 0, 0) 78%, rgb(86, 0, 0) 100%)",
+      "borderBottom": "rgb(86, 0, 0)",
+      "shadow": "rgba(86, 0, 0, 0.38) 0px 10px 19px -12px, rgba(0, 24, 85, 0.12) 0px 2px 5px 0px, rgba(255, 255, 255, 0.47) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.18) 0px -1px 0px 0px inset",
+      "color": "rgb(255, 255, 255)",
+      "font": "\"Manrope Variable\", Manrope, system-ui, -apple-system, sans-serif"
+    },
+    {
+      "text": "Discover GDI",
+      "box": {
+        "x": 285,
+        "y": 595,
+        "width": 122,
+        "height": 48
+      },
+      "background": "radial-gradient(118% 100% at 17% -42%, rgba(255, 255, 255, 0.4) 0%, rgba(139, 213, 253, 0.2) 24%, rgba(0, 0, 0, 0) 60%), linear-gradient(132deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 42%, rgba(255, 255, 255, 0.09) 44%, rgba(0, 0, 0, 0) 51%, rgba(0, 0, 0, 0) 100%), linear-gradient(102deg, rgba(255, 255, 255, 0.22) 0%, rgba(0, 0, 0, 0) 19%, rgba(139, 213, 253, 0.1) 44%, rgba(0, 0, 0, 0) 62%, rgba(255, 255, 255, 0.12) 82%, rgba(0, 0, 0, 0) 100%), linear-gradient(165deg, rgb(0, 83, 252) 0%, rgb(0, 32, 100) 38%, rgb(0, 32, 100) 62%, rgb(0, 24, 85) 100%)",
+      "borderBottom": "rgba(197, 216, 234, 0.78)",
+      "shadow": "rgba(0, 24, 85, 0.5) 0px 10px 18px -12px, rgba(255, 255, 255, 0.42) 0px 1px 0px 0px inset, rgba(0, 24, 85, 0.24) 0px -1px 0px 0px inset",
+      "color": "rgb(255, 255, 255)",
+      "font": "\"Manrope Variable\", Manrope, system-ui, -apple-system, sans-serif"
+    }
+  ]
+}

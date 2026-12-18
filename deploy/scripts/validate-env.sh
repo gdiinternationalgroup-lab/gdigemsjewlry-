@@ -79,6 +79,15 @@ done
 [[ "${values[GDI_IMAGE_PREFIX]}" == "ghcr.io/$EXPECTED_REPOSITORY" ]] || { echo "GDI_IMAGE_PREFIX does not match the approved repository" >&2; exit 1; }
 [[ "${values[GDI_COMPOSE_PROJECT]}" =~ ^[a-z0-9][a-z0-9_-]*$ ]] || { echo "Invalid GDI_COMPOSE_PROJECT" >&2; exit 1; }
 [[ "${values[GDI_NETWORK_NAME]}" =~ ^[a-z0-9][a-z0-9_-]*$ ]] || { echo "Invalid GDI_NETWORK_NAME" >&2; exit 1; }
+# Prevent accidental reuse of an older GDI stack or a shared CEYTEQ project.
+[[ "${values[GDI_COMPOSE_PROJECT]}" == "gdi-$TARGET-18c4c77" &&
+   "${values[GDI_NETWORK_NAME]}" == "gdi_${TARGET}_18c4c77" ]] || {
+  echo "Unexpected project/network for the isolated GDI release" >&2; exit 1;
+}
+case "$TARGET:${values[ACADEMY_BIND_PORT]}" in
+  staging:13120|production:13020) ;;
+  *) echo "Unexpected or reserved Academy port" >&2; exit 1 ;;
+esac
 [[ "${values[GDI_APP_MEMORY_LIMIT]}" =~ ^[0-9]+(m|g)?$ ]] || { echo "Invalid GDI_APP_MEMORY_LIMIT" >&2; exit 1; }
 [[ "${values[GDI_APP_CPUS]}" =~ ^[0-9]+([.][0-9]+)?$ ]] || { echo "Invalid GDI_APP_CPUS" >&2; exit 1; }
 [[ "${values[ACADEMY_BIND_PORT]}" =~ ^[0-9]+$ ]] && (( values[ACADEMY_BIND_PORT] >= 1024 && values[ACADEMY_BIND_PORT] <= 65535 )) || { echo "Invalid ACADEMY_BIND_PORT" >&2; exit 1; }

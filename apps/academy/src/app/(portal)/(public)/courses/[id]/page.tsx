@@ -27,23 +27,23 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: CoursePageProps): Promise<Metadata> {
   const { id: slug } = await params;
   const course = getCourseBySlug(slug);
-  if (!course) return { title: "Course not found | GDI Academy" };
+  if (!course) return { title: "Course not found" };
 
   const description = `${course.introduction} ${course.hours} training hours. Proposed outline for private academic review.`;
   return {
-    title: `${course.title} | GDI Academy`,
+    title: course.title,
     description,
     alternates: { canonical: `/courses/${course.slug}` },
     robots: { index: false, follow: false, noarchive: true },
     openGraph: {
-      title: `${course.title} | GDI International Academy`,
+      title: `${course.title} | GDI International Academy of Gem and Jewellery`,
       description,
       type: "article",
       images: [{ url: course.image.src, alt: course.image.alt }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${course.title} | GDI Academy`,
+      title: `${course.title} | GDI International Academy of Gem and Jewellery`,
       description,
       images: [course.image.src],
     },
@@ -91,7 +91,7 @@ function CourseFacts({ course }: { course: (typeof COURSES)[number] }) {
         return (
           <div key={fact.label} className="course-fact">
             <dt>
-              <Icon className="h-4 w-4 text-champagne-deep" aria-hidden="true" />
+              <Icon className="h-4 w-4 text-sapphire-deep" aria-hidden="true" />
               {fact.label}
             </dt>
             <dd>{fact.value}</dd>
@@ -131,7 +131,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
             <span className="eyebrow">Course {String(course.number).padStart(2, "0")} of 12</span>
             <span className="course-detail-category">{course.category}</span>
           </div>
-          <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#E2D6B8] bg-[#FAF5E9] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#765A24]">
+          <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-blueash-mid bg-blueash px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-sapphire-deep">
             <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
             Proposed outline · Private review
           </p>
@@ -179,7 +179,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
         </figure>
       </section>
 
-      <section className="bg-[#F0EEE8] py-12 sm:py-16">
+      <section className="bg-blueash py-12 sm:py-16">
         <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="mb-6 max-w-3xl">
             <p className="eyebrow">Course overview</p>
@@ -187,7 +187,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
           </div>
           <CourseFacts course={course} />
           {course.feeNote ? (
-            <p className="mt-4 rounded-xl border border-[#DFD0A9] bg-white/80 px-4 py-3 text-xs leading-5 text-steel">
+            <p className="mt-4 rounded-xl border border-blueash-mid bg-white/80 px-4 py-3 text-xs leading-5 text-steel">
               {course.feeNote}
             </p>
           ) : null}
@@ -234,7 +234,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
             </details>
           </div>
 
-          <aside className="mt-5 rounded-2xl border border-[#DED6C7] bg-[#FBFAF6] p-5">
+          <aside className="mt-5 rounded-2xl border border-blueash-mid bg-pearl-soft p-5">
             <h3 className="font-semibold text-nearblack">Lesson and module sequence</h3>
             <p className="mt-2 text-sm leading-6 text-steel">{COURSE_LESSON_SEQUENCE_NOTICE}</p>
           </aside>
@@ -248,9 +248,9 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
               The guide does not state the following. They are shown as unconfirmed rather than inferred.
             </p>
             <ul className="mt-4 space-y-2 text-sm text-white/90">
-              {COURSE_DETAIL_FIELDS_NOT_PROVIDED.map((item) => <li key={item} className="flex gap-2"><span aria-hidden="true" className="text-champagne-light">—</span>{item}</li>)}
-              <li className="flex gap-2"><span aria-hidden="true" className="text-champagne-light">—</span>Availability and intake dates</li>
-              <li className="flex gap-2"><span aria-hidden="true" className="text-champagne-light">—</span>Separate lesson/module sequence</li>
+              {COURSE_DETAIL_FIELDS_NOT_PROVIDED.map((item) => <li key={item} className="flex gap-2"><span aria-hidden="true" className="text-sapphire-ice">—</span>{item}</li>)}
+              <li className="flex gap-2"><span aria-hidden="true" className="text-sapphire-ice">—</span>Availability and intake dates</li>
+              <li className="flex gap-2"><span aria-hidden="true" className="text-sapphire-ice">—</span>Separate lesson/module sequence</li>
             </ul>
           </section>
 
@@ -262,7 +262,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
         </aside>
       </section>
 
-      <section className="bg-[#F8F7F2] py-14 sm:py-18">
+      <section className="bg-pearl-soft py-14 sm:py-18">
         <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -274,7 +274,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
           <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {gallery.map((image, index) => (
               <figure key={`${image.src}-${index}`} className="course-gallery-item">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#E5E3DC]">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-blueash">
                   <Image
                     src={image.src}
                     alt={image.alt}

@@ -4,7 +4,7 @@ import { ArrowLeft, LockKeyhole } from "lucide-react";
 import { Badge } from "@gdi/ui";
 
 export const metadata: Metadata = {
-  title: "Library Item | GDI Academy",
+  title: "Library Item",
   description:
     "Library item details and downloads are unavailable while the library access controls are being reviewed.",
 };

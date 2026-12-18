@@ -240,12 +240,12 @@ export default function RegisterPage() {
           <div className="gem-card space-y-5 p-7 text-center">
             <img
               src="/images/gdi-logo.webp"
-              alt="GDI — International Academy of Gem and Jewellery"
+              alt="GDI International Academy of Gem and Jewellery"
               className="mx-auto h-36 w-auto object-contain drop-shadow-[0_12px_24px_rgba(13,62,138,0.2)]"
             />
             <Badge tone="cherry">Admissions Information</Badge>
             <h1 className="font-display text-2xl font-black text-nearblack sm:text-3xl">
-              Join Sri Lanka&apos;s International Gem &amp; Jewellery Academy
+              Join GDI International Academy of Gem and Jewellery
             </h1>
             <p className="font-body text-sm leading-relaxed text-steel">
               Student accounts, QR passes and companion-app access are subject to

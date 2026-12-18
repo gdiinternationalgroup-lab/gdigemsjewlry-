@@ -1,178 +1,284 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bookmark, ChevronDown, Menu, X } from "lucide-react";
-import { useSavedCourses } from "@/components/SavedCoursesProvider";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowUpRight,
+  BookOpen,
+  BriefcaseBusiness,
+  Building2,
+  CalendarDays,
+  ChevronDown,
+  Gem,
+  GraduationCap,
+  Images,
+  Library,
+  MapPin,
+  Menu,
+  Radio,
+  ShoppingBag,
+  Sparkles,
+  Wrench,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 
-const PRIMARY_LINKS = [
+const OFFICIAL_NAME = "GDI International Academy of Gem and Jewelry";
+type MenuKey = "academy" | "service-hub" | "store";
+
+type SubmenuLink = {
+  href: string;
+  label: string;
+  detail: string;
+  icon: LucideIcon;
+};
+
+type Submenu = {
+  title: string;
+  description: string;
+  icon: LucideIcon;
+  items: readonly SubmenuLink[];
+};
+
+const submenus: Record<MenuKey, Submenu> = {
+  academy: {
+    title: "GDI Academy",
+    description: "Learning information and opportunities",
+    icon: Gem,
+    items: [
+      { href: "/academy", label: "Overview", detail: "Academy information", icon: GraduationCap },
+      { href: "/courses", label: "Courses", detail: "Twelve proposed course outlines", icon: BookOpen },
+      { href: "/jobs", label: "Job Opportunities", detail: "Verified vacancy information only", icon: BriefcaseBusiness },
+      { href: "/higher-education", label: "Higher Education", detail: "Pathway information and review notes", icon: GraduationCap },
+      { href: "/government", label: "Government Opportunities", detail: "Public opportunity information", icon: Building2 },
+      { href: "/library", label: "Learning Library", detail: "Public learning resources", icon: Library },
+      { href: "/register", label: "Registration", detail: "Online registration is unavailable", icon: ArrowUpRight },
+    ],
+  },
+  "service-hub": {
+    title: "Service Hub",
+    description: "Public information and future-facing concepts",
+    icon: Sparkles,
+    items: [
+      { href: "/service-hub", label: "Overview", detail: "Service Hub information", icon: Sparkles },
+      { href: "/service-hub/international-partnership", label: "International Partnership", detail: "Discussion models; no partners announced", icon: Building2 },
+      { href: "/service-hub/global-events", label: "Global Events", detail: "Verified announcements only", icon: CalendarDays },
+      { href: "/service-hub/global-tours", label: "Global Tours", detail: "Educational and industry tour information", icon: MapPin },
+    ],
+  },
+  store: {
+    title: "Online Store",
+    description: "Two independent showroom previews",
+    icon: ShoppingBag,
+    items: [
+      { href: "/shop", label: "Store Overview", detail: "Shop previews and availability notice", icon: ShoppingBag },
+      { href: "/shop/gem-jewelry", label: "Gem & Jewelry Shop", detail: "Gem and jewellery category preview", icon: Gem },
+      { href: "/shop/machines-equipment-materials", label: "Machines, Equipment & Materials Shop", detail: "Tools and materials category preview", icon: Wrench },
+    ],
+  },
+};
+
+const publicLinks = [
   { href: "/", label: "Home" },
-  { href: "/about", label: "About Us" },
-  { href: "/academy", label: "Academy" },
-  { href: "/courses", label: "Courses" },
-  { href: "/academic", label: "Academic Info" },
-  { href: "/library", label: "Library" },
-  { href: "/international-market", label: "International Market" },
-  { href: "/#contact", label: "Contact Us" },
-] as const;
-
-const COMING_SOON_LINKS = [
-  { href: "/service-hub", label: "Service Hub · Coming Soon" },
-  { href: "/shop", label: "Online Store · Coming Soon" },
+  { href: "/academy", label: "Academy", menu: "academy" as const },
+  { href: "/service-hub", label: "Service Hub", menu: "service-hub" as const },
+  { href: "/shop", label: "Online Store", menu: "store" as const },
+  { href: "/about", label: "About" },
+  { href: "/live", label: "Live", icon: Radio },
+  { href: "/portfolio", label: "Portfolio", icon: Images },
+  { href: "/#contact", label: "Contact", contact: true },
 ] as const;
 
 function isCurrentPath(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
-  if (href.startsWith("/#")) return false;
+  if (href === "/academy") {
+    return [
+      "/academy", "/courses", "/academic", "/higher-education", "/jobs",
+      "/government", "/library", "/future", "/register",
+    ].some((base) => pathname === base || pathname.startsWith(`${base}/`));
+  }
+  if (href === "/service-hub") return pathname === href || pathname.startsWith(`${href}/`);
+  if (href === "/shop") return pathname === href || pathname.startsWith(`${href}/`);
+  if (href === "/live") return pathname === "/live" || pathname === "/international-market";
+  if (href === "/#contact") return false;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function navLinkClass(active: boolean, prominent = false) {
-  return [
-    "site-nav-link",
-    active ? "is-active" : "",
-    prominent ? "site-nav-link--courses" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+function isDesktopNavigation() {
+  return typeof window !== "undefined" && window.matchMedia("(min-width: 1081px)").matches;
 }
 
 export function Navbar() {
   const pathname = usePathname();
-  const { savedCount } = useSavedCourses();
+  const previousPathname = useRef(pathname);
+  const mobileToggleRef = useRef<HTMLButtonElement | null>(null);
+  const menuToggleRefs = useRef<Record<MenuKey, HTMLButtonElement | null>>({
+    academy: null,
+    "service-hub": null,
+    store: null,
+  });
   const [mobileOpen, setMobileOpen] = useState(false);
-  const mobileTrigger = useRef<HTMLButtonElement>(null);
+  const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
 
   useEffect(() => {
+    if (previousPathname.current === pathname) return;
+    previousPathname.current = pathname;
     setMobileOpen(false);
+    setOpenMenu(null);
   }, [pathname]);
 
-  function handleHeaderKeyDown(event: React.KeyboardEvent<HTMLElement>) {
-    if (event.key === "Escape" && mobileOpen) {
-      setMobileOpen(false);
-      mobileTrigger.current?.focus();
-    }
-  }
+  useEffect(() => {
+    if (!mobileOpen && !openMenu) return;
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      if (mobileOpen) {
+        setMobileOpen(false);
+        setOpenMenu(null);
+        window.requestAnimationFrame(() => mobileToggleRef.current?.focus());
+        return;
+      }
+      if (openMenu) {
+        const menu = openMenu;
+        setOpenMenu(null);
+        window.requestAnimationFrame(() => menuToggleRefs.current[menu]?.focus());
+      }
+    };
+    window.addEventListener("keydown", onEscape);
+    return () => window.removeEventListener("keydown", onEscape);
+  }, [mobileOpen, openMenu]);
 
-  function closeDropdown(event: React.MouseEvent<HTMLAnchorElement>) {
-    event.currentTarget.closest("details")?.removeAttribute("open");
-  }
+  const closeNavigation = () => {
+    setMobileOpen(false);
+    setOpenMenu(null);
+  };
 
   return (
-    <header className="site-header" onKeyDown={handleHeaderKeyDown}>
-      <a className="site-skip-link" href="#main-content">Skip to content</a>
+    <header className="site-header">
       <div className="site-header__inner">
-        <Link href="/" className="site-brand" aria-label="GDI Academy home">
-          <span className="site-brand__crest">
-            <Image
-              src="/images/gdi-crest.webp"
-              alt=""
-              width={520}
-              height={328}
-              priority
-              className="h-11 w-[68px] object-contain"
-            />
-          </span>
-          <span className="site-brand__wordmark">
-            <span className="site-brand__eyebrow">GDI International</span>
-            <span className="site-brand__name">Academy of Gem &amp; Jewellery</span>
+        <Link href="/" aria-label={`${OFFICIAL_NAME} home`} className="site-brand" onClick={closeNavigation}>
+          <Image
+            src="/images/gdi-logo.webp"
+            alt=""
+            width={1254}
+            height={1254}
+            priority
+            sizes="(max-width: 640px) 52px, 68px"
+            className="site-brand__mark"
+          />
+          <span className="site-brand__copy">
+            <span className="site-brand__name">{OFFICIAL_NAME}</span>
           </span>
         </Link>
 
-        <nav aria-label="Main navigation" className="site-primary-nav">
-          {PRIMARY_LINKS.map((item) => {
+        <button
+          ref={mobileToggleRef}
+          type="button"
+          className="nav-mobile-toggle"
+          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={mobileOpen}
+          aria-controls="primary-navigation"
+          onClick={() => {
+            setMobileOpen((open) => !open);
+            setOpenMenu(null);
+          }}
+        >
+          {mobileOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+        </button>
+
+        <nav
+          id="primary-navigation"
+          aria-label="Main navigation"
+          className={`nav-links${mobileOpen ? " nav-links--open" : ""}`}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpenMenu(null);
+          }}
+        >
+          {publicLinks.map((item) => {
             const active = isCurrentPath(pathname, item.href);
-            const isCourses = item.href === "/courses";
+            const menu = "menu" in item ? item.menu : undefined;
+            const menuData = menu ? submenus[menu] : undefined;
+            const MenuIcon: LucideIcon = menuData?.icon ?? Gem;
+            const ItemIcon = "icon" in item ? item.icon : undefined;
+            const menuOpen = menu ? openMenu === menu : false;
+
             return (
-              <Link
+              <div
                 key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={navLinkClass(active, isCourses)}
+                className={`nav-item${active ? " nav-item--active" : ""}${menu ? " nav-item--has-menu" : " nav-item--plain"}${"contact" in item && item.contact ? " nav-item--contact" : ""}`}
+                onMouseEnter={() => {
+                  if (menu && isDesktopNavigation()) setOpenMenu(menu);
+                }}
+                onMouseLeave={() => {
+                  if (menu && isDesktopNavigation()) setOpenMenu((current) => current === menu ? null : current);
+                }}
+                onKeyDown={(event) => {
+                  if (!menu || event.key !== "ArrowDown") return;
+                  event.preventDefault();
+                  setOpenMenu(menu);
+                  window.requestAnimationFrame(() => {
+                    document.getElementById(submenuId(menu))?.querySelector<HTMLAnchorElement>("a")?.focus();
+                  });
+                }}
               >
-                {item.label}
-              </Link>
+                <Link
+                  href={item.href}
+                  className={`nav-link${"contact" in item && item.contact ? " nav-link--contact" : ""}`}
+                  aria-current={active ? "page" : undefined}
+                  onClick={closeNavigation}
+                >
+                  {ItemIcon ? <ItemIcon aria-hidden="true" className="nav-link__icon" /> : null}
+                  <span>{item.label}</span>
+                  {"contact" in item && item.contact ? <ArrowUpRight aria-hidden="true" className="nav-contact-arrow" /> : null}
+                </Link>
+                {menu && menuData ? (
+                  <>
+                    <button
+                      ref={(node) => { menuToggleRefs.current[menu] = node; }}
+                      className="nav-academy-toggle"
+                      type="button"
+                      aria-label={`${menuOpen ? "Close" : "Open"} ${item.label} menu`}
+                      aria-haspopup="true"
+                      aria-expanded={menuOpen}
+                      aria-controls={submenuId(menu)}
+                      onClick={() => setOpenMenu((current) => current === menu ? null : menu)}
+                    >
+                      <ChevronDown aria-hidden="true" />
+                    </button>
+                    <div id={submenuId(menu)} className={`academy-dropdown${menuOpen ? " academy-dropdown--open" : ""}`} aria-label={`${item.label} submenu`}>
+                      <div className="academy-dropdown__heading">
+                        <span className="academy-dropdown__icon"><MenuIcon aria-hidden="true" /></span>
+                        <span><strong>{menuData.title}</strong><small>{menuData.description}</small></span>
+                      </div>
+                      {menuData.items.map(({ href, label, detail, icon: Icon }) => (
+                        <Link key={href} href={href} className="academy-dropdown__link" onClick={closeNavigation}>
+                          <Icon aria-hidden="true" />
+                          <span><strong>{label}</strong><small>{detail}</small></span>
+                          <ArrowUpRight aria-hidden="true" className="academy-dropdown__arrow" />
+                        </Link>
+                      ))}
+                      {menu === "academy" ? (
+                        <p className="academy-dropdown__note">Course information is shared for review; delivery, enrollment and qualifications remain unconfirmed.</p>
+                      ) : menu === "service-hub" ? (
+                        <p className="academy-dropdown__note">Informational pages only. No requests, bookings, applications or reservations are processed.</p>
+                      ) : (
+                        <p className="academy-dropdown__note">Showroom preview only. Product listings and purchasing are unavailable.</p>
+                      )}
+                    </div>
+                  </>
+                ) : null}
+              </div>
             );
           })}
-          <details className="site-nav-dropdown">
-            <summary className="site-nav-link site-nav-dropdown__summary">
-              More <ChevronDown className="h-3 w-3" aria-hidden="true" />
-            </summary>
-            <div className="site-nav-dropdown__menu">
-              {COMING_SOON_LINKS.map((item) => (
-                <Link key={item.href} href={item.href} onClick={closeDropdown}>
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-          </details>
         </nav>
-
-        <div className="site-header__actions">
-          <Link
-            href="/courses?saved=1"
-            className="site-saved-link"
-            aria-label={`Saved courses, ${savedCount} saved`}
-          >
-            <Bookmark className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden 2xl:inline">Saved</span>
-            <span className="site-saved-link__count" aria-live="polite">{savedCount}</span>
-          </Link>
-          <button
-            ref={mobileTrigger}
-            type="button"
-            className="site-mobile-trigger"
-            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-navigation"
-            onClick={() => setMobileOpen((current) => !current)}
-          >
-            {mobileOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
-          </button>
-        </div>
       </div>
-
-      <nav
-        id="mobile-navigation"
-        aria-label="Mobile navigation"
-        className={`site-mobile-nav ${mobileOpen ? "is-open" : ""}`}
-        hidden={!mobileOpen}
-      >
-        <div className="site-mobile-nav__links">
-          {PRIMARY_LINKS.map((item) => {
-            const active = isCurrentPath(pathname, item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={navLinkClass(active, item.href === "/courses")}
-                onClick={() => setMobileOpen(false)}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-          <details className="site-nav-dropdown site-mobile-nav__more">
-            <summary className="site-nav-link site-nav-dropdown__summary">
-              More <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-            </summary>
-            <div className="site-nav-dropdown__menu">
-              {COMING_SOON_LINKS.map((item) => (
-                <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)}>
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-          </details>
-        </div>
-        <Link href="/courses?saved=1" className="site-mobile-nav__saved" onClick={() => setMobileOpen(false)}>
-          <Bookmark className="h-4 w-4" aria-hidden="true" />
-          Saved courses <span>{savedCount}</span>
-        </Link>
-      </nav>
+      {mobileOpen ? <button aria-label="Dismiss navigation overlay" className="nav-backdrop" onClick={closeNavigation} /> : null}
     </header>
   );
+}
+
+function submenuId(menu: MenuKey) {
+  return `${menu.replace(/-/g, "-")}-submenu`;
 }

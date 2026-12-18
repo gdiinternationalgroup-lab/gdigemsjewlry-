@@ -3,7 +3,7 @@ import { TrendingUp } from "lucide-react";
 import { Badge } from "@gdi/ui";
 
 export const metadata: Metadata = {
-  title: "Industry Outlook | GDI",
+  title: "Industry Outlook",
   description:
     "Industry outlook content is being reviewed and is not currently presented as a forecast or official guidance.",
 };

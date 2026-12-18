@@ -2,11 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpen, ShieldAlert } from "lucide-react";
 import { CourseCard } from "@/components/CourseCard";
+import { AcademicTeamSection } from "@/components/AcademicTeamSection";
 import { COURSES, COURSE_SOURCE_NOTICE } from "@/lib/courses";
 
 export default function AcademyHomeClient() {
   return (
-    <div className="academy-page">
+    <main className="academy-page">
       <section className="academy-landing-hero">
         <div className="academy-landing-hero__image" aria-hidden="true">
           <Image src="/images/hero-sapphire-arrangement.webp" alt="" fill priority sizes="100vw" className="object-cover" />
@@ -29,7 +30,7 @@ export default function AcademyHomeClient() {
 
       <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
         <div className="review-banner">
-          <ShieldAlert className="h-5 w-5 shrink-0 text-champagne-deep" aria-hidden="true" />
+          <ShieldAlert className="h-5 w-5 shrink-0 text-sapphire-deep" aria-hidden="true" />
           <div>
             <p className="font-semibold text-nearblack">Draft learning outlines · not official accredited syllabuses</p>
             <p className="mt-1 text-sm leading-6 text-steel">{COURSE_SOURCE_NOTICE}</p>
@@ -60,6 +61,8 @@ export default function AcademyHomeClient() {
           </article>
         ))}
       </section>
-    </div>
+
+      <AcademicTeamSection />
+    </main>
   );
 }

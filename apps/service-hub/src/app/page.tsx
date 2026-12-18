@@ -9,7 +9,7 @@ export default function ServiceHubPage() {
         <div className="max-w-3xl space-y-6">
           <Badge tone="sapphire">Platform 02 · Coming Soon</Badge>
           <h1 className="font-display text-4xl font-extrabold tracking-[-0.04em] text-nearblack sm:text-5xl">
-            Gem &amp; Jewellery Service Hub — Coming Soon
+            Gem and Jewellery Service Hub — Coming Soon
           </h1>
           <p className="text-base leading-8 text-steel sm:text-lg">
             This page is an informational preview. It does not offer or confirm
@@ -35,7 +35,7 @@ export default function ServiceHubPage() {
           </div>
         </aside>
 
-        <Link href="/" className="btn-gem-blue mt-8 inline-flex">
+        <Link href="/" className="btn-gem-red mt-8 inline-flex">
           Return to GDI Home <ArrowRight aria-hidden="true" className="h-4 w-4" />
         </Link>
       </section>

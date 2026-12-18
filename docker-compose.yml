@@ -55,7 +55,7 @@ services:
       PORT: "3000"
       GDI_PUBLIC_SITE_ONLY: "true"
     ports:
-      - "127.0.0.1:${ACADEMY_BIND_PORT:-13000}:3000"
+      - "127.0.0.1:${ACADEMY_BIND_PORT:?Set isolated Academy port}:3000"
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=64m
       - /app/apps/academy/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000

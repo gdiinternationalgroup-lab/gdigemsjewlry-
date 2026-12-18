@@ -5,8 +5,8 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 TARGET="${1:-}"
 RELEASE_TAG="${2:-}"
 SERVICE="${3:-academy}"
-case "$TARGET" in staging|production) ;; *) echo "Usage: $0 <staging|production> <immutable-image-tag> [academy|master-os|shop|service-hub]" >&2; exit 2 ;; esac
-case "$SERVICE" in academy|master-os|shop|service-hub) ;; *) echo "Service must be academy, master-os, shop, or service-hub" >&2; exit 2 ;; esac
+case "$TARGET" in staging|production) ;; *) echo "Usage: $0 <staging|production> <immutable-image-tag> [academy]" >&2; exit 2 ;; esac
+case "$SERVICE" in academy) ;; *) echo "Only Academy may deploy on this host" >&2; exit 2 ;; esac
 TAG_PATTERN="^${TARGET}-[a-f0-9]{40}-[0-9]+-[0-9]+$"
 [[ "$RELEASE_TAG" =~ $TAG_PATTERN ]] || { echo "Release tag must be <target>-<commit-sha>-<run-id>-<attempt>" >&2; exit 2; }
 
