@@ -11,8 +11,10 @@ test("all four application servers expose liveness responses", async ({ request 
 test("Academy public information routes respond without Supabase configuration", async ({ request }) => {
   const routes = [
     "/", "/about", "/academic", "/academy", "/courses", "/courses/gemmology-basic-level-1",
-    "/courses/gem-trading", "/future", "/government", "/international-market", "/jobs",
-    "/library", "/library/unreviewed-item", "/service-hub", "/shop",
+    "/courses/gem-trading", "/future", "/government", "/higher-education", "/international-market", "/jobs",
+    "/library", "/library/unreviewed-item", "/live", "/portfolio", "/service-hub",
+    "/service-hub/international-partnership", "/service-hub/global-events", "/service-hub/global-tours",
+    "/shop", "/shop/gem-jewelry", "/shop/machines-equipment-materials",
   ];
 
   for (const route of routes) {
@@ -38,24 +40,26 @@ test("public-only server blocks authentication, dashboards, and non-health APIs"
   }
 });
 
-test("GDI homepage separates public platforms from the Academy and stays source-accurate", async ({ page }) => {
+test("GDI homepage presents all ecosystem areas and keeps Academy prominent", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /explore the world of gems.*with a little more clarity/i })).toBeVisible();
   await expect(page.getByText(/one place to explore GDI's public platforms/i)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Find your way in." })).toBeVisible();
-  await expect(page.locator(".home-platform-card")).toHaveCount(4);
+  await expect(page.locator(".home-platform-card")).toHaveCount(6);
+  await expect(page.locator('a.home-platform-card[href="/academy"]')).toContainText(/12 proposed course outlines/i);
   const shopPreview = page.locator('a.home-platform-card[href="/shop"]');
   await expect(shopPreview).toHaveCount(1);
-  await expect(shopPreview).toContainText(/no products, stock, orders or checkout/i);
+  await expect(shopPreview).toContainText(/no products, stock, prices, orders, checkout or payment/i);
+  await expect(page.locator(".home-partnership-banner")).toHaveAttribute("href", "/service-hub/international-partnership");
 
   const mainNavigation = page.getByRole("navigation", { name: "Main navigation" });
-  for (const [label, href] of [["Home", "/"], ["Academy", "/academy"], ["Service Hub", "/service-hub"], ["Online Store", "/shop"], ["About", "/about"], ["Live Feed / Market", "/international-market"]] as const) {
+  for (const [label, href] of [["Home", "/"], ["Academy", "/academy"], ["Service Hub", "/service-hub"], ["Online Store", "/shop"], ["About", "/about"], ["Live", "/live"], ["Portfolio", "/portfolio"], ["Contact", "/#contact"]] as const) {
     await expect(mainNavigation.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", href);
   }
+  await expect(page.getByRole("banner").getByRole("link", { name: /GDI International Academy of Gem and Jewelry home/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "About GDI", exact: true }).first()).toHaveAttribute("href", "/about");
   await expect(page.getByText("No. 265, Akkaravita, Gampaha, Sri Lanka.", { exact: true })).toBeVisible();
   await expect(page.getByText(/phone, email and other contact channels await verification/i)).toBeVisible();
-  await expect(page.getByText(/this is not a live data feed or price service/i)).toBeVisible();
   await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
   await expect(page.locator("form")).toHaveCount(0);
 
@@ -67,6 +71,27 @@ test("GDI homepage separates public platforms from the Academy and stays source-
       .map((image) => (image as HTMLImageElement).src),
   );
   expect(brokenLocalImages).toEqual([]);
+});
+
+test("desktop navigation dropdowns support keyboard access across the ecosystem", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const navigation = page.getByRole("navigation", { name: "Main navigation" });
+  const groups = [
+    { label: "Academy", links: ["Overview", "Courses", "Job Opportunities", "Higher Education", "Government Opportunities", "Learning Library", "Registration"] },
+    { label: "Service Hub", links: ["Overview", "International Partnership", "Global Events", "Global Tours"] },
+    { label: "Online Store", links: ["Store Overview", "Gem & Jewelry Shop", "Machines, Equipment & Materials Shop"] },
+  ];
+  for (const group of groups) {
+    const toggle = navigation.getByRole("button", { name: new RegExp(`${group.label} menu`) });
+    await toggle.focus();
+    await toggle.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    for (const label of group.links) await expect(navigation.getByRole("link", { name: new RegExp(`^${label}`) })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle).toBeFocused();
+  }
 });
 
 test("course catalogue search and category URL state work", async ({ page }) => {
@@ -125,17 +150,85 @@ test("course detail presents the PDF hours, days, fees and proposed outlines", a
   await expect(page.locator("form")).toHaveCount(0);
 });
 
-test("About page distinguishes verified information from owner-review items", async ({ page }) => {
+test("About page shows the ordered Board and Business Partners with review-safe content", async ({ page }) => {
   await page.goto("/about");
   await expect(page.getByRole("heading", { name: /an academy identity, presented with care/i })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Vision and mission" })).toBeVisible();
   await expect(page.getByText(/no owner-approved vision or mission statement was supplied/i)).toBeVisible();
   await expect(page.getByRole("heading", { name: "People and campus" })).toBeVisible();
-  await expect(page.getByText(/no unverified staff names, titles or portraits are shown/i)).toBeVisible();
+  await expect(page.getByText(/selected leadership profiles are owner-supplied for review/i)).toBeVisible();
+
+  const directors = page.locator(".leadership-profile-grid--directors .leadership-profile-card__body h3");
+  await expect(page.getByRole("heading", { name: "Board of Directors" })).toBeVisible();
+  await expect(directors).toHaveText([
+    "Makalandana Appuhamilage Sunil Premasiri",
+    "Makalandana Appuhamilage Gayan Dhanushka Premasiri",
+    "Haputhanthrige Lakmini Thilani Caldera",
+  ]);
+  await expect(page.getByText(/English spelling is provisional/i)).toBeVisible();
+
+  const partners = page.locator(".leadership-profile-grid--partners .leadership-profile-card__body h3");
+  await expect(page.getByRole("heading", { name: "Business Partners" })).toBeVisible();
+  await expect(partners).toHaveText(["Sathyajith Dharmapriya Buthpitiya", "S M S Nilan"]);
+  await expect(page.locator(".leadership-profile-grid--directors .leadership-profile-card")).toHaveCount(3);
+  await expect(page.locator(".leadership-profile-grid--partners .leadership-profile-card")).toHaveCount(2);
+  await expect(page.locator(".leadership-portrait__placeholder")).toHaveCount(5);
+  await expect(page.getByRole("heading", { name: "Education & Professional Expertise" })).toBeVisible();
+  await expect(page.getByText(/not certification or endorsement claims/i)).toBeVisible();
+  await expect(page.getByText(/no Google Partner or Meta Business Partner accreditation is implied/i)).toBeVisible();
+  await expect(page.getByRole("link", { name: "View Main Lecturer profile" })).toHaveAttribute("href", "/academy#main-lecturer");
+
   await expect(page.getByText(/the supplied PDF spells the locality.*Akarawita/i)).toBeVisible();
   await expect(page.locator(".about-review-card")).toHaveCount(4);
   await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
   await expect(page.locator("form")).toHaveCount(0);
+
+  await page.getByRole("link", { name: "View Main Lecturer profile" }).click();
+  await expect(page).toHaveURL(/\/academy#main-lecturer$/);
+  await expect(page.getByRole("heading", { name: "Main Lecturer", exact: true })).toBeVisible();
+});
+
+test("Academy features the shared Main Lecturer profile and leaves other lecturer slots empty", async ({ page }) => {
+  await page.goto("/academy");
+  await expect(page.getByRole("heading", { name: "Academic Team", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Main Lecturer", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sathyajith Dharmapriya Buthpitiya", exact: true })).toBeVisible();
+  await expect(page.locator("#main-lecturer .main-lecturer-card__title")).toHaveText("Senior Lecturer — Gem & Jewelry Education, Marketing and Vocational Education");
+  await expect(page.locator("#main-lecturer .leadership-portrait__placeholder")).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "Lecturers", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No additional lecturer profiles supplied" })).toBeVisible();
+
+  await page.locator("#main-lecturer details summary").click();
+  await expect(page.getByText(/Honorary PhD — explicitly honorary; not an earned research doctorate/i)).toBeVisible();
+  await expect(page.getByText(/International professional training in Italy, South Korea, China and Malaysia/i).first()).toBeVisible();
+  await expect(page.getByText(/current appointment status requires confirmation/i).first()).toBeVisible();
+  await expect(page.locator("form")).toHaveCount(0);
+});
+
+test("leadership card grids present three directors, two partners and a featured lecturer responsively", async ({ page }) => {
+  for (const [width, expectedDirectorColumns, expectedPartnerColumns, expectedLecturerColumns] of [
+    [1440, 3, 2, 2],
+    [375, 1, 1, 1],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/about");
+    const aboutState = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      directorColumns: getComputedStyle(document.querySelector(".leadership-profile-grid--directors")!).gridTemplateColumns.trim().split(" ").length,
+      partnerColumns: getComputedStyle(document.querySelector(".leadership-profile-grid--partners")!).gridTemplateColumns.trim().split(" ").length,
+    }));
+    expect(aboutState.scrollWidth).toBeLessThanOrEqual(width);
+    expect(aboutState.directorColumns).toBe(expectedDirectorColumns);
+    expect(aboutState.partnerColumns).toBe(expectedPartnerColumns);
+
+    await page.goto("/academy");
+    const academyState = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      lecturerColumns: getComputedStyle(document.querySelector(".main-lecturer-card")!).gridTemplateColumns.trim().split(" ").length,
+    }));
+    expect(academyState.scrollWidth).toBeLessThanOrEqual(width);
+    expect(academyState.lecturerColumns).toBe(expectedLecturerColumns);
+  }
 });
 
 test("registration is blocked on the public-only site", async ({ page }) => {
@@ -149,28 +242,76 @@ test("academic and market routes retain review notices", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /gdi academy academic information/i })).toBeVisible();
   await expect(page.getByText(/this page makes no accreditation, nvq, diploma, or postgraduate-pathway claim/i)).toBeVisible();
 
+  await page.goto("/higher-education");
+  await expect(page.getByRole("heading", { name: "Higher Education Pathways", exact: true })).toBeVisible();
+  await expect(page.getByText(/the supplied guide does not document a higher-education award, accreditation, university affiliation, credit transfer or formal progression route/i)).toBeVisible();
+  await expect(page.locator(".higher-education-facts__count strong")).toHaveText("12");
+
   await page.goto("/international-market");
   await expect(page.getByRole("heading", { name: /international market information/i })).toBeVisible();
   await expect(page.getByText(/no trade, export, valuation, brokerage, or booking service is offered/i)).toBeVisible();
 });
 
-test("public library, Academy Service Hub and Online Store remain informational", async ({ page }) => {
+test("public library, Service Hub, Store and portfolio remain safely informational", async ({ page }) => {
   await page.goto("/library");
   await expect(page.getByRole("heading", { name: /gdi academy library/i })).toBeVisible();
   await expect(page.getByText(/restricted publications and downloads are not available/i)).toBeVisible();
 
   await page.goto("/service-hub");
-  await expect(page.getByRole("heading", { name: /gem and jewellery service hub.*coming soon/i })).toBeVisible();
-  await expect(page.getByText(/requests, bookings, quotations, payments, and request tracking are not available/i)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Gem and Jewelry Service Hub", exact: true })).toBeVisible();
+  await expect(page.getByText(/does not process service requests, applications, bookings, quotations, payments or reservations/i)).toBeVisible();
+  await expect(page.getByRole("link", { name: /international partnership/i }).first()).toHaveAttribute("href", "/service-hub/international-partnership");
+  await expect(page.getByRole("link", { name: /global events/i }).first()).toHaveAttribute("href", "/service-hub/global-events");
+  await expect(page.getByRole("link", { name: /global tours/i }).first()).toHaveAttribute("href", "/service-hub/global-tours");
   await expect(page.locator("form")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /request|book|submit/i })).toHaveCount(0);
 
-  await page.goto("/shop");
-  await expect(page.getByRole("heading", { name: /online store.*coming soon/i })).toBeVisible();
-  await expect(page.getByText(/no gemstones or jewellery are listed for sale/i)).toBeVisible();
-  await expect(page.getByText(/product inquiries, orders, checkout, payment, shipping, returns, and refunds are not available/i)).toBeVisible();
+  await page.goto("/service-hub/international-partnership");
+  await expect(page.getByRole("heading", { name: "International Partnership", exact: true })).toBeVisible();
+  await expect(page.getByText(/no institution, organization, signed agreement, exchange, benefit, return, funding arrangement or active partnership is represented as existing/i)).toBeVisible();
+
+  await page.goto("/service-hub/global-events");
+  await expect(page.getByRole("heading", { name: "Global Events", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /no verified public event announcements are available/i })).toBeVisible();
   await expect(page.locator("form")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /rotate|request dossier|buy|checkout/i })).toHaveCount(0);
+
+  await page.goto("/service-hub/global-tours");
+  await expect(page.getByRole("heading", { name: "Global Tours", exact: true })).toBeVisible();
+  await expect(page.getByText(/no tours or reservations are available/i)).toBeVisible();
+
+  await page.goto("/shop");
+  await expect(page.getByRole("heading", { name: "GDI Online Store", exact: true })).toBeVisible();
+  await expect(page.locator(".shopfront-card")).toHaveCount(2);
+  await expect(page.locator('.shopfront-card[href="/shop/gem-jewelry"]')).toContainText("Gem & Jewelry Shop");
+  await expect(page.locator('.shopfront-card[href="/shop/machines-equipment-materials"]')).toContainText("Machines, Equipment & Materials Shop");
+  await expect(page.getByText(/checkout, payment, order placement, shipping and returns are disabled/i)).toBeVisible();
+  await expect(page.locator("form")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /buy|checkout|order/i })).toHaveCount(0);
+
+  for (const [route, title] of [["/shop/gem-jewelry", "Gem & Jewelry Shop"], ["/shop/machines-equipment-materials", "Machines, Equipment & Materials Shop"]] as const) {
+    await page.goto(route);
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Purchasing is unavailable" })).toBeVisible();
+    await expect(page.locator(".shop-category-card")).toHaveCount(3);
+    await expect(page.locator("form")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /buy|checkout|order/i })).toHaveCount(0);
+  }
+
+  await page.goto("/portfolio");
+  for (const category of ["Academy Activities", "Practical Training", "Gem and Jewelry Work", "Events and Exhibitions", "International Activities", "Projects", "Photo Gallery", "Video Gallery"]) {
+    await expect(page.getByRole("heading", { name: category, exact: true })).toBeVisible();
+  }
+  await expect(page.locator(".portfolio-category")).toHaveCount(8);
+  await expect(page.locator(".portfolio-media-card")).toHaveCount(0);
+  await expect(page.locator(".portfolio-lightbox")).toBeAttached();
+  await expect(page.getByText(/existing course images are explicitly illustrative/i)).toBeVisible();
+  await expect(page.locator("form")).toHaveCount(0);
+
+  await page.goto("/live");
+  await expect(page.getByRole("heading", { name: "Live", exact: true })).toBeVisible();
+  await expect(page.getByText(/this is not a real-time market feed/i)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /no verified public updates are published yet/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /read the market information notice/i })).toHaveAttribute("href", "/international-market");
 });
 
 test("Master OS protects staff routes and offers account recovery", async ({ page }) => {
@@ -194,7 +335,7 @@ test("Standalone Shop and Service Hub remain non-operational previews", async ({
 test.describe("mobile layout smoke", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  for (const route of ["/", "/about", "/academy", "/courses", "/courses/gemmology-basic-level-1", "/academic", "/international-market"]) {
+  for (const route of ["/", "/about", "/academy", "/courses", "/courses/gemmology-basic-level-1", "/academic", "/higher-education", "/international-market", "/service-hub", "/service-hub/international-partnership", "/service-hub/global-events", "/service-hub/global-tours", "/shop", "/shop/gem-jewelry", "/shop/machines-equipment-materials", "/live", "/portfolio"]) {
     test(`Academy ${route} fits a 375px viewport`, async ({ page }) => {
       await page.goto(route);
       await expect(page.locator("body")).toBeVisible();
@@ -218,18 +359,33 @@ test.describe("mobile layout smoke", () => {
     });
   }
 
-  test("mobile navigation opens, exposes links, and closes on navigation", async ({ page }) => {
+  test("mobile navigation expands submenus and closes after navigation", async ({ page }) => {
     await page.goto("/");
     const trigger = page.getByRole("button", { name: "Open navigation menu" });
     await trigger.click();
     const mobileNav = page.getByRole("navigation", { name: "Main navigation" });
     await expect(mobileNav).toBeVisible();
     await expect(page.getByRole("button", { name: "Close navigation menu" })).toHaveAttribute("aria-expanded", "true");
+
     await mobileNav.getByRole("button", { name: "Open Academy menu" }).click();
     await expect(mobileNav.getByRole("link", { name: /^Courses\b/ })).toBeVisible();
-    await expect(mobileNav.getByRole("link", { name: /^Jobs & careers\b/ })).toBeVisible();
-    await expect(mobileNav.getByRole("link", { name: /^Government opportunities\b/ })).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: /^Job Opportunities\b/ })).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: /^Higher Education\b/ })).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: /^Government Opportunities\b/ })).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: /^Learning Library\b/ })).toBeVisible();
     await expect(mobileNav.getByRole("link", { name: /^Registration\b/ })).toBeVisible();
+
+    await mobileNav.getByRole("button", { name: "Open Service Hub menu" }).click();
+    await expect(mobileNav.getByRole("link", { name: /^International Partnership\b/ })).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: /^Global Events\b/ })).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: /^Global Tours\b/ })).toBeVisible();
+
+    await mobileNav.getByRole("button", { name: "Open Online Store menu" }).click();
+    await expect(mobileNav.getByRole("link", { name: /^Gem & Jewelry Shop\b/ })).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: /^Machines, Equipment & Materials Shop\b/ })).toBeVisible();
+    await expect(mobileNav.getByRole("link", { name: "Contact", exact: true })).toHaveAttribute("href", "/#contact");
+
+    await mobileNav.getByRole("button", { name: "Open Academy menu" }).click();
     await mobileNav.getByRole("link", { name: /^Courses\b/ }).click();
     await expect(page).toHaveURL(/\/courses$/);
     await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeHidden();

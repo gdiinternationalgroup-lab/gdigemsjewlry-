@@ -2,28 +2,39 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
 
-const OFFICIAL_NAME = "GDI International Academy of Gem and Jewellery";
+const OFFICIAL_NAME = "GDI International Academy of Gem and Jewelry";
 
 const columns = [
   {
     title: "Academy",
     links: [
-      { href: "/academy", label: "Academy overview" },
-      { href: "/courses", label: "Course outlines" },
-      { href: "/academic", label: "Academic information" },
-      { href: "/jobs", label: "Jobs & careers" },
+      { href: "/academy", label: "Overview" },
+      { href: "/courses", label: "Courses" },
+      { href: "/jobs", label: "Job opportunities" },
+      { href: "/higher-education", label: "Higher education" },
       { href: "/government", label: "Government opportunities" },
+      { href: "/library", label: "Learning library" },
       { href: "/register", label: "Registration" },
     ],
   },
   {
-    title: "GDI platforms",
+    title: "Service Hub",
     links: [
-      { href: "/service-hub", label: "Service Hub" },
+      { href: "/service-hub", label: "Overview" },
+      { href: "/service-hub/international-partnership", label: "International partnership" },
+      { href: "/service-hub/global-events", label: "Global events" },
+      { href: "/service-hub/global-tours", label: "Global tours" },
+    ],
+  },
+  {
+    title: "GDI public areas",
+    links: [
       { href: "/shop", label: "Online Store" },
-      { href: "/international-market", label: "Live Feed / Market" },
+      { href: "/shop/gem-jewelry", label: "Gem & Jewelry Shop" },
+      { href: "/shop/machines-equipment-materials", label: "Machines, Equipment & Materials" },
+      { href: "/live", label: "Live updates" },
+      { href: "/portfolio", label: "Portfolio" },
       { href: "/about", label: "About GDI" },
-      { href: "/future", label: "Industry outlook" },
       { href: "/#contact", label: "Contact information" },
     ],
   },

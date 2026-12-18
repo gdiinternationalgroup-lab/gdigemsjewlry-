@@ -7,12 +7,17 @@ for (const width of [390, 1440]) {
     async function checkPage() {
       const photos = page.locator("main img");
       await expect(photos.first()).toBeAttached();
-      await photos.evaluateAll((images) => Promise.all(images.map(async (node) => {
+      const imageCount = await photos.count();
+      for (let index = 0; index < imageCount; index += 1) {
+        await photos.nth(index).scrollIntoViewIfNeeded();
+      }
+      const imageWidths = await photos.evaluateAll((images) => Promise.all(images.map(async (node) => {
         const image = node as HTMLImageElement;
-        image.loading = "eager";
         await image.decode();
-        if (!image.naturalWidth) throw new Error(image.currentSrc);
+        return image.naturalWidth;
       })));
+      expect(imageWidths.every((naturalWidth) => naturalWidth > 0)).toBe(true);
+      await page.evaluate(() => window.scrollTo(0, 0));
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
     }
     await page.goto("/courses");

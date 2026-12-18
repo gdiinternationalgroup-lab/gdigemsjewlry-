@@ -2,11 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpen, ShieldAlert } from "lucide-react";
 import { CourseCard } from "@/components/CourseCard";
+import { AcademicTeamSection } from "@/components/AcademicTeamSection";
 import { COURSES, COURSE_SOURCE_NOTICE } from "@/lib/courses";
 
 export default function AcademyHomeClient() {
   return (
-    <div className="academy-page">
+    <main className="academy-page">
       <section className="academy-landing-hero">
         <div className="academy-landing-hero__image" aria-hidden="true">
           <Image src="/images/hero-sapphire-arrangement.webp" alt="" fill priority sizes="100vw" className="object-cover" />
@@ -60,6 +61,8 @@ export default function AcademyHomeClient() {
           </article>
         ))}
       </section>
-    </div>
+
+      <AcademicTeamSection />
+    </main>
   );
 }

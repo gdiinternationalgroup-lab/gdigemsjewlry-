@@ -7,7 +7,7 @@ import "./gdi-gemstone-design.css";
 import "./gdi-public-site.css";
 import { SavedCoursesProvider } from "@/components/SavedCoursesProvider";
 
-const officialName = "GDI International";
+const officialName = "GDI International Academy of Gem and Jewelry";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://gdilk.ceyteq.online"),
