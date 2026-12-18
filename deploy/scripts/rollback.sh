@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 if [[ $# -lt 2 || $# -gt 3 ]]; then
-  echo "Usage: $0 <staging|production> <previously-healthy-target-release-tag> [academy|master-os|shop|service-hub]" >&2
+  echo "Usage: $0 <staging|production> <previously-healthy-target-release-tag> [academy]" >&2
   exit 2
 fi
 TARGET="$1"

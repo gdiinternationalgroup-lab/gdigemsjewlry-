@@ -76,7 +76,8 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+      - id: publish
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
         with:
           context: .
           file: deploy/docker/next-app.Dockerfile
@@ -90,7 +91,7 @@ jobs:
             APP_PACKAGE=@gdi/${{ matrix.app }}
             APP_PORT=${{ matrix.app == 'academy' && '3000' || matrix.app == 'master-os' && '3001' || matrix.app == 'shop' && '3002' || '3003' }}
             GDI_PUBLIC_SITE_ONLY=true
-            NEXT_PUBLIC_COMPANION_APK_URL=${{ vars.NEXT_PUBLIC_COMPANION_APK_URL }}
+            NEXT_PUBLIC_COMPANION_APK_URL=
             NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION=false
             NEXT_PUBLIC_ENABLE_COURSE_SELF_ENROLLMENT=false
             NEXT_PUBLIC_ENABLE_STUDENT_QR=false
@@ -101,12 +102,38 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
+      - name: Export staging by immutable registry digest
+        if: inputs.target == 'staging' && github.ref == 'refs/heads/main'
+        env:
+          DIGEST: ${{ steps.publish.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          ref="ghcr.io/${GITHUB_REPOSITORY}academy@$DIGEST"
+          docker pull --platform linux/amd64 "$ref"
+          id=$(docker image inspect --format '{{.Id}}' "$ref")
+          mkdir -m 700 delivery
+          docker save "$id" | gzip -1 > delivery/academy.tar.gz
+          printf '%s\n' "$id" "$ref" "$GITHUB_SHA" > delivery/release.txt
+          cd delivery
+          sha256sum academy.tar.gz release.txt > SHA256SUMS
+          cat release.txt SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - name: Supply staging package to owner
+        if: inputs.target == 'staging' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: academy-staging-${{ github.sha }}-${{ github.run_attempt }}
+          path: delivery/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
   deploy:
     name: Deploy approved Academy release on dedicated GDI host
     needs: build
     if: >-
       github.event_name == 'workflow_dispatch' &&
-      (inputs.target == 'staging' || inputs.target == 'production') &&
+      inputs.target == 'production' &&
       github.ref == 'refs/heads/main'
     runs-on: [self-hosted, linux, x64, gdi-deploy]
     environment: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' && 'production' || 'staging' }}

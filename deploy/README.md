@@ -1,5 +1,7 @@
 # GDI own-server deployment package
 
+**Shared Hetzner host:** Follow [the host-specific release procedure](CEYTEQ-RELEASE.md) first. The staging workflow exports an archive. Caddy already owns ports 80 and 443.
+
 This package deploys the existing GDI Academy Next.js application as an isolated Compose/Node service on the CEYTEQ-managed Hetzner server at `https://gdilk.ceyteq.online`; it does not replace or alter CEYTEQ's other projects or services. This repository remains the single source of truth for Academy design, images, content, and course information. The temporary GitHub Pages/static-export plan is cancelled: no duplicate site or static export is used. Supabase remains a separate hosted backend, but the public-only release has no Supabase connection. No database migration/reset/seed or production data change has occurred. A separate connector action set Auth `disable_signup=true` and updated both Edge Functions to active v3 with `verify_jwt=true`; their deployed bodies/runtime were not read back. Cloudflare is optional DNS/CDN only; it is not the Next.js runtime.
 
 **Status: release candidate prepared in the repository; not server-validated, installed, or production-authorized.** No image has been deployed from this workspace. Do not use the production template for staging. The public-only Academy app stage requires no Supabase URL/key; a separate backend/security rehearsal must use an isolated Supabase project with synthetic data and is outside this website release.
@@ -7,7 +9,7 @@ This package deploys the existing GDI Academy Next.js application as an isolated
 ## Architecture
 
 - Four independent Node 22 standalone Next.js containers: Academy (3000), Master OS (3001), Shop (3002), Service Hub (3003). Only Academy is in the default Compose profile. Master OS, Shop and Service Hub have separate opt-in profiles and are not started by the default emergency release.
-- Docker Compose binds only to loopback ports 13000–13003 by default (staging overlay 13100–13103). No app container port is exposed publicly; the pre-existing reverse proxy forwards TLS traffic to loopback.
+- Docker Compose binds only to loopback ports 13020 for production and 13120 for staging with the isolated templates. No app container port is exposed publicly; the pre-existing reverse proxy forwards TLS traffic to loopback.
 - Per-container read-only filesystem, non-root Node user, dropped Linux capabilities, no-new-privileges, bounded CPU/RAM/PIDs/logs, writable temporary `/tmp` and Next cache tmpfs only.
 - No database, Supabase, Redis, mail, or payment container. The Dockerfile and Compose build accept no Supabase URL/key arguments; Compose hardcodes `GDI_PUBLIC_SITE_ONLY=true` for Academy and sensitive feature flags to `false`, so ambient host variables cannot override these deployment defaults. The protected deployment env file is used for Compose interpolation only, not injected into app containers; the workflow rejects non-empty Supabase settings. Do not add a service-role key. Any future connected feature requires a separate, reviewed build and isolated backend testing.
 - Health check uses each app's `/api/health/live` liveness route. The Academy Supabase diagnostic endpoint is not the container liveness check.
