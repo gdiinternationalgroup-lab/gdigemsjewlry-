@@ -167,13 +167,13 @@ test("About page shows the ordered Board and Business Partners with review-safe 
   ]);
   await expect(page.getByText(/confirm name spelling, current appointment status, qualifications and corporate relationships/i)).toBeVisible();
   await expect(page.getByRole("heading", { name: "GDI Group companies", exact: true })).toHaveCount(3);
-  await expect(page.locator('ul[aria-label="M.A.S. Premasiri associated GDI Group businesses"]')).toHaveText([
+  await expect(page.locator('ul[aria-label="M.A.S. Premasiri associated GDI Group businesses"] li')).toHaveText([
     "GDI Sweet", "GDI Bakery", "GDI Royal Ride", "GDI Super Pvt Ltd",
   ]);
-  await expect(page.locator('ul[aria-label="M.A.G.D. Premasiri associated GDI Group businesses"]')).toHaveText([
+  await expect(page.locator('ul[aria-label="M.A.G.D. Premasiri associated GDI Group businesses"] li')).toHaveText([
     "GDI Royal Green Pvt Ltd", "GDI Royal Ride", "GDI International Academy of Gem and Jewelry", "GDI Globe Media",
   ]);
-  await expect(page.locator('ul[aria-label="H. L. Thilani Caldera associated GDI Group businesses"]')).toHaveText([
+  await expect(page.locator('ul[aria-label="H. L. Thilani Caldera associated GDI Group businesses"] li')).toHaveText([
     "GDI Royal Green Pvt Ltd", "GDI Super Pvt Ltd", "GDI Royal Ride",
   ]);
 
