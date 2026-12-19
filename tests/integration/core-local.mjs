@@ -73,6 +73,11 @@ try {
   stage = 'verify active enrollment';
   const active = ok(await student.from('enrollments').select('status').single(), 'read active enrollment');
   if (active.status !== 'active') throw new Error(`student enrollment status=${active.status}`);
+  stage = 'pending student with active enrollment';
+  if (ok(await student.from('online_classes').select('id'), 'pending student classes').length !== 0) throw new Error('pending student accessed class');
+  stage = 'approve synthetic student';
+  const approved = ok(await admin.from('students').update({status:'active'}).eq('id',studentRow.id).select('status'), 'approve student');
+  if (approved.length !== 1 || approved[0].status !== 'active') throw new Error(`student approval rows=${approved.length}`);
   stage = 'active classes';
   const visible = ok(await student.from('online_classes').select('id'), 'active classes').length;
   if (visible !== 1) throw new Error(`visible active classes=${visible}`);
