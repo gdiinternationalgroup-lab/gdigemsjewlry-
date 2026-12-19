@@ -68,8 +68,14 @@ try {
   stage = 'other classes';
   assert.equal(ok(await other.from('online_classes').select('id'), 'unrelated classes').length, 0);
   stage = 'activate enrollment';
-  ok(await admin.from('enrollments').update({status:'active'}).eq('student_id',studentRow.id).eq('course_id',course.id), 'activate synthetic enrollment');
-  assert.equal(ok(await student.from('online_classes').select('id'), 'active classes').length, 1);
+  const updated = ok(await admin.from('enrollments').update({status:'active'}).eq('student_id',studentRow.id).eq('course_id',course.id).select('status'), 'activate synthetic enrollment');
+  if (updated.length !== 1 || updated[0].status !== 'active') throw new Error(`admin activation rows=${updated.length}`);
+  stage = 'verify active enrollment';
+  const active = ok(await student.from('enrollments').select('status').single(), 'read active enrollment');
+  if (active.status !== 'active') throw new Error(`student enrollment status=${active.status}`);
+  stage = 'active classes';
+  const visible = ok(await student.from('online_classes').select('id'), 'active classes').length;
+  if (visible !== 1) throw new Error(`visible active classes=${visible}`);
   stage = 'deny escalation';
   assert.ok((await student.from('profiles').update({role:'admin'}).eq('id',users[1].user.id)).error, 'self escalation denied');
   stage = 'QR upload';
