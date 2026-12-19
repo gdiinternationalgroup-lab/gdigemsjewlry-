@@ -16,19 +16,22 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.head_ref == 'arena/1e99fc5d-gdigemsjewlry' &&
       vars.GDI_STAGING_APPROVED_SHA != '' &&
+      vars.GDI_STAGING_IMMUTABLES_CONFIRMED == 'true' &&
       github.event.pull_request.head.sha == vars.GDI_STAGING_APPROVED_SHA
     environment: gdi-synthetic-staging
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Check public repository and immutable-release protection
+      - name: Check public repository
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = false
-          test "$(gh api "repos/$GITHUB_REPOSITORY/immutable-releases" --jq .enabled)" = true || { echo '::error::Immutable releases must be enabled before creating a staging asset'; exit 1; }
+          # GITHUB_TOKEN cannot query the admin-only immutability setting. The
+          # owner must enable it before setting the confirmation variable; the
+          # published release's actual immutable field is checked below.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: d5a81c4d29e505d9b4263f9e6dccb9bc769b6d67
@@ -73,7 +76,7 @@ jobs:
           gh release create "$tag" --target d5a81c4d29e505d9b4263f9e6dccb9bc769b6d67 --draft --prerelease --title "GDI staging image candidate (not production)" --notes 'Synthetic staging candidate only. Not production approved. Review provenance, configuration, recovery and installation gates before use.'
           gh release upload "$tag" gdi-master-os-staging.tar SHA256SUMS IMAGE_ID SOURCE_COMMIT PUBLIC_CONFIG_SHA256
           gh release edit "$tag" --draft=false --prerelease --latest=false
-          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .immutable)" = true
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .immutable)" = true || { echo '::error::Published prerelease is mutable; DO NOT install it'; exit 1; }
           mkdir verify && cd verify
           gh release download "$tag" --pattern gdi-master-os-staging.tar --pattern SHA256SUMS
           sha256sum --check SHA256SUMS
