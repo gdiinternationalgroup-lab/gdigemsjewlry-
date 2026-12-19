@@ -7,9 +7,20 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
+// Core Release 01: direct invocation must fail closed even with a valid JWT.
+// The implementation remains below for a later independently reviewed release.
+const CORE_RELEASE_01_QR_DISABLED: boolean = true;
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
+  }
+
+  if (CORE_RELEASE_01_QR_DISABLED) {
+    return new Response(JSON.stringify({ error: "QR issuance is unavailable." }), {
+      status: 503,
+      headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" },
+    });
   }
 
   try {

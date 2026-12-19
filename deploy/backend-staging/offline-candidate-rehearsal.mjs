@@ -54,15 +54,15 @@ try {
   await assert.rejects(db.exec("insert into public.courses(title,category,format) values ('synthetic','online','test')"));
   await db.exec("select set_config('request.jwt.claim.aal','aal2',false)");
   const course = (await db.query("insert into public.courses(title,category,format) values ('synthetic','online','test') returning id")).rows[0].id;
-  await db.query("insert into public.online_classes(course_id,title,scheduled_at) values ($1,'synthetic',now())",[course]);
+  await assert.rejects(db.query("insert into public.online_classes(course_id,title,scheduled_at) values ($1,'synthetic',now())",[course]));
   await assert.rejects(db.exec("update public.profiles set role='student' where id='22222222-2222-4222-8222-222222222222'"));
   await db.exec("select set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',false); select set_config('request.jwt.claim.aal','aal1',false)");
-  assert.equal((await db.query('select id from public.online_classes')).rows.length,0);
+  await assert.rejects(db.query('select id from public.online_classes'));
   const student=(await db.query("select id from public.students where profile_id=auth.uid()")).rows[0].id;
   await assert.rejects(db.query("insert into public.enrollments(student_id,course_id,status) values ($1,$2,'active')",[student,course]));
   const enrolled=await db.query('select public.enroll_current_student($1) as id',[course]);
   assert.ok(enrolled.rows[0].id);
   assert.equal((await db.query('select status from public.enrollments')).rows[0].status,'pending');
-  assert.equal((await db.query('select id from public.online_classes')).rows.length,0);
-  console.log('Candidate synthetic checks passed: AAL, own-role protection, pending enrollment, class entitlement, private bucket flags. Not real Supabase.');
+  await assert.rejects(db.query('select id from public.online_classes'));
+  console.log('Candidate synthetic checks passed: AAL, own-role protection, pending enrollment, disabled class access, private bucket flags. Not real Supabase.');
 } finally { await db.close(); }

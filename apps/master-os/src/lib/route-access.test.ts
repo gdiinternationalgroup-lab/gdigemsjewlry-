@@ -19,21 +19,15 @@ describe("Master OS route authorization", () => {
     expect(canAccessMasterOsRoute("/employees-other", "admin")).toBe(false);
   });
 
-  it("keeps feedback and content routes within admin/marketing roles", () => {
-    expect(canAccessMasterOsRoute("/feedback", "employee_marketing")).toBe(true);
-    expect(canAccessMasterOsRoute("/content/library", "employee_marketing")).toBe(true);
-    expect(canAccessMasterOsRoute("/feedback", "teacher")).toBe(false);
-  });
-
-  it("limits student, attendance, and online-class routes to admin/teachers", () => {
-    for (const route of ["/academy/students", "/students/approve"]) {
-      expect(canAccessMasterOsRoute(route, "teacher")).toBe(true);
-      expect(canAccessMasterOsRoute(route, "employee_hr_finance")).toBe(false);
+  it("denies unfinished routes for all staff, including their child paths", () => {
+    for (const route of ["/feedback", "/content/library", "/academy/attendance", "/api/attendance/scan", "/online-classes", "/academy/online-classes", "/academy/jobs", "/qr-attendance", "/students/synthetic-id"]) {
+      for (const role of ["admin", "teacher", "employee_hr_finance", "employee_marketing"] as const) {
+        expect(canAccessMasterOsRoute(route, role), `${route}: ${role}`).toBe(false);
+      }
     }
-    for (const route of ["/academy/attendance", "/api/attendance/scan", "/online-classes"]) {
-      expect(canAccessMasterOsRoute(route, "admin")).toBe(true);
-      expect(canAccessMasterOsRoute(route, "employee_marketing")).toBe(false);
-    }
+    expect(canAccessMasterOsRoute("/academy/students", "teacher")).toBe(true);
+    expect(canAccessMasterOsRoute("/students/approve", "teacher")).toBe(true);
+    expect(canAccessMasterOsRoute("/students/approve", "employee_hr_finance")).toBe(false);
   });
 
   it("allows the library module only to its authorized content roles", () => {
@@ -49,11 +43,11 @@ describe("Master OS route role matrix", () => {
     ["/dashboard", ["admin", "teacher", "employee_hr_finance", "employee_marketing"]],
     ["/academy/students", ["admin", "teacher"]],
     ["/academy/courses", ["admin", "teacher", "employee_hr_finance"]],
-    ["/academy/attendance", ["admin", "teacher"]],
-    ["/academy/online-classes", ["admin", "teacher"]],
+    ["/academy/attendance", []],
+    ["/academy/online-classes", []],
     ["/academy/library", ["admin", "employee_marketing"]],
     ["/employees", ["admin", "employee_hr_finance"]],
-    ["/feedback", ["admin", "employee_marketing"]],
+    ["/feedback", []],
   ] as const;
 
   it.each(cases)("applies the intended allowlist for %s", (route, allowed) => {

@@ -27,9 +27,7 @@ set search_path = pg_catalog, public
 as $$
 begin
   if new.role is distinct from old.role and auth.uid() is not null then
-    if auth.uid() = old.id or public.current_user_role() is distinct from 'admin'::public.user_role then
-      raise exception 'Role changes require a different administrator with verified MFA.' using errcode = '42501';
-    end if;
+    raise exception 'Interactive role changes are disabled in Core Release 01.' using errcode = '42501';
   end if;
   return new;
 end;
@@ -51,7 +49,8 @@ begin
 end;
 $$;
 revoke all on function public.admin_set_profile_role(uuid,public.user_role) from public, anon;
-grant execute on function public.admin_set_profile_role(uuid,public.user_role) to authenticated;
+-- Role management is out of Core Release 01, including direct RPC access.
+revoke execute on function public.admin_set_profile_role(uuid,public.user_role) from authenticated;
 
 -- Profile reads are limited to each principal's operational scope.
 drop policy if exists "Profiles read own or staff" on public.profiles;
@@ -94,6 +93,21 @@ $$;
 revoke all on function public.enroll_current_student(uuid) from public, anon;
 grant execute on function public.enroll_current_student(uuid) to authenticated;
 
+-- Core Release 01 does not expose unfinished attendance or online classes.
+-- Revocation applies independently of any permissive RLS policy. It affects
+-- ordinary clients only, not a privileged service-role bypass.
+revoke all on public.attendance, public.online_classes from anon, authenticated;
+do $$
+declare f record;
+begin
+  for f in select p.oid::regprocedure as signature from pg_proc p
+    join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='public' and p.proname in ('record_attendance_once','consume_attendance_scan_rate_limit')
+  loop
+    execute format('revoke all on function %s from public, anon, authenticated', f.signature);
+  end loop;
+end $$;
+
 -- Only enrolled active students and MFA-verified teaching staff may read
 -- course sessions. Separate management policy remains in force for staff.
 drop policy if exists "Enrolled students and teachers view online classes" on public.online_classes;
@@ -134,6 +148,13 @@ create policy "Student QR read scoped" on storage.objects for select using (
         and s.profile_id=auth.uid() and s.status='active')
   )
 );
+-- QR issuance and download remain disabled to all unprivileged clients,
+-- including direct Storage API access. Existing service-role functions must
+-- independently be disabled before any staged deployment.
+create policy "Core release blocks QR objects" on storage.objects
+  as restrictive for all to anon, authenticated
+  using (bucket_id <> 'student-qrs')
+  with check (bucket_id <> 'student-qrs');
 -- Match raw keys and legacy Supabase public/signed/authenticated URLs to the
 -- same object. Percent-encoded keys intentionally fail closed until migrated.
 create or replace function public.library_storage_path(p_ref text)

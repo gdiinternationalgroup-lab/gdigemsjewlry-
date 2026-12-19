@@ -31,6 +31,8 @@ jobs:
           mkdir -p "$tmp/supabase/migrations"
           cp supabase/migrations/*.sql "$tmp/supabase/migrations/"
           cp supabase/drafts/20261219_core_security_candidate.sql "$tmp/supabase/migrations/20261219000000_core_candidate.sql"
+          mkdir -p "$tmp/supabase/functions/generate-student-qr"
+          cp supabase/functions/generate-student-qr/index.ts "$tmp/supabase/functions/generate-student-qr/"
           cat > "$tmp/supabase/config.toml" <<'CONFIG'
           project_id = "gdi-synthetic-ci"
           [api]
@@ -86,6 +88,14 @@ jobs:
           set -a
           source "$RUNNER_TEMP/gdi-local.env"
           set +a
+          ( cd "$RUNNER_TEMP/gdi-core-isolated" && supabase functions serve generate-student-qr > "$RUNNER_TEMP/gdi-edge.log" 2>&1 ) &
+          edge_pid=$!
+          trap 'kill "$edge_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..60}; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS "$API_URL/functions/v1/generate-student-qr" || true)
+            if [ "$code" = 200 ]; then break; fi
+            sleep 2
+          done
           node tests/integration/core-local.mjs
       - name: Rehearse isolated synthetic database backup and restore
         if: ${{ !cancelled() && steps.local_stack.outcome == 'success' }}

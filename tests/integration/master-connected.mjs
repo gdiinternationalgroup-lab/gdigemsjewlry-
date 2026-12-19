@@ -36,6 +36,14 @@ try {
   await page.getByRole('button',{name:'Verify and continue'}).click();
   await page.waitForURL(/\/dashboard/);
   await page.getByText('Ecosystem Command Overview').waitFor();
+  stage='disabled staff routes';
+  for (const path of ['/academy/attendance','/academy/online-classes','/academy/jobs','/feedback','/qr-attendance','/students/00000000-0000-4000-8000-000000000000']) {
+    const response=await page.request.get(`${base}${path}`,{maxRedirects:0});
+    assert.equal(response.status(),403,`disabled route ${path}`);
+  }
+  const scan=await page.request.post(`${base}/api/attendance/scan`,{data:{qr_code:'synthetic'},maxRedirects:0});
+  assert.equal(scan.status(),403);
+  assert.equal(await page.getByRole('link',{name:'QR Scanner & Vouchers'}).count(),0);
   stage='employee directory UI';
   await page.goto(`${base}/employees`);
   await page.getByText('Employee & Role Management').waitFor();
