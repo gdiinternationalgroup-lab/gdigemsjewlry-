@@ -1,6 +1,9 @@
 // Disposable local Supabase ONLY. Never accept a remote URL or repo credentials.
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
+import { writeFile, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 const url = process.env.API_URL;
 const anon = process.env.ANON_KEY;
@@ -92,7 +95,17 @@ try {
   assert.ok((await other.storage.from('student-qrs').download(path)).error, 'other student QR denied');
   stage = 'anonymous QR';
   assert.ok((await anonymous.storage.from('student-qrs').download(path)).error, 'anonymous QR denied');
-  console.log('PASS synthetic local Auth, verified MFA, direct RLS, enrollment, classes and private QR storage.');
+  stage = 'synthetic object backup';
+  const original = ok(await service.storage.from('student-qrs').download(path), 'backup synthetic object');
+  const backupPath = join(tmpdir(), `gdi-object-${crypto.randomUUID()}`);
+  await writeFile(backupPath, Buffer.from(await original.arrayBuffer()), {mode:0o600,flag:'wx'});
+  stage = 'synthetic object restore';
+  ok(await service.storage.createBucket('gdi-restore-probe', {public:false}), 'create restore bucket');
+  const bytes = await readFile(backupPath);
+  ok(await service.storage.from('gdi-restore-probe').upload('restored.txt', bytes, {contentType:'text/plain'}), 'restore object');
+  const restored = ok(await service.storage.from('gdi-restore-probe').download('restored.txt'), 'read restored object');
+  assert.deepEqual(Buffer.from(await restored.arrayBuffer()), bytes);
+  console.log('PASS synthetic local Auth, verified MFA, direct RLS, enrollment, classes, private QR and object backup/restore.');
 } catch (error) {
   // Do not print sessions, JWTs, passwords or request/response bodies.
   const message = error instanceof Error ? error.message : 'unexpected error';
