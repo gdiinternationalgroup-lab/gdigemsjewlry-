@@ -26,43 +26,67 @@ function totp(secret) {
   const hash = createHmac('sha1', key).update(counter).digest(); const offset = hash[hash.length - 1] & 15;
   return String((hash.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 }
+let stage = 'initialization';
 try {
   const password = `Synthetic-${crypto.randomUUID()}-A1!`;
   const users = [];
+  stage = 'create users';
   for (const name of ['admin', 'student', 'other']) {
     const email = `${name}-${crypto.randomUUID()}@example.invalid`;
     const user = ok(await service.auth.admin.createUser({ email, password, email_confirm: true }), 'create synthetic user').user;
     users.push({ user, email });
   }
+  stage = 'assign admin';
   ok(await service.from('profiles').update({role:'admin'}).eq('id', users[0].user.id), 'assign synthetic admin');
+  stage = 'sign in';
   for (const [client, user] of [[admin,users[0]],[student,users[1]],[other,users[2]]]) ok(await client.auth.signInWithPassword({email:user.email,password}), 'password sign in');
+  stage = 'aal1 test';
   const courseData = {title:'Synthetic integration course',category:'online',format:'test'};
   assert.ok((await admin.from('courses').insert(courseData)).error, 'AAL1 staff write denied');
+  stage = 'enroll MFA';
   const factor = ok(await admin.auth.mfa.enroll({factorType:'totp'}), 'MFA enroll');
+  stage = 'challenge MFA';
   const challenge = ok(await admin.auth.mfa.challenge({factorId:factor.id}), 'MFA challenge');
+  stage = 'verify MFA';
   ok(await admin.auth.mfa.verify({factorId:factor.id,challengeId:challenge.id,code:totp(factor.totp.secret)}), 'MFA verify');
+  stage = 'assurance';
   assert.equal(ok(await admin.auth.mfa.getAuthenticatorAssuranceLevel(), 'assurance').currentLevel, 'aal2');
+  stage = 'create course';
   const course = ok(await admin.from('courses').insert(courseData).select('id').single(), 'AAL2 course create');
+  stage = 'create class';
   ok(await admin.from('online_classes').insert({course_id:course.id,title:'Synthetic class',scheduled_at:new Date().toISOString()}), 'create class');
+  stage = 'read own student';
   const studentRow = ok(await student.from('students').select('id').eq('profile_id', users[1].user.id).single(), 'own student');
+  stage = 'deny direct enrollment';
   assert.ok((await student.from('enrollments').insert({student_id:studentRow.id,course_id:course.id,status:'active'})).error, 'direct enrollment denied');
+  stage = 'request enrollment';
   ok(await student.rpc('enroll_current_student',{p_course_id:course.id}), 'request enrollment');
+  stage = 'read pending';
   assert.equal(ok(await student.from('enrollments').select('status').single(), 'own enrollment').status,'pending');
+  stage = 'pending classes';
   assert.equal(ok(await student.from('online_classes').select('id'), 'pending classes').length, 0);
+  stage = 'other classes';
   assert.equal(ok(await other.from('online_classes').select('id'), 'unrelated classes').length, 0);
+  stage = 'activate enrollment';
   ok(await admin.from('enrollments').update({status:'active'}).eq('student_id',studentRow.id).eq('course_id',course.id), 'activate synthetic enrollment');
   assert.equal(ok(await student.from('online_classes').select('id'), 'active classes').length, 1);
+  stage = 'deny escalation';
   assert.ok((await student.from('profiles').update({role:'admin'}).eq('id',users[1].user.id)).error, 'self escalation denied');
+  stage = 'QR upload';
   const path = `${studentRow.id}/synthetic.txt`;
   ok(await admin.storage.from('student-qrs').upload(path, new Blob(['synthetic']), {contentType:'text/plain'}), 'upload QR fixture');
+  stage = 'own QR';
   ok(await student.storage.from('student-qrs').download(path), 'own QR');
+  stage = 'other QR';
   assert.ok((await other.storage.from('student-qrs').download(path)).error, 'other student QR denied');
+  stage = 'anonymous QR';
   assert.ok((await anonymous.storage.from('student-qrs').download(path)).error, 'anonymous QR denied');
   console.log('PASS synthetic local Auth, verified MFA, direct RLS, enrollment, classes and private QR storage.');
 } catch (error) {
   // Do not print sessions, JWTs, passwords or request/response bodies.
   const message = error instanceof Error ? error.message : 'unexpected error';
-  const safe = /^[A-Za-z0-9 _.:=-]{1,180}$/.test(message) ? message : 'Unexpected integration failure; details withheld';
-  console.error(`::error title=Isolated integration failure::${safe}`);
+  const firstLine = message.split('\n')[0];
+  const safe = /^[A-Za-z0-9 _.:=()/-]{1,180}$/.test(firstLine) ? firstLine : 'details withheld';
+  console.error(`::error title=Isolated integration failure::stage=${stage}; ${safe}`);
   process.exitCode = 1;
 }
