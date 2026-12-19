@@ -101,6 +101,36 @@ jobs:
           done
           echo "::notice title=Local QR readiness status::${code:-unavailable}"
           node tests/integration/core-local.mjs
+      - name: Verify effective privileges for disabled features
+        shell: bash
+        run: |
+          set -euo pipefail
+          db=supabase_db_gdi-synthetic-ci
+          result=$(docker exec "$db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -At <<'SQL'
+          select count(*) from (
+            select r.rolname, c.oid, privilege
+            from pg_roles r
+            cross join pg_class c join pg_namespace n on n.oid=c.relnamespace
+            cross join unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) privilege
+            where r.rolname in ('anon','authenticated') and n.nspname='public'
+              and c.relname in ('service_requests','events','event_bookings','jobs','feedback_posts','attendance','online_classes')
+              and has_table_privilege(r.oid,c.oid,privilege)
+            union all
+            select r.rolname,c.oid,privilege
+            from pg_roles r cross join pg_class c join pg_namespace n on n.oid=c.relnamespace
+            cross join unnest(array['INSERT','DELETE']) privilege
+            where r.rolname in ('anon','authenticated') and n.nspname='public' and c.relname='profiles'
+              and has_table_privilege(r.oid,c.oid,privilege)
+            union all
+            select r.rolname,c.oid,'COLUMN INSERT'
+            from pg_roles r cross join pg_class c join pg_namespace n on n.oid=c.relnamespace
+            where r.rolname in ('anon','authenticated') and n.nspname='public' and c.relname='profiles'
+              and has_any_column_privilege(r.oid,c.oid,'INSERT')
+          ) violations;
+          SQL
+          )
+          test "$result" = 0 || { echo '::error::Unexpected effective privilege on a disabled feature'; exit 1; }
+          echo 'PASS effective ordinary-role table and profile column privileges.'
       - name: Build independent synthetic recovery fixture
         shell: bash
         run: |
