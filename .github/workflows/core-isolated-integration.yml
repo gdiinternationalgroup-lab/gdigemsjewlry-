@@ -107,9 +107,9 @@ jobs:
           db=supabase_db_gdi-synthetic-ci
           dump="$RUNNER_TEMP/gdi-full-synthetic.dump"
           err="$RUNNER_TEMP/gdi-full-restore.err"
-          docker exec "$db" pg_dump -U postgres -d postgres -Fc --no-owner --no-acl > "$dump" 2> "$err" || { echo '::error title=Full synthetic backup::pg_dump failed; details withheld'; exit 1; }
+          docker exec "$db" pg_dump -U postgres -d postgres -Fc > "$dump" 2> "$err" || { echo '::error title=Full synthetic backup::pg_dump failed; details withheld'; exit 1; }
           docker exec "$db" createdb -U postgres --template=template0 gdi_full_restore
-          if ! docker exec -i -e PGPASSWORD=postgres "$db" pg_restore -h 127.0.0.1 -U supabase_admin -d gdi_full_restore --no-owner --no-acl --exit-on-error < "$dump" 2> "$err"; then
+          if ! docker exec -i -e PGPASSWORD=postgres "$db" pg_restore -h 127.0.0.1 -U supabase_admin -d gdi_full_restore --exit-on-error < "$dump" 2> "$err"; then
             python3 - "$err" <<'PYERR'
           import re, sys
           for line in open(sys.argv[1]):
@@ -124,7 +124,15 @@ jobs:
           fi
           result=$(docker exec "$db" psql -U postgres -d gdi_full_restore -Atc "select count(*) from public.courses where title = 'Synthetic integration course'")
           test "$result" = 1
-          echo 'PASS full local synthetic database dump and restore; object bytes require separate backup.'
+          # Compare selected owners, ACLs, policies and synthetic Auth/storage metadata.
+          # Both databases are in this disposable local cluster; no application
+          # cutover or independent second Supabase stack is asserted here.
+          sql="select md5(string_agg(x, '|' order by x)) from (select c.oid::regclass::text || ':' || pg_get_userbyid(c.relowner) || ':' || coalesce(c.relacl::text,'') x from pg_class c join pg_namespace n on n.oid=c.relnamespace where (n.nspname,c.relname) in (('public','profiles'),('public','students'),('public','courses'),('public','enrollments'),('storage','objects')) union all select p.polname || ':' || coalesce(pg_get_expr(p.polqual,p.polrelid),'') || ':' || coalesce(pg_get_expr(p.polwithcheck,p.polrelid),'') from pg_policy p where p.polrelid in ('public.profiles'::regclass,'public.students'::regclass,'public.courses'::regclass,'public.enrollments'::regclass,'storage.objects'::regclass) union all select 'synthetic_users:'||count(*) from auth.users where email like '%@example.invalid' union all select 'synthetic_objects:'||count(*) from storage.objects where name like '%synthetic%' or name like '%restored%') checks"
+          before=$(docker exec "$db" psql -U postgres -d postgres -Atc "$sql")
+          after=$(docker exec "$db" psql -U postgres -d gdi_full_restore -Atc "$sql")
+          test -n "$before" && test "$before" = "$after"
+          echo 'PASS selected synthetic ownership, grants, RLS, Auth users and storage metadata match after restore.'
+
   image-recovery:
     if: github.head_ref == 'arena/1e99fc5d-gdigemsjewlry'
     runs-on: ubuntu-latest

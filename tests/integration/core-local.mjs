@@ -95,6 +95,16 @@ try {
   assert.ok((await other.storage.from('student-qrs').download(path)).error, 'other student QR denied');
   stage = 'anonymous QR';
   assert.ok((await anonymous.storage.from('student-qrs').download(path)).error, 'anonymous QR denied');
+  stage = 'library URL compatibility and authorization';
+  const libraryPath = 'synthetic/resource.txt';
+  ok(await admin.storage.from('library-content').upload(libraryPath, new Blob(['synthetic library']), {contentType:'text/plain'}), 'upload library');
+  const item = ok(await admin.from('library_items').insert({title:'Synthetic library',type:'guide',is_free:false,course_id:course.id,file_url:libraryPath}).select('id').single(), 'create library metadata');
+  const refs = [libraryPath, `${url}/storage/v1/object/public/library-content/${libraryPath}`, `${url}/storage/v1/object/sign/library-content/${libraryPath}?token=synthetic`];
+  for (const ref of refs) {
+    ok(await admin.from('library_items').update({file_url:ref}).eq('id',item.id), 'set library reference');
+    ok(await student.storage.from('library-content').createSignedUrl(libraryPath,60), 'authorized signed library URL');
+    assert.ok((await other.storage.from('library-content').createSignedUrl(libraryPath,60)).error, 'unrelated library signing denied');
+  }
   stage = 'synthetic object backup';
   const original = ok(await service.storage.from('student-qrs').download(path), 'backup synthetic object');
   const backupPath = join(tmpdir(), `gdi-object-${crypto.randomUUID()}`);
@@ -105,6 +115,11 @@ try {
   ok(await service.storage.from('gdi-restore-probe').upload('restored.txt', bytes, {contentType:'text/plain'}), 'restore object');
   const restored = ok(await service.storage.from('gdi-restore-probe').download('restored.txt'), 'read restored object');
   assert.deepEqual(Buffer.from(await restored.arrayBuffer()), bytes);
+  stage = 'role management authorization';
+  assert.ok((await student.rpc('admin_set_profile_role',{p_profile_id:users[1].user.id,p_new_role:'admin'})).error, 'student role management denied');
+  assert.ok((await admin.rpc('admin_set_profile_role',{p_profile_id:users[0].user.id,p_new_role:'teacher'})).error, 'self role change denied');
+  ok(await admin.rpc('admin_set_profile_role',{p_profile_id:users[2].user.id,p_new_role:'employee_marketing'}), 'admin role change');
+  assert.equal(ok(await service.from('profiles').select('role').eq('id',users[2].user.id).single(), 'verify role').role,'employee_marketing');
   console.log('PASS synthetic local Auth, verified MFA, direct RLS, enrollment, classes, private QR and object backup/restore.');
 } catch (error) {
   // Do not print sessions, JWTs, passwords or request/response bodies.

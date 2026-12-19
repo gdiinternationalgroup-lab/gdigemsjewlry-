@@ -35,6 +35,24 @@ begin
 end;
 $$;
 
+-- Existing Master OS role-management RPC. This candidate exposes no role
+-- bootstrap path: an already verified administrator must manage another user.
+create or replace function public.admin_set_profile_role(p_profile_id uuid, p_new_role public.user_role)
+returns void language plpgsql security definer
+set search_path = pg_catalog, public
+as $$
+begin
+  if auth.uid() is null or public.current_user_role() is distinct from 'admin'::public.user_role
+    or p_profile_id is null or p_profile_id = auth.uid() or p_new_role is null then
+    raise exception 'Verified administrator and a different user required.' using errcode = '42501';
+  end if;
+  update public.profiles set role=p_new_role where id=p_profile_id;
+  if not found then raise exception 'Profile not found.' using errcode='P0002'; end if;
+end;
+$$;
+revoke all on function public.admin_set_profile_role(uuid,public.user_role) from public, anon;
+grant execute on function public.admin_set_profile_role(uuid,public.user_role) to authenticated;
+
 -- Profile reads are limited to each principal's operational scope.
 drop policy if exists "Profiles read own or staff" on public.profiles;
 create policy "Profiles read scoped"
@@ -116,11 +134,26 @@ create policy "Student QR read scoped" on storage.objects for select using (
         and s.profile_id=auth.uid() and s.status='active')
   )
 );
+-- Match raw keys and legacy Supabase public/signed/authenticated URLs to the
+-- same object. Percent-encoded keys intentionally fail closed until migrated.
+create or replace function public.library_storage_path(p_ref text)
+returns text language sql immutable strict
+set search_path = pg_catalog
+as $$
+  select case
+    when p_ref ~* '^https?://' then
+      case when p_ref ~* '^https?://[^/]+/storage/v1/object/(public|sign|authenticated)/library-content/'
+        then nullif(split_part(regexp_replace(p_ref, '^https?://[^/]+/storage/v1/object/(public|sign|authenticated)/library-content/', '', 'i'), '?', 1),'')
+        else null end
+    when p_ref !~ '^[[:space:]]*$' then ltrim(p_ref, '/')
+    else null
+  end
+$$;
 create policy "Library objects read by entitlement" on storage.objects for select using (
   bucket_id='library-content' and (
     public.current_user_role() in ('admin','employee_marketing')
     or exists (select 1 from public.library_items l
-      where (l.file_url=storage.objects.name or l.content_url=storage.objects.name)
+      where (public.library_storage_path(l.file_url)=storage.objects.name or public.library_storage_path(l.content_url)=storage.objects.name)
         and (l.is_free or exists (
           select 1 from public.enrollments e join public.students s on s.id=e.student_id
           where e.course_id=l.course_id and e.status='active'
