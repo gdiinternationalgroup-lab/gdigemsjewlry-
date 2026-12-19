@@ -10,8 +10,10 @@ Derived from `packages/auth/src/roles.ts`; a check means UI module role mapping,
 |---|---|---|---|---|---|
 | Master OS dashboard | ✓ | ✓ | ✓ | ✓ | — |
 | Academy | ✓ | ✓ | ✓ | — | — |
-| Attendance, students, online classes | ✓ | ✓ | — | — | — |
-| Library, feedback | ✓ | — | — | ✓ | — |
+| Students | ✓ | ✓ | — | — | — |
+| Attendance, online classes | — | — | — | — | — |
+| Library | ✓ | — | — | ✓ | — |
+| Feedback | — | — | — | — | — |
 | Employees | ✓ | — | ✓ | — | — |
 
 No distinct owner/superadmin, executive, manager, academic-admin, lecturer, finance-only or employee-self roles exist. Teacher is not evidence of a complete lecturer authorization model; HR and finance are combined. Future separation needs an approved data-level permission design and migrations, not silent role mapping. No account or default credentials are created.
@@ -21,7 +23,7 @@ No distinct owner/superadmin, executive, manager, academic-admin, lecturer, fina
 | Area | Source / observed status | Activation blockers |
 |---|---|---|
 | Master OS dashboard | Routes and role gate exist | Synthetic connected browser login, MFA and dashboard passed; live data and deployed build unverified |
-| Employees | Employees table and UI path | Connected browser directory read and candidate role RPC tested synthetically; role-management UI remains disabled; HR and finance conflated |
+| Employees | Employees table and UI path | Connected browser directory read; direct role changes and role-management UI disabled in the Core 01 candidate; HR and finance conflated |
 | Courses and admissions | Course/student/enrollment tables and UI | Synthetic browser course creation and student approval/rejection and direct enrollment RPC passed; hosted baseline remains uncorrected |
 | Academy | Profile, enrollment, attendance, voucher and QR references | Attendance RPC absent on hosted catalog; QR function and scanner incompatible; other Academy workflows remain unverified |
 | Library / classes | Metadata, online classes, storage | Baseline buckets public and library course column missing on hosted catalog; candidate signed-download authorization tested for selected reference forms only |
