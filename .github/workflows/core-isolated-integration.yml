@@ -97,6 +97,7 @@ jobs:
             if [ "$code" = 200 ]; then break; fi
             sleep 2
           done
+          echo "::notice title=Local QR readiness status::${code:-unavailable}"
           node tests/integration/core-local.mjs
       - name: Rehearse isolated synthetic database backup and restore
         if: ${{ !cancelled() && steps.local_stack.outcome == 'success' }}
