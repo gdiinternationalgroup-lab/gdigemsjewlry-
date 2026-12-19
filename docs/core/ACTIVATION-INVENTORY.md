@@ -21,7 +21,7 @@ No distinct owner/superadmin, executive, manager, academic-admin, lecturer, fina
 | Area | Source / observed status | Activation blockers |
 |---|---|---|
 | Master OS dashboard | Routes and role gate exist | Real data/role/MFA and deployed build unverified |
-| Employees | Employees table and UI path | No employee-self RLS; HR and finance conflated; boundary and workflows require real tests |
+| Employees | Employees table and UI path | Employee self-read policy exists; self-management not established; HR and finance conflated; boundary and workflows require real tests |
 | Courses and admissions | Course/student/enrollment tables and UI | Self-active enrollment baseline; applicant/admissions workflow not certified; required RPC missing on hosted catalog |
 | Academy | Profile, enrollment, attendance, voucher and QR references | Attendance RPC absent on hosted catalog; QR deployed function returned 503; real login and integrations unverified |
 | Library / classes | Metadata, online classes, storage | Unentitled reads and public buckets in baseline; library course column missing on hosted catalog; secure URL lifecycle not integrated |

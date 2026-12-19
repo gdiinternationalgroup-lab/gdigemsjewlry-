@@ -24,6 +24,7 @@ jobs:
           version: 2.75.0
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Create disposable local-only Supabase project
+        id: local_stack
         shell: bash
         run: |
           set -euo pipefail
@@ -66,6 +67,7 @@ jobs:
           set +a
           node tests/integration/core-local.mjs
       - name: Rehearse isolated synthetic database backup and restore
+        if: ${{ !cancelled() && steps.local_stack.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -92,7 +94,8 @@ jobs:
           key=ci-public-placeholder-not-a-secret
           sha=$(printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_ANON_KEY=%s' "$url" "$key" | sha256sum | cut -d' ' -f1)
           docker build -f deploy/backend-staging/Dockerfile -t gdi-core-synthetic:${GITHUB_SHA} --build-arg NEXT_PUBLIC_SUPABASE_URL="$url" --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="$key" --build-arg GDI_STAGING_CONFIG_SHA="$sha" .
-          docker image inspect gdi-core-synthetic:${GITHUB_SHA} --format 'Image ID: {{.Id}}; label: {{index .Config.Labels "org.gdi.kind"}}'
+          image_id=$(docker image inspect gdi-core-synthetic:${GITHUB_SHA} --format '{{.Id}}')
+          echo "::notice title=Isolated image ID::${image_id}"
       - name: Start, check and restart candidate
         shell: bash
         run: |

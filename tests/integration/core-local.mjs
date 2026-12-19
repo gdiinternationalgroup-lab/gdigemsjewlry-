@@ -61,6 +61,8 @@ try {
   console.log('PASS synthetic local Auth, verified MFA, direct RLS, enrollment, classes and private QR storage.');
 } catch (error) {
   // Do not print sessions, JWTs, passwords or request/response bodies.
-  console.error('FAIL isolated integration:', error instanceof Error ? error.message : 'unexpected error');
+  const message = error instanceof Error ? error.message : 'unexpected error';
+  const safe = /^[A-Za-z0-9 _.:=-]{1,180}$/.test(message) ? message : 'Unexpected integration failure; details withheld';
+  console.error(`::error title=Isolated integration failure::${safe}`);
   process.exitCode = 1;
 }
