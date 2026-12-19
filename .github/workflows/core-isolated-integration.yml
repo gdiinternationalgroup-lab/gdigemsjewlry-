@@ -107,7 +107,7 @@ jobs:
           set -euo pipefail
           db=supabase_db_gdi-synthetic-ci
           result=$(docker exec "$db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -At <<'SQL'
-          select count(*) from (
+          select coalesce(string_agg(rolname || ':' || oid::regclass::text || ':' || privilege, ', ' order by rolname,oid::regclass::text,privilege), '') from (
             select r.rolname, c.oid, privilege
             from pg_roles r
             cross join pg_class c join pg_namespace n on n.oid=c.relnamespace
@@ -129,7 +129,7 @@ jobs:
           ) violations;
           SQL
           )
-          test "$result" = 0 || { echo '::error::Unexpected effective privilege on a disabled feature'; exit 1; }
+          test -z "$result" || { echo "::error::Unexpected effective privilege: $result"; exit 1; }
           echo 'PASS effective ordinary-role table and profile column privileges.'
       - name: Build independent synthetic recovery fixture
         shell: bash
