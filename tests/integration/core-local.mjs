@@ -120,10 +120,11 @@ try {
   const restored = ok(await service.storage.from('gdi-restore-probe').download('restored.txt'), 'read restored object');
   assert.deepEqual(Buffer.from(await restored.arrayBuffer()), bytes);
   stage = 'disabled QR edge function';
-  const invoked=await admin.functions.invoke('generate-student-qr',{body:{student_id:studentRow.id}});
-  assert.ok(invoked.error,'QR issuance must remain unavailable');
-  if (invoked.error.context?.status !== 503) throw new Error(`QR function status=${invoked.error.context?.status || 0}`);
-  assert.equal((await invoked.error.context.json()).error,'QR issuance is unavailable.');
+  const session=ok(await admin.auth.getSession(),'admin session').session;
+  assert.ok(session?.access_token);
+  const qrResponse=await fetch(`${url}/functions/v1/generate-student-qr`,{method:'POST',headers:{apikey:anon,Authorization:`Bearer ${session.access_token}`,'Content-Type':'application/json'},body:JSON.stringify({student_id:studentRow.id})});
+  if (qrResponse.status !== 503) throw new Error(`QR function status=${qrResponse.status}`);
+  assert.equal((await qrResponse.json()).error,'QR issuance is unavailable.');
   stage = 'role management authorization';
   assert.ok((await student.rpc('admin_set_profile_role',{p_profile_id:users[1].user.id,p_new_role:'admin'})).error, 'student role management denied');
   assert.ok((await admin.rpc('admin_set_profile_role',{p_profile_id:users[0].user.id,p_new_role:'teacher'})).error, 'self role change denied');
