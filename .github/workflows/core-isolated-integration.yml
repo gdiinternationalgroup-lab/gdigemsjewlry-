@@ -31,6 +31,7 @@ jobs:
           mkdir -p "$tmp/supabase/migrations"
           cp supabase/migrations/*.sql "$tmp/supabase/migrations/"
           cp supabase/drafts/20261219_core_security_candidate.sql "$tmp/supabase/migrations/20261219000000_core_candidate.sql"
+          cp supabase/drafts/20261219_core_maintenance_privileges.sql "$tmp/supabase/migrations/20261219000100_core_maintenance.sql"
           mkdir -p "$tmp/supabase/functions/generate-student-qr"
           cp supabase/functions/generate-student-qr/index.ts "$tmp/supabase/functions/generate-student-qr/"
           cat > "$tmp/supabase/config.toml" <<'CONFIG'
@@ -81,6 +82,7 @@ jobs:
           source "$RUNNER_TEMP/gdi-local.env"
           set +a
           node tests/integration/master-connected.mjs
+          GDI_SYNTHETIC_TARGET=local-ci node tests/integration/master-hosted-synthetic.mjs
       - name: Exercise Auth MFA, direct RLS and storage
         id: core_api
         shell: bash
@@ -101,6 +103,7 @@ jobs:
           done
           echo "::notice title=Local QR readiness status::${code:-unavailable}"
           node tests/integration/core-local.mjs
+          GDI_SYNTHETIC_TARGET=local-ci node tests/integration/core-hosted-synthetic.mjs
       - name: Verify effective privileges for disabled features
         shell: bash
         run: |
@@ -120,6 +123,12 @@ jobs:
             from pg_roles r cross join pg_class c join pg_namespace n on n.oid=c.relnamespace
             cross join unnest(array['INSERT','DELETE']) privilege
             where r.rolname in ('anon','authenticated') and n.nspname='public' and c.relname='profiles'
+              and has_table_privilege(r.oid,c.oid,privilege)
+            union all
+            select r.rolname,c.oid,privilege
+            from pg_roles r cross join pg_class c join pg_namespace n on n.oid=c.relnamespace
+            cross join unnest(array['TRUNCATE','REFERENCES','TRIGGER','MAINTAIN']) privilege
+            where r.rolname in ('anon','authenticated') and n.nspname='public' and c.relkind in ('r','p')
               and has_table_privilege(r.oid,c.oid,privilege)
             union all
             select r.rolname,c.oid,'COLUMN INSERT'
@@ -146,6 +155,7 @@ jobs:
           mkdir -p "$tmp/supabase/migrations"
           cp supabase/migrations/*.sql "$tmp/supabase/migrations/"
           cp supabase/drafts/20261219_core_security_candidate.sql "$tmp/supabase/migrations/20261219000000_core_candidate.sql"
+          cp supabase/drafts/20261219_core_maintenance_privileges.sql "$tmp/supabase/migrations/20261219000100_core_maintenance.sql"
           cat > "$tmp/supabase/config.toml" <<'CONFIG'
           project_id = "gdi-recovery-ci"
           [api]

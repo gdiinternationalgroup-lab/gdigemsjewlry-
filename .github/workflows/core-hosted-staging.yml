@@ -1,0 +1,57 @@
+name: GDI synthetic hosted staging acceptance
+# No hosted action runs until the owner pins the PR head in the repository
+# variable and configures the protected environment and staging-only keys.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  hosted-synthetic:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'arena/1e99fc5d-gdigemsjewlry' &&
+      vars.GDI_STAGING_APPROVED_SHA != '' &&
+      github.event.pull_request.head.sha == vars.GDI_STAGING_APPROVED_SHA
+    environment: gdi-synthetic-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: gdi-synthetic-hosted
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build isolated application with staging public configuration
+        env:
+          ANON_KEY: ${{ secrets.GDI_STAGING_ANON_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$ANON_KEY" || { echo '::error::Missing staging public key'; exit 1; }
+          url=https://qxzraecsywjqefjzsmca.supabase.co
+          sha=$(printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_ANON_KEY=%s' "$url" "$ANON_KEY" | sha256sum | cut -d' ' -f1)
+          docker build -f deploy/backend-staging/Dockerfile -t gdi-staging-synthetic-ci --build-arg NEXT_PUBLIC_SUPABASE_URL="$url" --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY" --build-arg GDI_STAGING_CONFIG_SHA="$sha" .
+          docker run -d --name gdi-staging-synthetic-ci -p 127.0.0.1:13247:3001 --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --tmpfs /app/apps/master-os/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000 --cap-drop ALL --security-opt no-new-privileges gdi-staging-synthetic-ci >/dev/null
+          for attempt in {1..60}; do if curl -fsS http://127.0.0.1:13247/api/health/live >/dev/null; then break; fi; sleep 2; done
+          curl -fsS http://127.0.0.1:13247/api/health/live >/dev/null
+      - name: Test synthetic hosted browser, Auth, RLS and Storage
+        env:
+          GDI_SYNTHETIC_TARGET: gdi-staging
+          API_URL: https://qxzraecsywjqefjzsmca.supabase.co
+          ANON_KEY: ${{ secrets.GDI_STAGING_ANON_KEY }}
+          SERVICE_ROLE_KEY: ${{ secrets.GDI_STAGING_SERVICE_ROLE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$ANON_KEY" && test -n "$SERVICE_ROLE_KEY" || { echo '::error::Missing staging-only credentials'; exit 1; }
+          node tests/integration/master-hosted-synthetic.mjs
+          node tests/integration/core-hosted-synthetic.mjs
