@@ -32,6 +32,7 @@ jobs:
           cp supabase/migrations/*.sql "$tmp/supabase/migrations/"
           cp supabase/drafts/20261219_core_security_candidate.sql "$tmp/supabase/migrations/20261219000000_core_candidate.sql"
           cp supabase/drafts/20261219_core_maintenance_privileges.sql "$tmp/supabase/migrations/20261219000100_core_maintenance.sql"
+          cp supabase/drafts/20261219_core_staging_observed_grants.sql "$tmp/supabase/migrations/20261219000200_core_staging_grants.sql"
           mkdir -p "$tmp/supabase/functions/generate-student-qr"
           cp supabase/functions/generate-student-qr/index.ts "$tmp/supabase/functions/generate-student-qr/"
           cat > "$tmp/supabase/config.toml" <<'CONFIG'
@@ -81,6 +82,7 @@ jobs:
           set -a
           source "$RUNNER_TEMP/gdi-local.env"
           set +a
+          node --test tests/integration/synthetic-cleanup.test.mjs
           node tests/integration/master-connected.mjs
           GDI_SYNTHETIC_TARGET=local-ci node tests/integration/master-hosted-synthetic.mjs
       - name: Exercise Auth MFA, direct RLS and storage
@@ -156,6 +158,7 @@ jobs:
           cp supabase/migrations/*.sql "$tmp/supabase/migrations/"
           cp supabase/drafts/20261219_core_security_candidate.sql "$tmp/supabase/migrations/20261219000000_core_candidate.sql"
           cp supabase/drafts/20261219_core_maintenance_privileges.sql "$tmp/supabase/migrations/20261219000100_core_maintenance.sql"
+          cp supabase/drafts/20261219_core_staging_observed_grants.sql "$tmp/supabase/migrations/20261219000200_core_staging_grants.sql"
           cat > "$tmp/supabase/config.toml" <<'CONFIG'
           project_id = "gdi-recovery-ci"
           [api]

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
+import { syntheticCleanup } from './synthetic-cleanup.mjs';
 const url = process.env.API_URL;
 const anon = process.env.ANON_KEY;
 const serviceKey = process.env.SERVICE_ROLE_KEY;
@@ -31,14 +32,17 @@ function totp(secret) {
   const hash = createHmac('sha1', key).update(counter).digest(); const offset = hash[hash.length - 1] & 15;
   return String((hash.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 }
+const runId = crypto.randomUUID();
+const cleanup = syntheticCleanup(service, runId);
 let stage = 'initialization';
 try {
   const password = `Synthetic-${crypto.randomUUID()}-A1!`;
   const users = [];
   stage = 'create users';
   for (const name of ['admin', 'student', 'other']) {
-    const email = `${name}-${crypto.randomUUID()}@example.invalid`;
-    const user = ok(await service.auth.admin.createUser({ email, password, email_confirm: true }), 'create synthetic user').user;
+    const email = `gdi-test-${runId}-${name}@example.invalid`;
+    const user = ok(await service.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { gdi_test_run: runId } }), 'create synthetic user').user;
+    cleanup.registerUser(user, email);
     users.push({ user, email });
   }
   stage = 'assign admin';
@@ -46,7 +50,7 @@ try {
   stage = 'sign in';
   for (const [client, user] of [[admin,users[0]],[student,users[1]],[other,users[2]]]) ok(await client.auth.signInWithPassword({email:user.email,password}), 'password sign in');
   stage = 'aal1 test';
-  const courseData = {title:'Synthetic hosted test course',category:'online',format:'test'};
+  const courseData = {title:`Synthetic hosted test course ${runId}`,category:'online',format:'test'};
   assert.ok((await admin.from('courses').insert(courseData)).error, 'AAL1 staff write denied');
   stage = 'enroll MFA';
   const factor = ok(await admin.auth.mfa.enroll({factorType:'totp'}), 'MFA enroll');
@@ -91,7 +95,7 @@ try {
   stage = 'read pending';
   assert.equal(ok(await student.from('enrollments').select('status').single(), 'own enrollment').status,'pending');
   stage = 'staff enrollment safe default';
-  const secondCourse=ok(await admin.from('courses').insert({title:'Synthetic safe-default course',category:'online',format:'test'}).select('id').single(),'create second course');
+  const secondCourse=ok(await admin.from('courses').insert({title:`Synthetic safe-default course ${runId}`,category:'online',format:'test'}).select('id').single(),'create second course');
   const defaultEnrollment=ok(await admin.from('enrollments').insert({student_id:studentRow.id,course_id:secondCourse.id}).select('status').single(),'staff enrollment');
   assert.equal(defaultEnrollment.status,'pending');
   stage = 'activate enrollment';
@@ -109,6 +113,7 @@ try {
   const path = `${studentRow.id}/synthetic.txt`;
   assert.ok((await admin.storage.from('student-qrs').upload(path, new Blob(['synthetic']), {contentType:'text/plain'})).error, 'admin QR upload denied');
   ok(await service.storage.from('student-qrs').upload(path, new Blob(['synthetic']), {contentType:'text/plain'}), 'service QR fixture');
+  cleanup.registerObject('student-qrs',path);
   stage = 'own QR';
   assert.ok((await student.storage.from('student-qrs').download(path)).error, 'student QR denied');
   stage = 'other QR';
@@ -116,15 +121,16 @@ try {
   stage = 'anonymous QR';
   assert.ok((await anonymous.storage.from('student-qrs').download(path)).error, 'anonymous QR denied');
   stage = 'library URL compatibility and authorization';
-  const libraryPath = `synthetic/${crypto.randomUUID()}/resource.txt`;
+  const libraryPath = `synthetic/${runId}/resource.txt`;
   assert.ok((await admin.storage.from('library-content').upload(libraryPath, new Blob(['synthetic library']), {contentType:'text/plain'})).error, 'direct staff library upload disabled');
   ok(await service.storage.from('library-content').upload(libraryPath, new Blob(['synthetic library']), {contentType:'text/plain'}), 'service-only synthetic library fixture');
+  cleanup.registerObject('library-content',libraryPath);
   assert.ok((await admin.storage.from('library-content').update(libraryPath, new Blob(['changed']), {contentType:'text/plain'})).error, 'direct staff library update disabled');
   // Storage delete may return success with no affected rows under RLS; verify bytes.
   await admin.storage.from('library-content').remove([libraryPath]);
   const afterDelete = ok(await service.storage.from('library-content').download(libraryPath), 'library remains after denied delete');
   assert.equal(await afterDelete.text(), 'synthetic library');
-  const item = ok(await admin.from('library_items').insert({title:'Synthetic library',type:'guide',is_free:false,course_id:course.id,file_url:libraryPath}).select('id').single(), 'create library metadata');
+  const item = ok(await admin.from('library_items').insert({title:`Synthetic library ${runId}`,type:'guide',is_free:false,course_id:course.id,file_url:libraryPath}).select('id').single(), 'create library metadata');
   const refs = [libraryPath, `${url}/storage/v1/object/public/library-content/${libraryPath}`, `${url}/storage/v1/object/sign/library-content/${libraryPath}?token=synthetic`];
   for (const ref of refs) {
     ok(await admin.from('library_items').update({file_url:ref}).eq('id',item.id), 'set library reference');
@@ -162,4 +168,7 @@ try {
   const safe = /^[A-Za-z0-9 _.:=()/-]{1,180}$/.test(firstLine) ? firstLine : 'details withheld';
   console.error(`::error title=Isolated integration failure::stage=${stage}; ${safe}`);
   process.exitCode = 1;
+}
+finally {
+  try { await cleanup.run(); } catch { console.error('::error::Exact synthetic fixture cleanup failed; manual review required'); process.exitCode=1; }
 }

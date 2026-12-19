@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHmac, randomUUID } from 'node:crypto';
 import { chromium } from 'playwright';
 import { createClient } from '@supabase/supabase-js';
+import { syntheticCleanup } from './synthetic-cleanup.mjs';
 const url = new URL(process.env.API_URL || 'http://invalid');
 const local = process.env.GDI_SYNTHETIC_TARGET === 'local-ci';
 if (local) assert.equal(url.origin, 'http://127.0.0.1:54321');
@@ -15,16 +16,22 @@ const studentClient=createClient(url.href, process.env.ANON_KEY,options);
 const base='http://127.0.0.1:13247';
 function ok(r,label){if(r.error)throw new Error(`${label}: ${r.error.code || r.error.status || 'failed'}`);return r.data;}
 function totp(secret){let bits='';for(const c of secret.replace(/=+$/,'').toUpperCase()){const n='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c);assert.ok(n>=0);bits+=n.toString(2).padStart(5,'0');}const key=Buffer.from((bits.match(/.{8}/g)||[]).map(b=>parseInt(b,2)));const counter=Buffer.alloc(8);counter.writeBigUInt64BE(BigInt(Math.floor(Date.now()/30000)));const hash=createHmac('sha1',key).update(counter).digest();const i=hash[19]&15;return String((hash.readUInt32BE(i)&0x7fffffff)%1000000).padStart(6,'0');}
+const runId = randomUUID();
+const cleanup = syntheticCleanup(service, runId);
 let stage='fixture creation'; let browser;
 try {
   const password=`Synthetic-${randomUUID()}-aA1!`;
-  const courseTitle=`Hosted Synthetic Course ${randomUUID()}`;
-  const staffEmail=`staff-${randomUUID()}@example.invalid`;
-  const studentEmail=`student-${randomUUID()}@example.invalid`;
-  const staff=ok(await service.auth.admin.createUser({email:staffEmail,password,email_confirm:true,user_metadata:{full_name:'Hosted Synthetic Admin'}}),'create admin').user;
-  const learner=ok(await service.auth.admin.createUser({email:studentEmail,password,email_confirm:true,user_metadata:{full_name:'Hosted Synthetic Learner'}}),'create student').user;
-  const employeeEmail=`employee-${randomUUID()}@example.invalid`;
-  const employee=ok(await service.auth.admin.createUser({email:employeeEmail,password,email_confirm:true,user_metadata:{full_name:'Hosted Synthetic Employee'}}),'create employee').user;
+  const courseTitle=`Hosted Synthetic Course ${runId}`;
+  const adminName=`Hosted Synthetic Admin ${runId}`, learnerName=`Hosted Synthetic Learner ${runId}`, employeeName=`Hosted Synthetic Employee ${runId}`;
+  const staffEmail=`gdi-test-${runId}-admin@example.invalid`;
+  const studentEmail=`gdi-test-${runId}-student@example.invalid`;
+  const staff=ok(await service.auth.admin.createUser({email:staffEmail,password,email_confirm:true,user_metadata:{full_name:adminName,gdi_test_run:runId}}),'create admin').user;
+  cleanup.registerUser(staff,staffEmail);
+  const learner=ok(await service.auth.admin.createUser({email:studentEmail,password,email_confirm:true,user_metadata:{full_name:learnerName,gdi_test_run:runId}}),'create student').user;
+  cleanup.registerUser(learner,studentEmail);
+  const employeeEmail=`gdi-test-${runId}-employee@example.invalid`;
+  const employee=ok(await service.auth.admin.createUser({email:employeeEmail,password,email_confirm:true,user_metadata:{full_name:employeeName,gdi_test_run:runId}}),'create employee').user;
+  cleanup.registerUser(employee,employeeEmail);
   ok(await service.from('profiles').update({role:'employee_hr_finance'}).eq('id',employee.id),'set employee role');
   ok(await service.from('employees').insert({profile_id:employee.id,department:'hr_finance',position:'Synthetic employee'}),'create employee record');
   ok(await service.from('profiles').update({role:'admin'}).eq('id',staff.id),'set admin');
@@ -59,8 +66,8 @@ try {
   stage='employee directory UI';
   await page.goto(`${base}/employees`);
   await page.getByText('Employee & Role Management').waitFor();
-  await page.getByText('Hosted Synthetic Admin').first().waitFor();
-  await page.getByText('Hosted Synthetic Employee').first().waitFor();
+  await page.getByText(adminName).first().waitFor();
+  await page.getByText(employeeName).first().waitFor();
   stage='course creation UI';
   await page.goto(`${base}/academy/courses`);
   await page.getByPlaceholder('Course Title').fill(courseTitle);
@@ -72,7 +79,7 @@ try {
   assert.equal(ok(await studentClient.from('enrollments').select('status').eq('course_id',course.id).single(),'read enrollment').status,'pending');
   stage='student approval UI';
   await page.goto(`${base}/academy/students`);
-  const row=page.getByRole('row').filter({hasText:'Hosted Synthetic Learner'});
+  const row=page.getByRole('row').filter({hasText:learnerName});
   await row.waitFor(); await row.getByRole('button',{name:'Approve',exact:true}).click();
   await row.getByText('active',{exact:true}).waitFor();
   const student=ok(await service.from('students').select('status').eq('profile_id',learner.id).single(),'verify approval');
@@ -87,4 +94,7 @@ try {
   await other.waitForURL(/\/unauthorized/);
   console.log('PASS connected browser login, MFA enrollment, dashboard, course creation, employee directory, student approval, enrollment API and nonstaff rejection.');
 } catch(e) { const first=e instanceof Error?e.message.split('\n')[0]:'failed'; const safe=/^[A-Za-z0-9 _.:=()/-]{1,180}$/.test(first)?first:'details withheld';console.error(`::error title=Connected application failure::stage=${stage}; ${safe}`);process.exitCode=1; }
-finally {if(browser)await browser.close();}
+finally {
+  if(browser)await browser.close();
+  try { await cleanup.run(); } catch { console.error('::error::Exact synthetic user cleanup failed; manual review required'); process.exitCode=1; }
+}
