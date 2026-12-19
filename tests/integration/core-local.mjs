@@ -60,6 +60,12 @@ try {
   assert.ok((await admin.from('online_classes').select('id')).error, 'online classes denied');
   assert.ok((await admin.from('attendance').insert({student_id:users[1].user.id})).error, 'attendance write denied');
   assert.ok((await student.from('attendance').select('id')).error, 'attendance read denied');
+  for (const table of ['jobs', 'feedback_posts']) {
+    for (const [label, principal] of [['anonymous', anonymous], ['student', student], ['verified admin', admin]]) {
+      assert.ok((await principal.from(table).select('id')).error, `${label} ${table} direct read denied`);
+      assert.ok((await principal.from(table).delete().neq('id', '00000000-0000-0000-0000-000000000000')).error, `${label} ${table} direct delete denied`);
+    }
+  }
   stage = 'read own student';
   const studentRow = ok(await student.from('students').select('id').eq('profile_id', users[1].user.id).single(), 'own student');
   stage = 'deny direct enrollment';
