@@ -101,7 +101,13 @@ try {
   assert.ok((await anonymous.storage.from('student-qrs').download(path)).error, 'anonymous QR denied');
   stage = 'library URL compatibility and authorization';
   const libraryPath = 'synthetic/resource.txt';
-  ok(await admin.storage.from('library-content').upload(libraryPath, new Blob(['synthetic library']), {contentType:'text/plain'}), 'upload library');
+  assert.ok((await admin.storage.from('library-content').upload(libraryPath, new Blob(['synthetic library']), {contentType:'text/plain'})).error, 'direct staff library upload disabled');
+  ok(await service.storage.from('library-content').upload(libraryPath, new Blob(['synthetic library']), {contentType:'text/plain'}), 'service-only synthetic library fixture');
+  assert.ok((await admin.storage.from('library-content').update(libraryPath, new Blob(['changed']), {contentType:'text/plain'})).error, 'direct staff library update disabled');
+  // Storage delete may return success with no affected rows under RLS; verify bytes.
+  await admin.storage.from('library-content').remove([libraryPath]);
+  const afterDelete = ok(await service.storage.from('library-content').download(libraryPath), 'library remains after denied delete');
+  assert.equal(await afterDelete.text(), 'synthetic library');
   const item = ok(await admin.from('library_items').insert({title:'Synthetic library',type:'guide',is_free:false,course_id:course.id,file_url:libraryPath}).select('id').single(), 'create library metadata');
   const refs = [libraryPath, `${url}/storage/v1/object/public/library-content/${libraryPath}`, `${url}/storage/v1/object/sign/library-content/${libraryPath}?token=synthetic`];
   for (const ref of refs) {

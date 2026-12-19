@@ -164,6 +164,18 @@ create policy "Core release blocks QR objects" on storage.objects
   as restrictive for all to anon, authenticated
   using (bucket_id <> 'student-qrs')
   with check (bucket_id <> 'student-qrs');
+-- The library upload flag is off in Core 01. Enforce this independently of
+-- the UI and additive legacy staff policies, while leaving reads intact.
+-- Service-role maintenance remains privileged and requires separate control.
+create policy "Core release blocks library inserts" on storage.objects
+  as restrictive for insert to anon, authenticated
+  with check (bucket_id <> 'library-content');
+create policy "Core release blocks library updates" on storage.objects
+  as restrictive for update to anon, authenticated
+  using (bucket_id <> 'library-content') with check (bucket_id <> 'library-content');
+create policy "Core release blocks library deletes" on storage.objects
+  as restrictive for delete to anon, authenticated
+  using (bucket_id <> 'library-content');
 -- Match raw keys and legacy Supabase public/signed/authenticated URLs to the
 -- same object. Percent-encoded keys intentionally fail closed until migrated.
 create or replace function public.library_storage_path(p_ref text)

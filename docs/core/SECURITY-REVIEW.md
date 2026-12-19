@@ -42,11 +42,10 @@ candidate RLS/grant changes, synthetic tests and private HTTPS template.
   staging installation; named-policy drops alone cannot rule out unknown grants
   or additive permissive policies. No hosted application schema is approved or
   applied on the strength of this pass.
-- **Remaining review:** library storage upload/delete grants for verified staff
-  remain in baseline despite the UI upload flag being off. Determine whether
-  direct staff upload is intended within limited authorized library scope before
-  approval; the flag alone is not a direct-API boundary. Service-role bypass and
-  privileged functions require separate assessment.
+- **Fixed in candidate; pending current-commit CI:** baseline library storage
+  grants allowed verified staff to write directly despite the upload flag being
+  off. Restrictive insert/update/delete policies now block ordinary clients;
+  service-role maintenance remains privileged and requires separate assessment.
 - **Recovery and deployment:** the isolated second-stack rehearsal restores
   selected synthetic tables and object bytes, not all Auth/platform state, keys,
   complete object inventory or a production-compatible backup. The private HTTPS
