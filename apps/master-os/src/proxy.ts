@@ -83,10 +83,12 @@ export async function proxy(request: NextRequest) {
       .eq("id", user.id)
       .maybeSingle();
     if (profileError) return SERVICE_UNAVAILABLE();
-    if (!profile || !STAFF_ROLES.includes(profile.role)) {
-      return NextResponse.rewrite(new URL("/unauthorized", request.url), { status: 403 });
-    }
-    if (!canAccessMasterOsRoute(pathname, profile.role)) {
+    if (!profile || !STAFF_ROLES.includes(profile.role) || !canAccessMasterOsRoute(pathname, profile.role)) {
+      // API requests must not be rewritten to a page, which can return 405
+      // instead of the actual authorization decision for POST/PUT requests.
+      if (isPathOrChild(pathname, "/api")) {
+        return NextResponse.json({ error: "Forbidden." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+      }
       return NextResponse.rewrite(new URL("/unauthorized", request.url), { status: 403 });
     }
 

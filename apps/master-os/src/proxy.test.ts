@@ -106,6 +106,11 @@ describe("Master OS proxy — synthetic mocked identity boundary", () => {
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe("https://staging.invalid/mfa?next=%2Fdashboard");
   });
+  it("returns a no-store 403 for disabled API requests", async () => {
+    const response = await proxy(request("/api/attendance/scan"));
+    expect(response.status).toBe(403);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+  });
   it("allows an AAL2 admin through an allowed route and denies an unknown route", async () => {
     expect((await proxy(request("/dashboard"))).status).toBe(200);
     expect((await proxy(request("/unknown"))).status).toBe(403);
