@@ -6,7 +6,7 @@ import {
   type Database,
   type UserRole,
 } from "@gdi/supabase";
-import { canAccessMasterOsRoute } from "@/lib/route-access";
+import { canAccessMasterOsRoute } from "./lib/route-access";
 
 const STAFF_ROLES: UserRole[] = [
   "admin",
@@ -21,18 +21,22 @@ const SERVICE_UNAVAILABLE = () =>
     { status: 503, headers: { "Cache-Control": "no-store" } },
   );
 
+function isPathOrChild(pathname: string, base: string): boolean {
+  return pathname === base || pathname.startsWith(`${base}/`);
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (
-    pathname.startsWith("/login") ||
+    isPathOrChild(pathname, "/login") ||
     pathname === "/forgot-password" ||
     pathname === "/update-password" ||
-    pathname.startsWith("/auth/callback") ||
-    pathname.startsWith("/mfa") ||
-    pathname.startsWith("/unauthorized") ||
-    pathname.startsWith("/api/health/live") ||
-    pathname.startsWith("/_next")
+    isPathOrChild(pathname, "/auth/callback") ||
+    isPathOrChild(pathname, "/mfa") ||
+    isPathOrChild(pathname, "/unauthorized") ||
+    pathname === "/api/health/live" ||
+    isPathOrChild(pathname, "/_next")
   ) {
     return NextResponse.next({ request });
   }
@@ -79,10 +83,12 @@ export async function proxy(request: NextRequest) {
       .eq("id", user.id)
       .maybeSingle();
     if (profileError) return SERVICE_UNAVAILABLE();
-    if (!profile || !STAFF_ROLES.includes(profile.role)) {
-      return NextResponse.rewrite(new URL("/unauthorized", request.url), { status: 403 });
-    }
-    if (!canAccessMasterOsRoute(pathname, profile.role)) {
+    if (!profile || !STAFF_ROLES.includes(profile.role) || !canAccessMasterOsRoute(pathname, profile.role)) {
+      // API requests must not be rewritten to a page, which can return 405
+      // instead of the actual authorization decision for POST/PUT requests.
+      if (isPathOrChild(pathname, "/api")) {
+        return NextResponse.json({ error: "Forbidden." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+      }
       return NextResponse.rewrite(new URL("/unauthorized", request.url), { status: 403 });
     }
 
