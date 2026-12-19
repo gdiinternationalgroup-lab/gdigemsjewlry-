@@ -39,10 +39,10 @@ try {
   stage='disabled staff routes';
   for (const path of ['/academy/attendance','/academy/online-classes','/academy/jobs','/feedback','/qr-attendance','/students/00000000-0000-4000-8000-000000000000']) {
     const response=await page.request.get(`${base}${path}`,{maxRedirects:0});
-    assert.equal(response.status(),403,`disabled route ${path}`);
+    if (response.status() !== 403) throw new Error(`${path} status=${response.status()}`);
   }
   const scan=await page.request.post(`${base}/api/attendance/scan`,{data:{qr_code:'synthetic'},maxRedirects:0});
-  assert.equal(scan.status(),403);
+  if (scan.status() !== 403) throw new Error(`scan status=${scan.status()}`);
   assert.equal(await page.getByRole('link',{name:'QR Scanner & Vouchers'}).count(),0);
   stage='employee directory UI';
   await page.goto(`${base}/employees`);

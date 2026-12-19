@@ -82,6 +82,7 @@ jobs:
           set +a
           node tests/integration/master-connected.mjs
       - name: Exercise Auth MFA, direct RLS and storage
+        id: core_api
         shell: bash
         run: |
           set -euo pipefail
@@ -110,7 +111,7 @@ jobs:
           test "$(docker exec "$db" psql -U postgres -d gdi_restore_probe -Atc 'select label from public.gdi_backup_probe where id=1')" = synthetic-only
           echo 'PASS synthetic table backup restored into separate disposable database (not a full recovery).'
       - name: Rehearse full synthetic database dump and restore
-        if: ${{ !cancelled() && steps.local_stack.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.local_stack.outcome == 'success' && steps.core_api.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail
