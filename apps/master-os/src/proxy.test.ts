@@ -59,12 +59,12 @@ describe("Master OS proxy — synthetic mocked identity boundary", () => {
     expect(response.headers.get("location")).toBe("https://staging.invalid/login?next=%2Fdashboard");
   });
   it("allows public login and liveness without a cookie", async () => {
-    for (const path of ["/login", "/api/health/live"]) {
+    for (const path of ["/login", "/api/health/live", "/favicon.ico", "/images/gdi-logo.png", "/images/gdi-crest.png"]) {
       expect((await proxy(request(path, false))).status).toBe(200);
     }
   });
   it("does not treat prefix lookalikes as public endpoints", async () => {
-    for (const path of ["/login-secret", "/mfa-private", "/unauthorized-data", "/api/health/live-extra", "/auth/callback-other"]) {
+    for (const path of ["/login-secret", "/mfa-private", "/unauthorized-data", "/api/health/live-extra", "/auth/callback-other", "/api/attendance/scan.png", "/images/gdi-logo.png/private"]) {
       const response = await proxy(request(path, false));
       expect(response.status, path).toBe(307);
       expect(response.headers.get("location")).toContain("/login?");

@@ -41,6 +41,10 @@ try {
     const response=await page.request.get(`${base}${path}`,{maxRedirects:0});
     if (response.status() !== 403) throw new Error(`${path} status=${response.status()}`);
   }
+  for (const path of ['/api/attendance/scan.png', '/academy/attendance/fake.svg']) {
+    const response=await page.request.get(`${base}${path}`,{maxRedirects:0});
+    if (response.status() !== 403) throw new Error(`extension route status=${response.status()}`);
+  }
   const scan=await page.request.post(`${base}/api/attendance/scan`,{data:{qr_code:'synthetic'},maxRedirects:0});
   if (scan.status() !== 403) throw new Error(`scan status=${scan.status()}`);
   assert.equal(await page.getByRole('link',{name:'QR Scanner & Vouchers'}).count(),0);

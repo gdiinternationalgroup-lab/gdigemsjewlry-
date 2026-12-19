@@ -36,6 +36,9 @@ export async function proxy(request: NextRequest) {
     isPathOrChild(pathname, "/mfa") ||
     isPathOrChild(pathname, "/unauthorized") ||
     pathname === "/api/health/live" ||
+    pathname === "/favicon.ico" ||
+    pathname === "/images/gdi-logo.png" ||
+    pathname === "/images/gdi-crest.png" ||
     isPathOrChild(pathname, "/_next")
   ) {
     return NextResponse.next({ request });
@@ -107,8 +110,8 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
+// Match every request: file extensions must not bypass authorization on a
+// route or API path. Only exact, intentionally public assets are exempt above.
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
+  matcher: ["/:path*"],
 };
