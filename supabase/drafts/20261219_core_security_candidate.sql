@@ -96,7 +96,12 @@ grant execute on function public.enroll_current_student(uuid) to authenticated;
 -- Core Release 01 does not expose unfinished attendance or online classes.
 -- Revocation applies independently of any permissive RLS policy. It affects
 -- ordinary clients only, not a privileged service-role bypass.
-revoke all on public.attendance, public.online_classes from anon, authenticated;
+revoke all on public.attendance, public.online_classes from public, anon, authenticated;
+-- TRUNCATE is not governed by RLS. These privileges are unnecessary to
+-- browser/API clients and must not be inherited from PUBLIC.
+revoke truncate, references, trigger on public.profiles, public.students,
+  public.courses, public.enrollments, public.library_items
+  from public, anon, authenticated;
 do $$
 declare f record;
 begin

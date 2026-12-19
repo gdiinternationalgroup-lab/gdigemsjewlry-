@@ -59,6 +59,7 @@ try {
   stage = 'disabled direct APIs';
   assert.ok((await admin.from('online_classes').select('id')).error, 'online classes denied');
   assert.ok((await admin.from('attendance').insert({student_id:users[1].user.id})).error, 'attendance write denied');
+  assert.ok((await student.from('attendance').select('id')).error, 'attendance read denied');
   stage = 'read own student';
   const studentRow = ok(await student.from('students').select('id').eq('profile_id', users[1].user.id).single(), 'own student');
   stage = 'deny direct enrollment';
