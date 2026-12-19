@@ -56,6 +56,10 @@ try {
   await row.getByText('active',{exact:true}).waitFor();
   const student=ok(await service.from('students').select('status').eq('profile_id',learner.id).single(),'verify approval');
   assert.equal(student.status,'active');
+  stage='student rejection UI';
+  await row.getByRole('button',{name:'Reject',exact:true}).click();
+  await row.getByText('rejected',{exact:true}).waitFor();
+  assert.equal(ok(await service.from('students').select('status').eq('profile_id',learner.id).single(),'verify rejection').status,'rejected');
   stage='student denied staff UI';
   const other=await browser.newPage(); await other.goto(`${base}/login`);
   await other.locator('input[type=email]').fill(studentEmail); await other.locator('input[type=password]').fill(password); await other.getByRole('button',{name:'Sign In to Master OS'}).click();
