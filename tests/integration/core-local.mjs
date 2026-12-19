@@ -68,11 +68,15 @@ try {
   ok(await student.rpc('enroll_current_student',{p_course_id:course.id}), 'request enrollment');
   stage = 'read pending';
   assert.equal(ok(await student.from('enrollments').select('status').single(), 'own enrollment').status,'pending');
+  stage = 'staff enrollment safe default';
+  const secondCourse=ok(await admin.from('courses').insert({title:'Synthetic safe-default course',category:'online',format:'test'}).select('id').single(),'create second course');
+  const defaultEnrollment=ok(await admin.from('enrollments').insert({student_id:studentRow.id,course_id:secondCourse.id}).select('status').single(),'staff enrollment');
+  assert.equal(defaultEnrollment.status,'pending');
   stage = 'activate enrollment';
   const updated = ok(await admin.from('enrollments').update({status:'active'}).eq('student_id',studentRow.id).eq('course_id',course.id).select('status'), 'activate synthetic enrollment');
   if (updated.length !== 1 || updated[0].status !== 'active') throw new Error(`admin activation rows=${updated.length}`);
   stage = 'verify active enrollment';
-  const active = ok(await student.from('enrollments').select('status').single(), 'read active enrollment');
+  const active = ok(await student.from('enrollments').select('status').eq('course_id',course.id).single(), 'read active enrollment');
   if (active.status !== 'active') throw new Error(`student enrollment status=${active.status}`);
   stage = 'approve synthetic student';
   const approved = ok(await admin.from('students').update({status:'active'}).eq('id',studentRow.id).select('status'), 'approve student');

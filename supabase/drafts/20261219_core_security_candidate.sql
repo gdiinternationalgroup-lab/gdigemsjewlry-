@@ -64,6 +64,8 @@ create policy "Profiles read scoped"
 
 -- Self-service enrollment is not a direct table write. The gated RPC records
 -- interest as pending and cannot choose a student or set enrollment status.
+-- Default pending also prevents omitted status on a staff-created row becoming active.
+alter table public.enrollments alter column status set default 'pending';
 drop policy if exists "Students can enroll themselves" on public.enrollments;
 create or replace function public.enroll_current_student(p_course_id uuid)
 returns uuid language plpgsql security definer
