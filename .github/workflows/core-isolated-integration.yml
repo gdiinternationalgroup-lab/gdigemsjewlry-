@@ -1,6 +1,5 @@
 name: GDI Core isolated integration rehearsal
-# Manual only. Public-repository hosted compute is free; recheck visibility and
-# billing before dispatch. No project secrets, hosted Supabase or production data.
+# Branch-scoped PR checks. Disposable local Supabase; no hosted project or secrets.
 on:
   pull_request:
     branches: [main]
@@ -58,6 +57,28 @@ jobs:
           # Environment output contains ephemeral local credentials; never echo it.
           supabase status -o env > "$RUNNER_TEMP/gdi-local.env"
           chmod 600 "$RUNNER_TEMP/gdi-local.env"
+      - name: Build and run Master OS connected to local Supabase
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a
+          source "$RUNNER_TEMP/gdi-local.env"
+          set +a
+          echo "::add-mask::$ANON_KEY"
+          echo "::add-mask::$SERVICE_ROLE_KEY"
+          url=http://127.0.0.1:54321
+          sha=$(printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_ANON_KEY=%s' "$url" "$ANON_KEY" | sha256sum | cut -d' ' -f1)
+          docker build -f deploy/backend-staging/Dockerfile -t gdi-connected-ci --build-arg NEXT_PUBLIC_SUPABASE_URL="$url" --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY" --build-arg GDI_STAGING_CONFIG_SHA="$sha" .
+          docker run -d --name gdi-connected-ci --network host -e PORT=13247 --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --tmpfs /app/apps/master-os/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000 --cap-drop ALL --security-opt no-new-privileges gdi-connected-ci
+          for attempt in {1..60}; do if curl -fsS http://127.0.0.1:13247/api/health/live >/dev/null; then break; fi; sleep 2; done
+      - name: Connected browser application flows
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a
+          source "$RUNNER_TEMP/gdi-local.env"
+          set +a
+          node tests/integration/master-connected.mjs
       - name: Exercise Auth MFA, direct RLS and storage
         shell: bash
         run: |
