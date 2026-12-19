@@ -271,3 +271,35 @@ jobs:
           for attempt in {1..60}; do if curl -fsS http://127.0.0.1:13247/api/health/live >/dev/null; then break; fi; sleep 2; done
           bash deploy/backend-staging/check.sh 13247
           echo 'PASS isolated image start, health and same-container restart; not an application/data recovery.'
+
+  private-https-rehearsal:
+    if: github.head_ref == 'arena/1e99fc5d-gdigemsjewlry'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check private HTTPS client authentication and routing
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$RUNNER_TEMP/gdi-tls"
+          mkdir -m 700 "$tmp"
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout "$tmp/ca.key" -out "$tmp/client-ca.crt" -days 1 -subj '/CN=synthetic-client-ca' >/dev/null 2>&1
+          openssl req -new -newkey rsa:2048 -nodes -keyout "$tmp/client.key" -out "$tmp/client.csr" -subj '/CN=synthetic-client' >/dev/null 2>&1
+          openssl x509 -req -in "$tmp/client.csr" -CA "$tmp/client-ca.crt" -CAkey "$tmp/ca.key" -CAcreateserial -out "$tmp/client.crt" -days 1 >/dev/null 2>&1
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout "$tmp/server.key" -out "$tmp/server.crt" -days 1 -subj '/CN=gdi-staging.ceyteq.online' -addext 'subjectAltName=DNS:gdi-staging.ceyteq.online' >/dev/null 2>&1
+          chmod 644 "$tmp/server.crt" "$tmp/server.key" "$tmp/client-ca.crt"
+          docker network create gdi-private-ci >/dev/null
+          docker run -d --name gdi-dummy-ci --network gdi-private-ci --network-alias master-os node:22.22.3-bookworm-slim node -e "require('http').createServer((q,r)=>r.end('synthetic-private-backend')).listen(3001,'0.0.0.0')" >/dev/null
+          docker run -d --name gdi-https-ci --network gdi-private-ci -p 127.0.0.1:18443:8443 -v "$PWD/deploy/private-https/Caddyfile:/etc/caddy/Caddyfile:ro" -v "$tmp:/run/gdi-tls:ro" caddy:2.10.2 >/dev/null
+          for i in {1..30}; do
+            if curl --noproxy '*' -fsS --resolve gdi-staging.ceyteq.online:18443:127.0.0.1 --cacert "$tmp/server.crt" --cert "$tmp/client.crt" --key "$tmp/client.key" https://gdi-staging.ceyteq.online:18443/ > "$tmp/out" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          test "$(cat "$tmp/out")" = synthetic-private-backend
+          if curl --noproxy '*' -fsS --resolve gdi-staging.ceyteq.online:18443:127.0.0.1 --cacert "$tmp/server.crt" https://gdi-staging.ceyteq.online:18443/ >/dev/null 2>&1; then
+            echo '::error::TLS client without a certificate was unexpectedly accepted'; exit 1
+          fi
+          echo 'PASS verified client certificate required and synthetic upstream reached.'

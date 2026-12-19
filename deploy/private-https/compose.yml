@@ -1,0 +1,31 @@
+# Unapproved template: invoke only after review and owner authorization.
+# Images must be immutable, independently verified digests; certificates are
+# provided by the owner outside the repository. No shared proxy is modified.
+services:
+  master-os:
+    image: ${GDI_MASTER_IMAGE:?Set verified Master OS image digest}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+      - /app/apps/master-os/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000
+    networks: [gdi_private]
+  https:
+    image: ${GDI_HTTPS_IMAGE:?Set verified Caddy image digest}
+    ports:
+      - "127.0.0.1:${GDI_HTTPS_LOOPBACK_PORT:?Choose an owner-verified unused loopback port}:8443"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+      - /data:rw,noexec,nosuid,size=16m
+      - /config:rw,noexec,nosuid,size=16m
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${GDI_TLS_DIR:?Set protected certificate directory}:/run/gdi-tls:ro
+    networks: [gdi_private]
+networks:
+  gdi_private:
+    internal: false # The app needs outbound access to isolated hosted Supabase.
