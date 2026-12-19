@@ -52,6 +52,15 @@ revoke all on function public.admin_set_profile_role(uuid,public.user_role) from
 -- Role management is out of Core Release 01, including direct RPC access.
 revoke execute on function public.admin_set_profile_role(uuid,public.user_role) from authenticated;
 
+-- No interactive profile lifecycle or role management in Core 01. Revoking
+-- privileges prevents permissive FOR ALL policies from authorizing these paths;
+-- signup provisioning remains a privileged trigger and service administration
+-- remains outside the browser/API trust boundary.
+revoke insert, delete on public.profiles from public, anon, authenticated;
+-- The Service Hub is outside Core 01, including direct PostgREST access.
+revoke all on public.service_requests, public.events, public.event_bookings
+  from public, anon, authenticated;
+
 -- Profile reads are limited to each principal's operational scope.
 drop policy if exists "Profiles read own or staff" on public.profiles;
 create policy "Profiles read scoped"

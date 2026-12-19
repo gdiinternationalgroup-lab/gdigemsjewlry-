@@ -66,6 +66,20 @@ try {
       assert.ok((await principal.from(table).delete().neq('id', '00000000-0000-0000-0000-000000000000')).error, `${label} ${table} direct delete denied`);
     }
   }
+  stage = 'disabled profile lifecycle and Service Hub direct APIs';
+  for (const [label, principal] of [['anonymous', anonymous], ['student', student], ['verified admin', admin]]) {
+    for (const [operation, result] of [
+      ['profile insert', await principal.from('profiles').insert({id: users[2].user.id, role:'admin'})],
+      ['profile delete', await principal.from('profiles').delete().eq('id', users[2].user.id)],
+    ]) assert.equal(result.error?.code, '42501', `${label} ${operation} denied by privilege`);
+    for (const table of ['service_requests', 'events', 'event_bookings']) {
+      const read = await principal.from(table).select('id');
+      const remove = await principal.from(table).delete().neq('id','00000000-0000-0000-0000-000000000000');
+      assert.equal(read.error?.code, '42501', `${label} ${table} direct read denied by privilege`);
+      assert.equal(remove.error?.code, '42501', `${label} ${table} direct delete denied by privilege`);
+    }
+  }
+  assert.equal(ok(await service.from('profiles').select('role').eq('id',users[2].user.id).single(), 'profile unchanged').role, 'student');
   stage = 'read own student';
   const studentRow = ok(await student.from('students').select('id').eq('profile_id', users[1].user.id).single(), 'own student');
   stage = 'deny direct enrollment';
