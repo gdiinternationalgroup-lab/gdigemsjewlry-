@@ -102,9 +102,15 @@ try {
   const refs = [libraryPath, `${url}/storage/v1/object/public/library-content/${libraryPath}`, `${url}/storage/v1/object/sign/library-content/${libraryPath}?token=synthetic`];
   for (const ref of refs) {
     ok(await admin.from('library_items').update({file_url:ref}).eq('id',item.id), 'set library reference');
-    ok(await student.storage.from('library-content').createSignedUrl(libraryPath,60), 'authorized signed library URL');
+    const signed=ok(await student.storage.from('library-content').createSignedUrl(libraryPath,60), 'authorized signed library URL');
+    const downloaded=await fetch(signed.signedUrl);
+    assert.equal(downloaded.status,200); assert.equal(await downloaded.text(),'synthetic library');
     assert.ok((await other.storage.from('library-content').createSignedUrl(libraryPath,60)).error, 'unrelated library signing denied');
   }
+  stage = 'signed library expiration';
+  const short=ok(await student.storage.from('library-content').createSignedUrl(libraryPath,1),'short signed library URL');
+  await new Promise(resolve=>setTimeout(resolve,4000));
+  assert.ok(!(await fetch(short.signedUrl)).ok,'expired signed URL denied');
   stage = 'synthetic object backup';
   const original = ok(await service.storage.from('student-qrs').download(path), 'backup synthetic object');
   const backupPath = join(tmpdir(), `gdi-object-${crypto.randomUUID()}`);
