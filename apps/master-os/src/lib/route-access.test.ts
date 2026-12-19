@@ -41,3 +41,32 @@ describe("Master OS route authorization", () => {
     expect(canAccessMasterOsRoute("/academy/library", "teacher")).toBe(false);
   });
 });
+
+describe("Master OS route role matrix", () => {
+  const staff = ["admin", "teacher", "employee_hr_finance", "employee_marketing"] as const;
+  const nonStaff = ["student", "client", "customer"] as const;
+  const cases = [
+    ["/dashboard", ["admin", "teacher", "employee_hr_finance", "employee_marketing"]],
+    ["/academy/students", ["admin", "teacher"]],
+    ["/academy/courses", ["admin", "teacher", "employee_hr_finance"]],
+    ["/academy/attendance", ["admin", "teacher"]],
+    ["/academy/online-classes", ["admin", "teacher"]],
+    ["/academy/library", ["admin", "employee_marketing"]],
+    ["/employees", ["admin", "employee_hr_finance"]],
+    ["/feedback", ["admin", "employee_marketing"]],
+  ] as const;
+
+  it.each(cases)("applies the intended allowlist for %s", (route, allowed) => {
+    for (const role of [...staff, ...nonStaff]) {
+      expect(canAccessMasterOsRoute(route, role), `${route}: ${role}`).toBe(
+        (allowed as readonly string[]).includes(role),
+      );
+    }
+  });
+
+  it.each(["/dashboard-evil", "/employees-old", "/academyX", "/missing"]) (
+    "fails closed for unknown path %s", (route) => {
+      for (const role of staff) expect(canAccessMasterOsRoute(route, role)).toBe(false);
+    },
+  );
+});

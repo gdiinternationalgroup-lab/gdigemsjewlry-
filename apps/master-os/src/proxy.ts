@@ -6,7 +6,7 @@ import {
   type Database,
   type UserRole,
 } from "@gdi/supabase";
-import { canAccessMasterOsRoute } from "@/lib/route-access";
+import { canAccessMasterOsRoute } from "./lib/route-access";
 
 const STAFF_ROLES: UserRole[] = [
   "admin",
@@ -21,18 +21,22 @@ const SERVICE_UNAVAILABLE = () =>
     { status: 503, headers: { "Cache-Control": "no-store" } },
   );
 
+function isPathOrChild(pathname: string, base: string): boolean {
+  return pathname === base || pathname.startsWith(`${base}/`);
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (
-    pathname.startsWith("/login") ||
+    isPathOrChild(pathname, "/login") ||
     pathname === "/forgot-password" ||
     pathname === "/update-password" ||
-    pathname.startsWith("/auth/callback") ||
-    pathname.startsWith("/mfa") ||
-    pathname.startsWith("/unauthorized") ||
-    pathname.startsWith("/api/health/live") ||
-    pathname.startsWith("/_next")
+    isPathOrChild(pathname, "/auth/callback") ||
+    isPathOrChild(pathname, "/mfa") ||
+    isPathOrChild(pathname, "/unauthorized") ||
+    pathname === "/api/health/live" ||
+    isPathOrChild(pathname, "/_next")
   ) {
     return NextResponse.next({ request });
   }

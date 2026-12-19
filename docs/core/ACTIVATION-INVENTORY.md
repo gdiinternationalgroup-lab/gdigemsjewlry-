@@ -1,0 +1,38 @@
+# GDI Core activation inventory and permission baseline
+
+Status: engineering draft, 2026-12-19. This describes checked-in source and the earlier read-only hosted catalog inspection, not proven live user journeys. No production role is assigned by this document. Database policies are independently authoritative: hiding a UI module is not authorization.
+
+## Current UI role matrix
+
+Derived from `packages/auth/src/roles.ts`; a check means UI module role mapping, **not** end-to-end validation or a grant of all underlying data. Staff access also needs the application's MFA gate. The database baseline does not enforce MFA for staff until a reviewed fix is deployed.
+
+| Module | admin | teacher | HR/finance | marketing | student / client / customer |
+|---|---|---|---|---|---|
+| Master OS dashboard | ✓ | ✓ | ✓ | ✓ | — |
+| Academy | ✓ | ✓ | ✓ | — | — |
+| Attendance, students, online classes | ✓ | ✓ | — | — | — |
+| Library, feedback | ✓ | — | — | ✓ | — |
+| Employees | ✓ | — | ✓ | — | — |
+
+No distinct owner/superadmin, executive, manager, academic-admin, lecturer, finance-only or employee-self roles exist. Teacher is not evidence of a complete lecturer authorization model; HR and finance are combined. Future separation needs an approved data-level permission design and migrations, not silent role mapping. No account or default credentials are created.
+
+## Module and dependency inventory
+
+| Area | Source / observed status | Activation blockers |
+|---|---|---|
+| Master OS dashboard | Routes and role gate exist | Real data/role/MFA and deployed build unverified |
+| Employees | Employees table and UI path | No employee-self RLS; HR and finance conflated; boundary and workflows require real tests |
+| Courses and admissions | Course/student/enrollment tables and UI | Self-active enrollment baseline; applicant/admissions workflow not certified; required RPC missing on hosted catalog |
+| Academy | Profile, enrollment, attendance, voucher and QR references | Attendance RPC absent on hosted catalog; QR deployed function returned 503; real login and integrations unverified |
+| Library / classes | Metadata, online classes, storage | Unentitled reads and public buckets in baseline; library course column missing on hosted catalog; secure URL lifecycle not integrated |
+| Feedback / jobs | Tables and UI source | Production role/data workflows unverified |
+| Student mobile companion | No separate companion source located | Contract below is proposed only; no working mobile claim |
+| Service Hub | Informational coming-soon | No booking activation; remains informational |
+| Online Store | Informational coming-soon | Future separately provisioned production backend; server-to-server authorized integration only, no privileged browser key |
+
+## Review and release gates
+
+1. Reconcile the full hosted migration ledger and current catalog with both checked-in migration bodies; ledger versions and byte hashes differ. A matching name or an offline execution is not semantic equivalence.
+2. `supabase/drafts/20261219_core_security_candidate.sql` is **unreviewed and not deployable**. It is outside auto-applied migrations. It contains deliberate compatibility-breaking changes: MFA on staff DB rights, private buckets, pending enrollments and entitlement filtering. Verify every deployed policy, grants, dependent query, file-path convention, UI behavior, function signatures and rollback with independent reviewers. Missing/unanticipated permissive policies can override intended RLS. Staff scopes and free library semantics require owner approval. QR path requires student UUID as first path segment; existing upload code must be reconciled. Legacy/external URL shapes are not authorized by a storage key match. No URL signing or mobile implementation is provided.
+3. `offline-candidate-rehearsal.mjs` uses emulator auth/storage stubs, not a Supabase server. The manual workflow and real-Supabase test script are authored but have **not been run**; synthetic local Supabase differs from hosted configuration. Do not use a hosted project or production credentials. Recheck public visibility/billing before dispatch. Workflow does not use the repository seed and generates ephemeral credentials. Assess pinned tool and runner supply chain before enabling.
+4. Establish isolated real Auth MFA, positive/negative RLS and storage evidence, app flows, monitoring, and an independently built and tested image. Test verified backup and restore of database, objects, configuration and image. Only after all gates and owner approval prepare the install against port 13247 after rechecking. No production migration or deployment is authorized here.

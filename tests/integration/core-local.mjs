@@ -1,0 +1,66 @@
+// Disposable local Supabase ONLY. Never accept a remote URL or repo credentials.
+import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
+import { createClient } from '@supabase/supabase-js';
+const url = process.env.API_URL;
+const anon = process.env.ANON_KEY;
+const serviceKey = process.env.SERVICE_ROLE_KEY;
+const parsed = new URL(url || 'http://invalid');
+assert.equal(parsed.protocol, 'http:');
+assert.ok(['localhost', '127.0.0.1'].includes(parsed.hostname), 'Only disposable local Supabase is allowed');
+assert.equal(parsed.port, '54321');
+assert.ok(anon && serviceKey, 'Local keys required');
+const opts = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
+const service = createClient(url, serviceKey, opts);
+const admin = createClient(url, anon, opts);
+const student = createClient(url, anon, opts);
+const other = createClient(url, anon, opts);
+const anonymous = createClient(url, anon, opts);
+function ok(result, label) { if (result.error) throw new Error(`${label}: ${result.error.code || result.error.status || 'failed'}`); return result.data; }
+function totp(secret) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let bits = '';
+  for (const c of secret.replace(/=+$/, '').toUpperCase()) { const i = alphabet.indexOf(c); assert.ok(i >= 0); bits += i.toString(2).padStart(5, '0'); }
+  const key = Buffer.from((bits.match(/.{8}/g) || []).map(b => parseInt(b, 2)));
+  const counter = Buffer.alloc(8); counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+  const hash = createHmac('sha1', key).update(counter).digest(); const offset = hash[hash.length - 1] & 15;
+  return String((hash.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, '0');
+}
+try {
+  const password = `Synthetic-${crypto.randomUUID()}-A1!`;
+  const users = [];
+  for (const name of ['admin', 'student', 'other']) {
+    const email = `${name}-${crypto.randomUUID()}@example.invalid`;
+    const user = ok(await service.auth.admin.createUser({ email, password, email_confirm: true }), 'create synthetic user').user;
+    users.push({ user, email });
+  }
+  ok(await service.from('profiles').update({role:'admin'}).eq('id', users[0].user.id), 'assign synthetic admin');
+  for (const [client, user] of [[admin,users[0]],[student,users[1]],[other,users[2]]]) ok(await client.auth.signInWithPassword({email:user.email,password}), 'password sign in');
+  const courseData = {title:'Synthetic integration course',category:'online',format:'test'};
+  assert.ok((await admin.from('courses').insert(courseData)).error, 'AAL1 staff write denied');
+  const factor = ok(await admin.auth.mfa.enroll({factorType:'totp'}), 'MFA enroll');
+  const challenge = ok(await admin.auth.mfa.challenge({factorId:factor.id}), 'MFA challenge');
+  ok(await admin.auth.mfa.verify({factorId:factor.id,challengeId:challenge.id,code:totp(factor.totp.secret)}), 'MFA verify');
+  assert.equal(ok(await admin.auth.mfa.getAuthenticatorAssuranceLevel(), 'assurance').currentLevel, 'aal2');
+  const course = ok(await admin.from('courses').insert(courseData).select('id').single(), 'AAL2 course create');
+  ok(await admin.from('online_classes').insert({course_id:course.id,title:'Synthetic class',scheduled_at:new Date().toISOString()}), 'create class');
+  const studentRow = ok(await student.from('students').select('id').eq('profile_id', users[1].user.id).single(), 'own student');
+  assert.ok((await student.from('enrollments').insert({student_id:studentRow.id,course_id:course.id,status:'active'})).error, 'direct enrollment denied');
+  ok(await student.rpc('enroll_current_student',{p_course_id:course.id}), 'request enrollment');
+  assert.equal(ok(await student.from('enrollments').select('status').single(), 'own enrollment').status,'pending');
+  assert.equal(ok(await student.from('online_classes').select('id'), 'pending classes').length, 0);
+  assert.equal(ok(await other.from('online_classes').select('id'), 'unrelated classes').length, 0);
+  ok(await admin.from('enrollments').update({status:'active'}).eq('student_id',studentRow.id).eq('course_id',course.id), 'activate synthetic enrollment');
+  assert.equal(ok(await student.from('online_classes').select('id'), 'active classes').length, 1);
+  assert.ok((await student.from('profiles').update({role:'admin'}).eq('id',users[1].user.id)).error, 'self escalation denied');
+  const path = `${studentRow.id}/synthetic.txt`;
+  ok(await admin.storage.from('student-qrs').upload(path, new Blob(['synthetic']), {contentType:'text/plain'}), 'upload QR fixture');
+  ok(await student.storage.from('student-qrs').download(path), 'own QR');
+  assert.ok((await other.storage.from('student-qrs').download(path)).error, 'other student QR denied');
+  assert.ok((await anonymous.storage.from('student-qrs').download(path)).error, 'anonymous QR denied');
+  console.log('PASS synthetic local Auth, verified MFA, direct RLS, enrollment, classes and private QR storage.');
+} catch (error) {
+  // Do not print sessions, JWTs, passwords or request/response bodies.
+  console.error('FAIL isolated integration:', error instanceof Error ? error.message : 'unexpected error');
+  process.exitCode = 1;
+}

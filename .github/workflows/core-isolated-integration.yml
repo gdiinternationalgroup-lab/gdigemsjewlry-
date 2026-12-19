@@ -1,0 +1,106 @@
+name: GDI Core isolated integration rehearsal
+# Manual only. Public-repository hosted compute is free; recheck visibility and
+# billing before dispatch. No project secrets, hosted Supabase or production data.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  synthetic-local-supabase:
+    if: github.head_ref == 'arena/1e99fc5d-gdigemsjewlry'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.75.0
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Create disposable local-only Supabase project
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$RUNNER_TEMP/gdi-core-isolated"
+          mkdir -p "$tmp/supabase/migrations"
+          cp supabase/migrations/*.sql "$tmp/supabase/migrations/"
+          cp supabase/drafts/20261219_core_security_candidate.sql "$tmp/supabase/migrations/20261219000000_core_candidate.sql"
+          cat > "$tmp/supabase/config.toml" <<'CONFIG'
+          project_id = "gdi-synthetic-ci"
+          [api]
+          port = 54321
+          [db]
+          port = 54322
+          major_version = 17
+          [db.seed]
+          enabled = false
+          [auth]
+          enabled = true
+          site_url = "http://127.0.0.1:3000"
+          enable_signup = true
+          [auth.mfa.totp]
+          enroll_enabled = true
+          verify_enabled = true
+          CONFIG
+          cd "$tmp"
+          # Start can print ephemeral keys: retain output only on the disposable runner.
+          if ! supabase start > "$RUNNER_TEMP/gdi-supabase-start.log" 2>&1; then
+            echo "Local Supabase startup failed; sensitive startup output is withheld." >&2
+            exit 1
+          fi
+          # Environment output contains ephemeral local credentials; never echo it.
+          supabase status -o env > "$RUNNER_TEMP/gdi-local.env"
+          chmod 600 "$RUNNER_TEMP/gdi-local.env"
+      - name: Exercise Auth MFA, direct RLS and storage
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a
+          source "$RUNNER_TEMP/gdi-local.env"
+          set +a
+          node tests/integration/core-local.mjs
+      - name: Rehearse isolated synthetic database backup and restore
+        shell: bash
+        run: |
+          set -euo pipefail
+          db=supabase_db_gdi-synthetic-ci
+          docker exec "$db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "create table public.gdi_backup_probe (id integer primary key, label text not null); insert into public.gdi_backup_probe values (1,'synthetic-only');"
+          docker exec "$db" pg_dump -U postgres -d postgres -Fc -t public.gdi_backup_probe > "$RUNNER_TEMP/gdi-synthetic-probe.dump"
+          docker exec "$db" createdb -U postgres gdi_restore_probe
+          docker exec -i "$db" pg_restore -U postgres -d gdi_restore_probe --no-owner --no-privileges --exit-on-error < "$RUNNER_TEMP/gdi-synthetic-probe.dump"
+          test "$(docker exec "$db" psql -U postgres -d gdi_restore_probe -Atc 'select label from public.gdi_backup_probe where id=1')" = synthetic-only
+          echo 'PASS synthetic table backup restored into separate disposable database (not a full recovery).'
+  image-recovery:
+    if: github.head_ref == 'arena/1e99fc5d-gdigemsjewlry'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build isolated staging candidate image
+        shell: bash
+        run: |
+          set -euo pipefail
+          url=https://example.supabase.co
+          key=ci-public-placeholder-not-a-secret
+          sha=$(printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_ANON_KEY=%s' "$url" "$key" | sha256sum | cut -d' ' -f1)
+          docker build -f deploy/backend-staging/Dockerfile -t gdi-core-synthetic:${GITHUB_SHA} --build-arg NEXT_PUBLIC_SUPABASE_URL="$url" --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="$key" --build-arg GDI_STAGING_CONFIG_SHA="$sha" .
+          docker image inspect gdi-core-synthetic:${GITHUB_SHA} --format 'Image ID: {{.Id}}; label: {{index .Config.Labels "org.gdi.kind"}}'
+      - name: Start, check and restart candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name gdi-core-ci -p 127.0.0.1:13247:3001 --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --tmpfs /app/apps/master-os/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000 --cap-drop ALL --security-opt no-new-privileges gdi-core-synthetic:${GITHUB_SHA}
+          for attempt in {1..60}; do if curl -fsS http://127.0.0.1:13247/api/health/live >/dev/null; then break; fi; sleep 2; done
+          bash deploy/backend-staging/check.sh 13247
+          docker restart gdi-core-ci >/dev/null
+          for attempt in {1..60}; do if curl -fsS http://127.0.0.1:13247/api/health/live >/dev/null; then break; fi; sleep 2; done
+          bash deploy/backend-staging/check.sh 13247
+          echo 'PASS isolated image start, health and same-container restart; not an application/data recovery.'
