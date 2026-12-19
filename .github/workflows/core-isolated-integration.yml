@@ -88,7 +88,7 @@ jobs:
           err="$RUNNER_TEMP/gdi-full-restore.err"
           docker exec "$db" pg_dump -U postgres -d postgres -Fc --no-owner --no-acl > "$dump" 2> "$err" || { echo '::error title=Full synthetic backup::pg_dump failed; details withheld'; exit 1; }
           docker exec "$db" createdb -U postgres --template=template0 gdi_full_restore
-          if ! docker exec -i "$db" pg_restore -U supabase_admin -d gdi_full_restore --no-owner --no-acl --exit-on-error < "$dump" 2> "$err"; then
+          if ! docker exec -i -e PGPASSWORD=postgres "$db" pg_restore -h 127.0.0.1 -U supabase_admin -d gdi_full_restore --no-owner --no-acl --exit-on-error < "$dump" 2> "$err"; then
             python3 - "$err" <<'PYERR'
           import re, sys
           for line in open(sys.argv[1]):
