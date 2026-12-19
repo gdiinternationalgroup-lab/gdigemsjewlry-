@@ -109,7 +109,11 @@ jobs:
           err="$RUNNER_TEMP/gdi-full-restore.err"
           docker exec "$db" pg_dump -U postgres -d postgres -Fc > "$dump" 2> "$err" || { echo '::error title=Full synthetic backup::pg_dump failed; details withheld'; exit 1; }
           docker exec "$db" createdb -U postgres --template=template0 gdi_full_restore
-          if ! docker exec -i -e PGPASSWORD=postgres "$db" pg_restore -h 127.0.0.1 -U supabase_admin -d gdi_full_restore --exit-on-error < "$dump" 2> "$err"; then
+          # Platform GraphQL ACL references a missing wrapper on template0.
+          # Exclude only that platform-owned ACL: this is partial platform recovery.
+          docker cp "$dump" "$db:/tmp/gdi-full-synthetic.dump"
+          docker exec "$db" sh -c "pg_restore -l /tmp/gdi-full-synthetic.dump | grep -v 'ACL graphql_public FUNCTION graphql' > /tmp/gdi-restore.list"
+          if ! docker exec -e PGPASSWORD=postgres "$db" pg_restore -h 127.0.0.1 -U supabase_admin -d gdi_full_restore --exit-on-error -L /tmp/gdi-restore.list /tmp/gdi-full-synthetic.dump 2> "$err"; then
             python3 - "$err" <<'PYERR'
           import re, sys
           for line in open(sys.argv[1]):
