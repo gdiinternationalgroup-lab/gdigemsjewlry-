@@ -101,6 +101,97 @@ jobs:
           done
           echo "::notice title=Local QR readiness status::${code:-unavailable}"
           node tests/integration/core-local.mjs
+      - name: Build independent synthetic recovery fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a; source "$RUNNER_TEMP/gdi-local.env"; set +a
+          export GDI_RECOVERY_FIXTURE="$RUNNER_TEMP/gdi-recovery-fixture.json"
+          node tests/integration/recovery-independent.mjs create
+      - name: Start separate recovery Supabase stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$RUNNER_TEMP/gdi-recovery-isolated"
+          mkdir -p "$tmp/supabase/migrations"
+          cp supabase/migrations/*.sql "$tmp/supabase/migrations/"
+          cp supabase/drafts/20261219_core_security_candidate.sql "$tmp/supabase/migrations/20261219000000_core_candidate.sql"
+          cat > "$tmp/supabase/config.toml" <<'CONFIG'
+          project_id = "gdi-recovery-ci"
+          [api]
+          port = 55321
+          [db]
+          port = 55322
+          shadow_port = 55320
+          major_version = 17
+          [db.pooler]
+          enabled = false
+          port = 55329
+          [db.seed]
+          enabled = false
+          [studio]
+          enabled = false
+          port = 55323
+          [inbucket]
+          enabled = false
+          port = 55324
+          [analytics]
+          enabled = false
+          port = 55327
+          vector_port = 55328
+          [edge_runtime]
+          enabled = false
+          inspector_port = 55383
+          [auth]
+          enabled = true
+          site_url = "http://127.0.0.1:3000"
+          enable_signup = true
+          [auth.mfa.totp]
+          enroll_enabled = true
+          verify_enabled = true
+          CONFIG
+          cd "$tmp"
+          if ! supabase start > "$RUNNER_TEMP/gdi-recovery-start.log" 2>&1; then
+            echo '::error title=Recovery stack::Independent local Supabase startup failed; output withheld.'; exit 1
+          fi
+          supabase status -o env > "$RUNNER_TEMP/gdi-recovery.env"
+          chmod 600 "$RUNNER_TEMP/gdi-recovery.env"
+      - name: Restore synthetic Auth and application data into independent stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_db=supabase_db_gdi-synthetic-ci
+          recovery_db=supabase_db_gdi-recovery-ci
+          dump="$RUNNER_TEMP/gdi-recovery-data.sql"
+          # Only selected synthetic application and Auth tables; no production data.
+          docker exec "$source_db" pg_dump -U postgres -d postgres --data-only --column-inserts \
+            -t auth.users -t auth.identities -t auth.mfa_factors \
+            -t public.profiles -t public.students -t public.courses -t public.enrollments -t public.library_items > "$dump"
+          # The fresh disposable target already has its own platform schema and
+          # buckets. Suppress triggers only inside this one restore session.
+          { printf 'set session_replication_role=replica;\n'; cat "$dump"; } | \
+            docker exec -i -e PGPASSWORD=postgres "$recovery_db" psql -h 127.0.0.1 -U supabase_admin -d postgres -v ON_ERROR_STOP=1 > "$RUNNER_TEMP/gdi-recovery-restore.log" 2>&1 || {
+              echo '::error title=Independent recovery::Synthetic data restore failed; details withheld.'; exit 1;
+            }
+      - name: Build restored application against recovery backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a; source "$RUNNER_TEMP/gdi-recovery.env"; set +a
+          echo "::add-mask::$ANON_KEY"
+          echo "::add-mask::$SERVICE_ROLE_KEY"
+          url=http://127.0.0.1:55321
+          sha=$(printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_ANON_KEY=%s' "$url" "$ANON_KEY" | sha256sum | cut -d' ' -f1)
+          docker build -f deploy/backend-staging/Dockerfile -t gdi-recovery-ci --build-arg NEXT_PUBLIC_SUPABASE_URL="$url" --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY" --build-arg GDI_STAGING_CONFIG_SHA="$sha" .
+          docker run -d --name gdi-recovery-app-ci --network host -e PORT=13248 --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --tmpfs /app/apps/master-os/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000 --cap-drop ALL --security-opt no-new-privileges gdi-recovery-ci
+          for attempt in {1..60}; do if curl -fsS http://127.0.0.1:13248/api/health/live >/dev/null; then break; fi; sleep 2; done
+      - name: Validate restored Auth, MFA, RLS, Storage and application
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a; source "$RUNNER_TEMP/gdi-recovery.env"; set +a
+          export GDI_RECOVERY_FIXTURE="$RUNNER_TEMP/gdi-recovery-fixture.json"
+          node tests/integration/recovery-independent.mjs restore
       - name: Rehearse isolated synthetic database backup and restore
         if: ${{ !cancelled() && steps.local_stack.outcome == 'success' }}
         shell: bash
