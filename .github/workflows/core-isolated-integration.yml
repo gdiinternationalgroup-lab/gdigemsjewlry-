@@ -89,7 +89,9 @@ jobs:
           set -a
           source "$RUNNER_TEMP/gdi-local.env"
           set +a
-          ( cd "$RUNNER_TEMP/gdi-core-isolated" && supabase functions serve generate-student-qr > "$RUNNER_TEMP/gdi-edge.log" 2>&1 ) &
+          # Test the disabled handler itself even without the gateway JWT guard.
+          # This flag is local-test-only; never deploy functions without JWT verification.
+          ( cd "$RUNNER_TEMP/gdi-core-isolated" && supabase functions serve generate-student-qr --no-verify-jwt > "$RUNNER_TEMP/gdi-edge.log" 2>&1 ) &
           edge_pid=$!
           trap 'kill "$edge_pid" 2>/dev/null || true' EXIT
           for attempt in {1..60}; do
