@@ -46,7 +46,8 @@ jobs:
           set -euo pipefail
           python3 tests/integration/hosted-recovery-db-env.test.py
           node --check tests/integration/hosted-recovery.mjs
-          cp tests/integration/hosted-recovery.mjs accepted/tests/integration/
+          node --test tests/integration/recovery-diagnostics.test.mjs
+          cp tests/integration/hosted-recovery.mjs tests/integration/recovery-diagnostics.mjs accepted/tests/integration/
           cd accepted
           npm ci --ignore-scripts --no-audit --no-fund
       - name: Validate restricted staging database connection
