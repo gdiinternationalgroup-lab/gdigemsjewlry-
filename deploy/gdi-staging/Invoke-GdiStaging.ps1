@@ -152,7 +152,13 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'GDI container could not start. Use the recorded-resource rollback.' }
   $healthy = $false
   for ($i = 0; $i -lt 60; $i++) {
-    try { $response = Invoke-WebRequest -Uri "http://127.0.0.1:$port/api/health/live" -TimeoutSec 2 -SkipHttpErrorCheck; if ($response.StatusCode -eq 200) { $healthy = $true; break } } catch { }
+    try {
+      $response = Invoke-WebRequest -Uri "http://127.0.0.1:$port/api/health/live" -TimeoutSec 2 -MaximumRedirection 0 -SkipHttpErrorCheck
+      if ($response.StatusCode -eq 200) {
+        $health = $response.Content | ConvertFrom-Json
+        if ($health.status -ceq 'ok') { $healthy = $true; break }
+      }
+    } catch { }
     Start-Sleep -Seconds 2
   }
   if (-not $healthy) { throw 'Container did not become healthy; attempting targeted rollback.' }
