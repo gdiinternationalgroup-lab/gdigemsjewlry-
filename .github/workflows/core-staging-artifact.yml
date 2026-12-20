@@ -15,9 +15,9 @@ jobs:
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.head_ref == 'arena/1e99fc5d-gdigemsjewlry' &&
-      vars.GDI_STAGING_APPROVED_SHA != '' &&
+      vars.GDI_STAGING_ARTIFACT_APPROVED_SHA != '' &&
       vars.GDI_STAGING_IMMUTABLES_CONFIRMED == 'true' &&
-      github.event.pull_request.head.sha == vars.GDI_STAGING_APPROVED_SHA
+      github.event.pull_request.head.sha == vars.GDI_STAGING_ARTIFACT_APPROVED_SHA
     environment: gdi-synthetic-staging
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -45,6 +45,9 @@ jobs:
           source_sha=d5a81c4d29e505d9b4263f9e6dccb9bc769b6d67
           test "$(git rev-parse HEAD)" = "$source_sha"
           test -n "$ANON_KEY" || { echo '::error::Missing staging publishable key'; exit 1; }
+          # Fail closed before constructing a public image if the environment
+          # accidentally contains a privileged or unrecognised credential.
+          node -e 'const k=process.env.ANON_KEY; if(k.startsWith("sb_publishable_")) process.exit(0); try { const p=JSON.parse(Buffer.from(k.split(".")[1],"base64url")); if(k.split(".").length===3 && p.role==="anon" && p.ref==="qxzraecsywjqefjzsmca") process.exit(0); } catch {} console.error("Unrecognised or non-anon staging key; refusing public build"); process.exit(1)'
           url=https://qxzraecsywjqefjzsmca.supabase.co
           config_sha=$(printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_ANON_KEY=%s' "$url" "$ANON_KEY" | sha256sum | cut -d' ' -f1)
           docker build -f deploy/backend-staging/Dockerfile -t gdi-staging-accepted:ci --build-arg NEXT_PUBLIC_SUPABASE_URL="$url" --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY" --build-arg GDI_STAGING_CONFIG_SHA="$config_sha" .
