@@ -85,9 +85,19 @@ stage=health-failure-cleanup
 # Inject an unreachable health endpoint and shorter retry budget; the install
 # must fail, then automatically remove only its recorded resources.
 sed -e 's@/api/health/live@/api/health/installer-negative-test@' -e 's/\$i -lt 60/\$i -lt 2/' "$script" >"$tmp/bad-health.ps1"
-if run "$tmp/bad-health.ps1" Install >"$tmp/health.log" 2>&1; then echo 'Bad health accepted'; exit 1; fi
-grep -q 'did not become healthy' "$tmp/health.log"
+stage=health-negative-install
+if run "$tmp/bad-health.ps1" Install >"$tmp/health.log" 2>&1; then echo '::error::Bad health accepted'; exit 1; fi
+stage=health-expected-error
+if ! grep -q 'did not become healthy' "$tmp/health.log"; then
+  for category in 'already exists' 'already in use' 'Docker image load failed' 'network creation failed' 'Could not determine Docker' 'available memory is required' 'network has unexpected endpoints' 'Automatic rollback could not safely'; do
+    if grep -q "$category" "$tmp/health.log"; then echo "::error::Health rehearsal category: $category"; fi
+  done
+  exit 1
+fi
+stage=health-cleanup-state
 test ! -e "$state"
+stage=health-cleanup-container
 ! docker container inspect "$name" >/dev/null 2>&1
+stage=health-cleanup-network
 ! docker network inspect "$name-network" >/dev/null 2>&1
 echo 'PASS installer capacity, port, immutable archive, health, isolation, failure cleanup, and exact rollback.'
