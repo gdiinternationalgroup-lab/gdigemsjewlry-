@@ -55,6 +55,19 @@ curl -fsS http://127.0.0.1:13247/api/health/live | grep -q '"status":"ok"'
 docker_gdi run -d --name gdi-bash-synthetic-sentinel --network bridge --entrypoint node gdi-staging-accepted:ci -e 'setInterval(()=>{},1000)' >/dev/null
 ip=$(docker_gdi inspect "$id" --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}')
 docker_gdi exec gdi-bash-synthetic-sentinel node -e 'const n=require("net"),s=n.connect({host:process.argv[1],port:3001});s.setTimeout(2000);s.on("connect",()=>process.exit(1));s.on("error",()=>process.exit(0));s.on("timeout",()=>process.exit(0));' "$ip"
+stage=rollback-identity-refusal
+sentinel=$(docker_gdi inspect --format '{{.Id}}' gdi-bash-synthetic-sentinel)
+printf '%s' "$sentinel" > "$state/container-id"
+if bash "$script" rollback >"$tmp/identity.log" 2>&1; then echo '::error::Rollback accepted an unrelated container ID'; exit 1; fi
+test "$(docker_gdi inspect "$sentinel" --format '{{.State.Running}}')" = true
+test "$(docker_gdi inspect "$id" --format '{{.State.Running}}')" = true
+printf '%s' "$id" > "$state/container-id"
+stage=rollback-extra-endpoint-refusal
+docker_gdi network connect "$nid" "$sentinel"
+if bash "$script" rollback >"$tmp/endpoint.log" 2>&1; then echo '::error::Rollback accepted an unexpected network endpoint'; exit 1; fi
+test "$(docker_gdi inspect "$sentinel" --format '{{.State.Running}}')" = true
+test "$(docker_gdi inspect "$id" --format '{{.State.Running}}')" = true
+docker_gdi network disconnect "$nid" "$sentinel"
 stage=exact-rollback
 bash "$script" rollback
 ! docker_gdi container inspect "$id" >/dev/null 2>&1
