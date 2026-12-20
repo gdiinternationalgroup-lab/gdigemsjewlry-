@@ -28,7 +28,7 @@ def validate(uri):
         raise ValueError('Invalid password characters')
     return dict(PGHOST=host, PGPORT=str(port), PGUSER=user, PGPASSWORD=password,
                 PGDATABASE='postgres', PGSSLMODE='verify-full',
-                PGSSLROOTCERT='/etc/ssl/certs/ca-certificates.crt', PGCONNECT_TIMEOUT='15')
+                PGSSLROOTCERT='/tmp/gdi-supabase-prod-ca-2021.crt', PGCONNECT_TIMEOUT='15')
 
 def main():
     try:

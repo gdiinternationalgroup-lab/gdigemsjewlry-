@@ -12,6 +12,7 @@ class TestConnectionGuard(unittest.TestCase):
         pool = f'postgresql://postgres.{mod.REF}:x@aws-0-eu-west-1.pooler.supabase.com:5432/postgres?sslmode=verify-full'
         self.assertEqual(mod.validate(direct)['PGPASSWORD'], 'a@b')
         self.assertEqual(mod.validate(pool)['PGSSLMODE'], 'verify-full')
+        self.assertEqual(mod.validate(pool)['PGSSLROOTCERT'], '/tmp/gdi-supabase-prod-ca-2021.crt')
     def test_reject_other_projects_and_unsafe_options(self):
         for uri in [
             'postgresql://postgres:x@db.other.supabase.co:5432/postgres',

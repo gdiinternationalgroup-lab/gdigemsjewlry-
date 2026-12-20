@@ -45,6 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tests/integration/hosted-recovery-db-env.test.py
+          python3 tests/integration/hosted-recovery-ca.test.py
           python3 tests/integration/hosted-recovery-dump.test.py
           node --check tests/integration/hosted-recovery.mjs
           node --test tests/integration/recovery-diagnostics.test.mjs
@@ -107,6 +108,19 @@ jobs:
           fi
           supabase status -o env > "$RUNNER_TEMP/gdi-recovery.env"
           chmod 600 "$RUNNER_TEMP/gdi-recovery.env"
+      - name: Verify and install pinned Supabase database CA
+        run: |
+          set -euo pipefail
+          ca=tests/integration/certs/supabase-prod-ca-2021.crt
+          expected=700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7
+          printf '%s  %s\n' "$expected" "$ca" | sha256sum --check --status
+          openssl x509 -in "$ca" -noout -checkend 0 >/dev/null
+          openssl verify -CAfile "$ca" "$ca" >/dev/null
+          db=supabase_db_gdi-hosted-recovery-ci
+          docker cp "$ca" "$db:/tmp/gdi-supabase-prod-ca-2021.crt"
+          actual=$(docker exec "$db" sha256sum /tmp/gdi-supabase-prod-ca-2021.crt)
+          test "${actual%% *}" = "$expected"
+          echo 'PASS pinned Supabase CA verified and installed in disposable client container.'
       - name: Create uniquely scoped hosted synthetic fixture
         id: fixture
         env:
