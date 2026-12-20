@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, QrCode, XCircle } from "lucide-react";
 import { useSupabaseAuth } from "@gdi/auth";
 import type { Profile, Student, StudentStatus } from "@gdi/supabase";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { Badge, SectionHeader } from "@gdi/ui";
+import { matchesStudentFilter } from "@/lib/student-filter";
 
 const studentQrEnabled = process.env.NEXT_PUBLIC_ENABLE_STUDENT_QR === "true";
 
@@ -22,6 +23,13 @@ export default function MasterOsStudentsPage() {
   const [savingStudentId, setSavingStudentId] = useState<string | null>(null);
   const [students, setStudents] = useState<StudentWithProfile[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StudentStatus | "all">("all");
+  const visibleStudents = useMemo(
+    () => students.filter((student) => matchesStudentFilter(student, query, statusFilter)),
+    [students, query, statusFilter],
+  );
 
   async function loadStudents() {
     const supabase = createBrowserSupabaseClient();
@@ -30,7 +38,13 @@ export default function MasterOsStudentsPage() {
       .select("id,profile_id,student_id_number,status,enrolled_at,profiles(full_name,phone)")
       .order("enrolled_at", { ascending: false });
 
-    if (error) setActionError("Student list could not be refreshed.");
+    if (error) {
+      setActionError("Student list could not be refreshed.");
+      setLoadFailed(true);
+      setLoading(false);
+      return;
+    }
+    setLoadFailed(false);
     setStudents((data as StudentWithProfile[]) ?? []);
     setLoading(false);
   }
@@ -97,15 +111,31 @@ export default function MasterOsStudentsPage() {
 
       {actionError ? <p role="alert" className="rounded-xl border border-cherry/30 bg-cherry/10 p-4 font-body text-xs font-semibold text-cherry">{actionError}</p> : null}
 
+      <div className="gem-card grid gap-3 p-4 sm:grid-cols-2">
+        <label className="font-body text-xs font-semibold text-steel">Filter loaded records by name, ID or phone
+          <input value={query} onChange={(event) => setQuery(event.target.value)} type="search" className="mt-2 w-full rounded-lg border border-ash-mid px-3 py-2 text-sm text-nearblack" />
+        </label>
+        <label className="font-body text-xs font-semibold text-steel">Student status
+          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as StudentStatus | "all")} className="mt-2 w-full rounded-lg border border-ash-mid px-3 py-2 text-sm text-nearblack">
+            <option value="all">All statuses</option><option value="pending">Pending</option><option value="active">Active</option><option value="rejected">Rejected</option><option value="suspended">Suspended</option><option value="graduated">Graduated</option>
+          </select>
+        </label>
+        <p className="font-body text-xs text-steel sm:col-span-2">Filters apply only to records loaded in this view; they are not a complete admissions search.</p>
+      </div>
+
       {loading ? (
         <div className="gem-card p-10 text-center font-body text-sm text-steel">
           Loading student registry…
         </div>
+      ) : loadFailed && students.length === 0 ? (
+        <div className="gem-card p-10 text-center font-body text-sm text-steel">Student records are unavailable. Please retry later.</div>
       ) : students.length === 0 ? (
         <div className="gem-card p-10 text-center font-body text-sm text-steel">
           No students registered yet. Register via the Academy Website to see
           new admissions appear here automatically.
         </div>
+      ) : visibleStudents.length === 0 ? (
+        <div className="gem-card p-10 text-center font-body text-sm text-steel">No loaded student records match these filters.</div>
       ) : (
         <div className="gem-card overflow-x-auto">
           <table className="w-full text-left font-body text-sm">
@@ -119,7 +149,7 @@ export default function MasterOsStudentsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-ash-light">
-              {students.map((st) => (
+              {visibleStudents.map((st) => (
                 <tr key={st.id} className="hover:bg-ash-light/50">
                   <td className="px-5 py-4">
                     <p className="font-semibold text-nearblack">

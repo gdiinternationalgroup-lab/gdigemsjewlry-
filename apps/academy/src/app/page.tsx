@@ -67,6 +67,11 @@ export default function HomePage() {
                   About GDI <ArrowUpRight aria-hidden="true" />
                 </Link>
               </div>
+              <div className="home-hero__actions" aria-label="Membership and mobile app">
+                <Link href="/premium" className="btn-jewel home-button home-button--primary">Join GDI Premium <ArrowRight aria-hidden="true" /></Link>
+                <Link href="/mobile-app" className="home-button home-button--blue">Download GDI Mobile App <ArrowUpRight aria-hidden="true" /></Link>
+              </div>
+              <p className="mt-3 text-xs text-steel">Premium and app availability are subject to release and configuration.</p>
               <div className="home-hero__caption">
                 <span className="home-hero__caption-rule" aria-hidden="true" />
                 <span>Learning <b>·</b> Services <b>·</b> Retail <b>·</b> Public information</span>

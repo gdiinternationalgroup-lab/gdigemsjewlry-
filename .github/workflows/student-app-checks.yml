@@ -1,0 +1,59 @@
+name: GDI Mobile App isolated checks
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+concurrency:
+  group: student-app-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      student: ${{ steps.changes.outputs.student }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --name-only "$BASE_SHA"...HEAD | grep -Eq '^(apps/student-app/|packages/academy-content/|packages/supabase/|packages/ui/|package(-lock)?\.json$|\.github/workflows/student-app-checks\.yml$)'; then
+            echo 'student=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'student=false' >> "$GITHUB_OUTPUT"
+          fi
+  browser:
+    needs: scope
+    if: needs.scope.outputs.student == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_STUDENT_STAGING_ENABLED: 'false'
+      NEXT_PUBLIC_STUDENT_SIGNUP_ENABLED: 'false'
+      GDI_PREMIUM_ENTITLEMENT_ENABLED: 'false'
+      NEXT_PUBLIC_SUPABASE_URL: ''
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ''
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ''
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: google-chrome --version
+      - run: npm run typecheck --workspace=@gdi/student-app
+      - run: npm run lint --workspace=@gdi/student-app
+      - run: npx --no-install vitest run apps/student-app/src
+      - run: npx --no-install playwright test --config=apps/student-app/playwright.config.ts --workers=2

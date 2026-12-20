@@ -592,6 +592,11 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      // Review-only premium candidate; not deployed by this type declaration.
+      gdi_has_premium_access: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
       current_user_role: {
         Args: Record<PropertyKey, never>;
         Returns: UserRole;
