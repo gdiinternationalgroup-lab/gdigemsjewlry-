@@ -145,6 +145,9 @@ try {
   ok(await service.storage.from('gdi-restore-probe').upload('restored.txt', bytes, {contentType:'text/plain'}), 'restore object');
   const restored = ok(await service.storage.from('gdi-restore-probe').download('restored.txt'), 'read restored object');
   assert.deepEqual(Buffer.from(await restored.arrayBuffer()), bytes);
+  // This exact synthetic bucket and object were created by this local-only test.
+  ok(await service.storage.from('gdi-restore-probe').remove(['restored.txt']), 'remove local restore object');
+  ok(await service.storage.deleteBucket('gdi-restore-probe'), 'remove local restore bucket');
   stage = 'disabled QR edge function';
   const session=ok(await admin.auth.getSession(),'admin session').session;
   assert.ok(session?.access_token);
