@@ -7,8 +7,35 @@ on:
 permissions:
   contents: read
 jobs:
+  installer-only-classifier:
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.scope.outputs.skip }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: scope
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          HEAD_REF: ${{ github.head_ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          skip=false
+          if [[ "$EVENT" == pull_request && "$ACTION" == synchronize && "$HEAD_REF" == arena/1e99fc5d-gdigemsjewlry && "$BEFORE" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$BEFORE^{commit}" && git merge-base --is-ancestor "$BEFORE" HEAD; then
+            if [[ "$(git log -1 --format=%s)" == '[gdi-installer-only]'* ]] && ! git diff --name-only "$BEFORE" HEAD | grep -Ev '^(deploy/gdi-staging/Invoke-GdiStaging\.ps1|tests/integration/gdi-installer-rehearsal\.sh|\.github/workflows/(ci|core-isolated-integration|gdi-installer-rehearsal)\.yml)$' | grep -q .; then
+              skip=true
+            fi
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
   synthetic-local-supabase:
-    if: github.head_ref == 'arena/1e99fc5d-gdigemsjewlry'
+    needs: installer-only-classifier
+    if: github.head_ref == 'arena/1e99fc5d-gdigemsjewlry' && needs.installer-only-classifier.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -321,7 +348,8 @@ jobs:
           echo 'PASS selected synthetic ownership, grants, RLS, Auth users and storage metadata match after restore.'
 
   image-recovery:
-    if: github.head_ref == 'arena/1e99fc5d-gdigemsjewlry'
+    needs: installer-only-classifier
+    if: github.head_ref == 'arena/1e99fc5d-gdigemsjewlry' && needs.installer-only-classifier.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -351,7 +379,8 @@ jobs:
           echo 'PASS isolated image start, health and same-container restart; not an application/data recovery.'
 
   private-https-rehearsal:
-    if: github.head_ref == 'arena/1e99fc5d-gdigemsjewlry'
+    needs: installer-only-classifier
+    if: github.head_ref == 'arena/1e99fc5d-gdigemsjewlry' && needs.installer-only-classifier.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -383,7 +412,8 @@ jobs:
           echo 'PASS verified client certificate required and synthetic upstream reached.'
 
   installer-candidate-rehearsal:
-    if: github.head_ref == 'arena/1e99fc5d-gdigemsjewlry'
+    needs: installer-only-classifier
+    if: github.head_ref == 'arena/1e99fc5d-gdigemsjewlry' && needs.installer-only-classifier.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

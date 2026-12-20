@@ -1,0 +1,23 @@
+name: GDI installer-only safety rehearsal
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  attestations: read
+jobs:
+  installer-only:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'arena/1e99fc5d-gdigemsjewlry'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Rehearse immutable installer on a disposable runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: bash tests/integration/gdi-installer-rehearsal.sh
