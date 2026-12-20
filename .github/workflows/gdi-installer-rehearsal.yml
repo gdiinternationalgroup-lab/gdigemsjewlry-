@@ -16,8 +16,15 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
+      - name: Validate Windows transfer script syntax
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD/deploy/gdi-staging/Invoke-GdiWindowsTransfer.ps1", [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -ne 0) { throw "Windows transfer script has syntax errors" }
       - name: Rehearse immutable installer on a disposable runner
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
-        run: bash tests/integration/gdi-installer-rehearsal.sh
+        run: bash tests/integration/gdi-bash-installer-rehearsal.sh
