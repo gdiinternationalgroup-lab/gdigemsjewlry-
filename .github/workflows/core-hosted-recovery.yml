@@ -45,6 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tests/integration/hosted-recovery-db-env.test.py
+          python3 tests/integration/hosted-recovery-dump.test.py
           node --check tests/integration/hosted-recovery.mjs
           node --test tests/integration/recovery-diagnostics.test.mjs
           cp tests/integration/hosted-recovery.mjs tests/integration/recovery-diagnostics.mjs accepted/tests/integration/
@@ -124,13 +125,10 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          db=supabase_db_gdi-hosted-recovery-ci
-          dump="$RUNNER_TEMP/gdi-hosted-staging.dump"
-          # Full database dump. No logs, summaries, backups, or object bytes are uploaded.
-          if ! docker exec --env-file "$RUNNER_TEMP/gdi-hosted-pg.env" "$db" pg_dump --format=custom > "$dump" 2> "$RUNNER_TEMP/gdi-dump-errors.log"; then
-            echo '::error::Hosted database dump failed; details withheld.'; exit 1
-          fi
-          test -s "$dump"
+          # Probe env-file fidelity, trust bundle, verified TLS, authentication,
+          # server/client versions and the dump. Only fixed error categories are
+          # logged; the archive stays private and is not uploaded.
+          python3 tests/integration/hosted-recovery-dump.py
           cd accepted && node tests/integration/hosted-recovery.mjs backup-storage
       - name: Restore application and selected Auth data to the disposable stack
         run: |
