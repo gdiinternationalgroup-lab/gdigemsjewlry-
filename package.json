@@ -26,6 +26,7 @@
     "ci:verify": "npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.3.14",
     "@playwright/test": "1.58.2",
     "@types/node": "^22.10.2",
     "@types/react": "^19.0.2",

@@ -1,0 +1,19 @@
+{
+    auto_https off
+    admin off
+}
+
+https://gdi-staging.ceyteq.online:8443 {
+    tls /run/gdi-tls/server.crt /run/gdi-tls/server.key {
+        client_auth {
+            mode require_and_verify
+            trust_pool file /run/gdi-tls/client-ca.crt
+        }
+    }
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+    }
+    reverse_proxy master-os:3001
+}

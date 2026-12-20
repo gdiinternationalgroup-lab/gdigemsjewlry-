@@ -11,9 +11,6 @@ export default function MasterOsDashboardPage() {
     students: 0,
     pendingStudents: 0,
     courses: 0,
-    attendance: 0,
-    vouchers: 0,
-    feedback: 0,
   });
 
   useEffect(() => {
@@ -23,33 +20,19 @@ export default function MasterOsDashboardPage() {
         studentsRes,
         pendingRes,
         coursesRes,
-        attRes,
-        vouchersRes,
-        feedRes,
       ] = await Promise.all([
         supabase.from("students").select("id", { count: "exact", head: true }),
         supabase
           .from("students")
           .select("id", { count: "exact", head: true })
           .eq("status", "pending"),
-        supabase.from("courses").select("id", { count: "exact", head: true }),
-        supabase
-          .from("attendance")
-          .select("id", { count: "exact", head: true }),
-        supabase.from("vouchers").select("id", { count: "exact", head: true }),
-        supabase
-          .from("feedback_posts")
-          .select("id", { count: "exact", head: true })
-          .eq("is_live", true),
+        supabase.from("courses").select("id", { count: "exact", head: true }).eq("is_active", true),
       ]);
 
       setCounts({
         students: studentsRes.count ?? 0,
         pendingStudents: pendingRes.count ?? 0,
         courses: coursesRes.count ?? 0,
-        attendance: attRes.count ?? 0,
-        vouchers: vouchersRes.count ?? 0,
-        feedback: feedRes.count ?? 0,
       });
     }
 
@@ -63,7 +46,7 @@ export default function MasterOsDashboardPage() {
         <SectionHeader
           eyebrow="GDI Master OS"
           title="Ecosystem Command Overview"
-          description="Real-time KPIs across student admissions, QR classroom scans, voucher milestones, and live feedback broadcasts."
+          description="Student admissions and course information for Core Release 01."
         />
       </div>
 
@@ -78,26 +61,6 @@ export default function MasterOsDashboardPage() {
           value={String(counts.courses)}
           sublabel="6 accredited course formats"
         />
-        <StatCard
-          label="QR Attendance Scans"
-          value={String(counts.attendance)}
-          sublabel="Logged via Master OS scanner"
-        />
-        <StatCard
-          label="Issued Vouchers"
-          value={String(counts.vouchers)}
-          sublabel="Auto-unlocked + manual awards"
-        />
-        <StatCard
-          label="Live Feedback Posts"
-          value={String(counts.feedback)}
-          sublabel="Streaming to all 3 public apps"
-        />
-        <StatCard
-          label="Phase 2 / 3 Modules"
-          value="Ready"
-          sublabel="Service Hub & VR Shop tables provisioned"
-        />
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -105,17 +68,17 @@ export default function MasterOsDashboardPage() {
           {
             href: "/academy/students",
             title: "Approve & Manage Students",
-            desc: "Review new registrations, inspect QR codes, and approve/reject student accounts.",
+            desc: "Review new registrations and approve or reject student accounts.",
           },
           {
-            href: "/academy/attendance",
-            title: "Launch Classroom QR Scanner",
-            desc: "Scan student QR passes via webcam or manual code entry to record attendance and issue vouchers.",
+            href: "/academy/courses",
+            title: "Manage Courses",
+            desc: "Review and publish Academy courses.",
           },
           {
-            href: "/feedback",
-            title: "Publish Realtime Broadcast",
-            desc: "Post announcements and moderate live feedback across Academy, Service Hub, and Online Shop.",
+            href: "/academy/library",
+            title: "Library",
+            desc: "Review library content within your authorized role.",
           },
         ].map((card) => (
           <Link

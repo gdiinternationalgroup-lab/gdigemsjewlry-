@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(appDir, "../.."),
   transpilePackages: [
     "@gdi/supabase",
+    "@gdi/academy-content",
     "@gdi/auth",
     "@gdi/ui",
     "@gdi/feedback-wall",

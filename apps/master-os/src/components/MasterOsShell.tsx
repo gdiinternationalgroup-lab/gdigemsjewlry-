@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { MASTER_OS_MODULE_ROLES, useSupabaseAuth } from "@gdi/auth";
 import type { UserRole } from "@gdi/supabase";
+import { canAccessMasterOsRoute } from "@/lib/route-access";
 import { Badge, GdiLogo } from "@gdi/ui";
 
 interface NavLinkItem {
@@ -89,7 +90,7 @@ export function MasterOsShell({ children }: { children: React.ReactNode }) {
 
   const role = profile?.role;
   const visibleLinks = role
-    ? NAV_LINKS.filter((item) => item.roles.includes(role))
+    ? NAV_LINKS.filter((item) => item.roles.includes(role) && canAccessMasterOsRoute(item.href, role))
     : [];
 
   return (

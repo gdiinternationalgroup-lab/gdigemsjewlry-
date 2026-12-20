@@ -1,0 +1,438 @@
+name: GDI Core isolated integration rehearsal
+# Branch-scoped PR checks. Disposable local Supabase; no hosted project or secrets.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  installer-only-classifier:
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.scope.outputs.skip }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: scope
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          HEAD_REF: ${{ github.head_ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          skip=false
+          if [[ "$EVENT" == pull_request && "$ACTION" == synchronize && "$HEAD_REF" == arena/1e99fc5d-gdigemsjewlry && "$BEFORE" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$BEFORE^{commit}" && git merge-base --is-ancestor "$BEFORE" HEAD; then
+            if [[ "$(git log -1 --format=%s)" == '[gdi-installer-only]'* ]] && ! git diff --name-only "$BEFORE" HEAD | grep -Ev '^(deploy/gdi-staging/(Invoke-GdiStaging\.ps1|install-staging\.sh|Invoke-GdiWindowsTransfer\.ps1)|tests/integration/(gdi-installer-rehearsal\.sh|gdi-bash-installer-rehearsal\.sh)|\.github/workflows/(ci|core-isolated-integration|gdi-installer-rehearsal)\.yml)$' | grep -q .; then
+              skip=true
+            fi
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+  synthetic-local-supabase:
+    needs: installer-only-classifier
+    if: github.head_ref == 'arena/1e99fc5d-gdigemsjewlry' && needs.installer-only-classifier.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.75.0
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Validate restore guard and diagnostics
+        run: |
+          python3 tests/integration/recovery-restore-error.test.py
+          python3 tests/integration/restore-selected-recovery.test.py
+      - name: Create disposable local-only Supabase project
+        id: local_stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$RUNNER_TEMP/gdi-core-isolated"
+          mkdir -p "$tmp/supabase/migrations"
+          cp supabase/migrations/*.sql "$tmp/supabase/migrations/"
+          cp supabase/drafts/20261219_core_security_candidate.sql "$tmp/supabase/migrations/20261219000000_core_candidate.sql"
+          cp supabase/drafts/20261219_core_maintenance_privileges.sql "$tmp/supabase/migrations/20261219000100_core_maintenance.sql"
+          cp supabase/drafts/20261219_core_staging_observed_grants.sql "$tmp/supabase/migrations/20261219000200_core_staging_grants.sql"
+          mkdir -p "$tmp/supabase/functions/generate-student-qr"
+          cp supabase/functions/generate-student-qr/index.ts "$tmp/supabase/functions/generate-student-qr/"
+          cat > "$tmp/supabase/config.toml" <<'CONFIG'
+          project_id = "gdi-synthetic-ci"
+          [api]
+          port = 54321
+          [db]
+          port = 54322
+          major_version = 17
+          [db.seed]
+          enabled = false
+          [auth]
+          enabled = true
+          site_url = "http://127.0.0.1:3000"
+          enable_signup = true
+          [auth.mfa.totp]
+          enroll_enabled = true
+          verify_enabled = true
+          CONFIG
+          cd "$tmp"
+          # Start can print ephemeral keys: retain output only on the disposable runner.
+          if ! supabase start > "$RUNNER_TEMP/gdi-supabase-start.log" 2>&1; then
+            echo "Local Supabase startup failed; sensitive startup output is withheld." >&2
+            exit 1
+          fi
+          # Environment output contains ephemeral local credentials; never echo it.
+          supabase status -o env > "$RUNNER_TEMP/gdi-local.env"
+          chmod 600 "$RUNNER_TEMP/gdi-local.env"
+      - name: Build and run Master OS connected to local Supabase
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a
+          source "$RUNNER_TEMP/gdi-local.env"
+          set +a
+          echo "::add-mask::$ANON_KEY"
+          echo "::add-mask::$SERVICE_ROLE_KEY"
+          url=http://127.0.0.1:54321
+          sha=$(printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_ANON_KEY=%s' "$url" "$ANON_KEY" | sha256sum | cut -d' ' -f1)
+          docker build -f deploy/backend-staging/Dockerfile -t gdi-connected-ci --build-arg NEXT_PUBLIC_SUPABASE_URL="$url" --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY" --build-arg GDI_STAGING_CONFIG_SHA="$sha" .
+          docker run -d --name gdi-connected-ci --network host -e PORT=13247 --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --tmpfs /app/apps/master-os/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000 --cap-drop ALL --security-opt no-new-privileges gdi-connected-ci
+          for attempt in {1..60}; do if curl -fsS http://127.0.0.1:13247/api/health/live >/dev/null; then break; fi; sleep 2; done
+      - name: Connected browser application flows
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a
+          source "$RUNNER_TEMP/gdi-local.env"
+          set +a
+          node --test tests/integration/synthetic-cleanup.test.mjs
+          node tests/integration/master-connected.mjs
+          GDI_SYNTHETIC_TARGET=local-ci node tests/integration/master-hosted-synthetic.mjs
+      - name: Exercise Auth MFA, direct RLS and storage
+        id: core_api
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a
+          source "$RUNNER_TEMP/gdi-local.env"
+          set +a
+          # Test the disabled handler itself even without the gateway JWT guard.
+          # This flag is local-test-only; never deploy functions without JWT verification.
+          ( cd "$RUNNER_TEMP/gdi-core-isolated" && supabase functions serve generate-student-qr --no-verify-jwt > "$RUNNER_TEMP/gdi-edge.log" 2>&1 ) &
+          edge_pid=$!
+          trap 'kill "$edge_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..60}; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS "$API_URL/functions/v1/generate-student-qr" || true)
+            if [ "$code" = 200 ]; then break; fi
+            sleep 2
+          done
+          echo "::notice title=Local QR readiness status::${code:-unavailable}"
+          node tests/integration/core-local.mjs
+          GDI_SYNTHETIC_TARGET=local-ci node tests/integration/core-hosted-synthetic.mjs
+      - name: Verify effective privileges for disabled features
+        shell: bash
+        run: |
+          set -euo pipefail
+          db=supabase_db_gdi-synthetic-ci
+          result=$(docker exec "$db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -At <<'SQL'
+          select coalesce(string_agg(rolname || ':' || oid::regclass::text || ':' || privilege, ', ' order by rolname,oid::regclass::text,privilege), '') from (
+            select r.rolname, c.oid, privilege
+            from pg_roles r
+            cross join pg_class c join pg_namespace n on n.oid=c.relnamespace
+            cross join unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) privilege
+            where r.rolname in ('anon','authenticated') and n.nspname='public'
+              and c.relname in ('service_requests','events','event_bookings','jobs','feedback_posts','attendance','online_classes')
+              and has_table_privilege(r.oid,c.oid,privilege)
+            union all
+            select r.rolname,c.oid,privilege
+            from pg_roles r cross join pg_class c join pg_namespace n on n.oid=c.relnamespace
+            cross join unnest(array['INSERT','DELETE']) privilege
+            where r.rolname in ('anon','authenticated') and n.nspname='public' and c.relname='profiles'
+              and has_table_privilege(r.oid,c.oid,privilege)
+            union all
+            select r.rolname,c.oid,privilege
+            from pg_roles r cross join pg_class c join pg_namespace n on n.oid=c.relnamespace
+            cross join unnest(array['TRUNCATE','REFERENCES','TRIGGER','MAINTAIN']) privilege
+            where r.rolname in ('anon','authenticated') and n.nspname='public' and c.relkind in ('r','p')
+              and has_table_privilege(r.oid,c.oid,privilege)
+            union all
+            select r.rolname,c.oid,'COLUMN INSERT'
+            from pg_roles r cross join pg_class c join pg_namespace n on n.oid=c.relnamespace
+            where r.rolname in ('anon','authenticated') and n.nspname='public' and c.relname='profiles'
+              and has_any_column_privilege(r.oid,c.oid,'INSERT')
+          ) violations;
+          SQL
+          )
+          test -z "$result" || { echo "::error::Unexpected effective privilege: $result"; exit 1; }
+          echo 'PASS effective ordinary-role table and profile column privileges.'
+      - name: Build local-only synthetic recovery fixture and export storage
+        id: local_recovery_fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a; source "$RUNNER_TEMP/gdi-local.env"; set +a
+          echo "::add-mask::$ANON_KEY"; echo "::add-mask::$SERVICE_ROLE_KEY"
+          export GDI_RECOVERY_LOCAL_ONLY=1 API_URL=http://127.0.0.1:54321
+          node tests/integration/hosted-recovery.mjs create
+          node tests/integration/hosted-recovery.mjs backup-storage
+      - name: Start separate recovery Supabase stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$RUNNER_TEMP/gdi-recovery-isolated"
+          mkdir -p "$tmp/supabase/migrations"
+          cp supabase/migrations/*.sql "$tmp/supabase/migrations/"
+          cp supabase/drafts/20261219_core_security_candidate.sql "$tmp/supabase/migrations/20261219000000_core_candidate.sql"
+          cp supabase/drafts/20261219_core_maintenance_privileges.sql "$tmp/supabase/migrations/20261219000100_core_maintenance.sql"
+          cp supabase/drafts/20261219_core_staging_observed_grants.sql "$tmp/supabase/migrations/20261219000200_core_staging_grants.sql"
+          cat > "$tmp/supabase/config.toml" <<'CONFIG'
+          project_id = "gdi-recovery-ci"
+          [api]
+          port = 55321
+          [db]
+          port = 55322
+          shadow_port = 55320
+          major_version = 17
+          [db.pooler]
+          enabled = false
+          port = 55329
+          [db.seed]
+          enabled = false
+          [studio]
+          enabled = false
+          port = 55323
+          [inbucket]
+          enabled = false
+          port = 55324
+          [analytics]
+          enabled = false
+          port = 55327
+          vector_port = 55328
+          [edge_runtime]
+          enabled = false
+          inspector_port = 55383
+          [auth]
+          enabled = true
+          site_url = "http://127.0.0.1:3000"
+          enable_signup = true
+          [auth.mfa.totp]
+          enroll_enabled = true
+          verify_enabled = true
+          CONFIG
+          cd "$tmp"
+          if ! supabase start > "$RUNNER_TEMP/gdi-recovery-start.log" 2>&1; then
+            echo '::error title=Recovery stack::Independent local Supabase startup failed; output withheld.'; exit 1
+          fi
+          supabase status -o env > "$RUNNER_TEMP/gdi-recovery.env"
+          chmod 600 "$RUNNER_TEMP/gdi-recovery.env"
+      - name: Restore synthetic Auth and application data into independent stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_db=supabase_db_gdi-synthetic-ci
+          dump="$RUNNER_TEMP/gdi-hosted-staging.dump"
+          umask 077
+          # Same custom-archive selection and restoration used by hosted recovery.
+          docker exec "$source_db" pg_dump -U postgres -d postgres --format=custom > "$dump" 2> "$RUNNER_TEMP/gdi-local-dump-error.log" || { echo '::error::Synthetic dump failed; details withheld.'; exit 1; }
+          # A truncated archive must fail without applying any data.
+          cp "$dump" "$RUNNER_TEMP/gdi-local-intact.dump"
+          truncate -s 12 "$dump"
+          if bash tests/integration/restore-selected-recovery.sh supabase_db_gdi-recovery-ci > "$RUNNER_TEMP/gdi-corrupt-retry.log" 2>&1; then echo '::error::Corrupt archive was accepted.'; exit 1; fi
+          grep -q 'stage=archive_list' "$RUNNER_TEMP/gdi-corrupt-retry.log" || { echo '::error::Unexpected corruption-test result.'; exit 1; }
+          mv "$RUNNER_TEMP/gdi-local-intact.dump" "$dump"
+          # An intentionally orphaned local fixture must fail FK validation.
+          if bash tests/integration/restore-selected-recovery.sh supabase_db_gdi-recovery-ci --test-orphan > "$RUNNER_TEMP/gdi-orphan-test.log" 2>&1; then echo '::error::Orphan FK was accepted.'; exit 1; fi
+          grep -q 'category=foreign_key' "$RUNNER_TEMP/gdi-orphan-test.log" || { echo '::error::Unexpected orphan-test result.'; exit 1; }
+          # Force failure after the COPYs and FK checks; table rows must roll back.
+          if bash tests/integration/restore-selected-recovery.sh supabase_db_gdi-recovery-ci --test-rollback > "$RUNNER_TEMP/gdi-rollback-test.log" 2>&1; then echo '::error::Injected transaction failure was accepted.'; exit 1; fi
+          grep -q 'category=expected_test_rollback' "$RUNNER_TEMP/gdi-rollback-test.log" || { echo '::error::Unexpected rollback-test result.'; exit 1; }
+          rows=$(docker exec supabase_db_gdi-recovery-ci psql -U postgres -d postgres -At -v ON_ERROR_STOP=1 -c 'select (select count(*) from auth.users)+(select count(*) from public.profiles)')
+          test "$rows" = 0 || { echo '::error::Local restore transaction left partial rows.'; exit 1; }
+          # Sequence setval is not transactional; this is a disposable stack.
+          bash tests/integration/restore-selected-recovery.sh supabase_db_gdi-recovery-ci
+          # Verify app/Auth columns and the restored application sequence against
+          # the local synthetic source; do not claim hosted schema equivalence.
+          sql="select n.nspname,c.relname,a.attnum,a.attname,format_type(a.atttypid,a.atttypmod),a.attnotnull from pg_attribute a join pg_class c on c.oid=a.attrelid join pg_namespace n on n.oid=c.relnamespace where a.attnum>0 and not a.attisdropped and c.relkind in ('r','p') and (n.nspname='public' or (n.nspname='auth' and c.relname in ('users','identities','mfa_factors'))) order by 1,2,3"
+          docker exec "$source_db" psql -U postgres -d postgres -At -v ON_ERROR_STOP=1 -c "$sql" > "$RUNNER_TEMP/gdi-local-source-schema"
+          docker exec supabase_db_gdi-recovery-ci psql -U postgres -d postgres -At -v ON_ERROR_STOP=1 -c "$sql" > "$RUNNER_TEMP/gdi-local-target-schema"
+          cmp -s "$RUNNER_TEMP/gdi-local-source-schema" "$RUNNER_TEMP/gdi-local-target-schema" || { echo '::error::Local recovery schema differs; details withheld.'; exit 1; }
+          source_seq=$(docker exec "$source_db" psql -U postgres -d postgres -At -c 'select last_value,is_called from public.student_number_seq')
+          target_seq=$(docker exec supabase_db_gdi-recovery-ci psql -U postgres -d postgres -At -c 'select last_value,is_called from public.student_number_seq')
+          test "$source_seq" = "$target_seq" || { echo '::error::Local recovery sequence differs.'; exit 1; }
+          # Refuse to overwrite restored data, including after an accidental retry.
+          if bash tests/integration/restore-selected-recovery.sh supabase_db_gdi-recovery-ci > "$RUNNER_TEMP/gdi-local-retry.log" 2>&1; then
+            echo '::error::A nonempty target was accepted.'; exit 1
+          fi
+          grep -q 'category=target_not_empty' "$RUNNER_TEMP/gdi-local-retry.log" || { echo '::error::Retry failed for an unexpected reason.'; exit 1; }
+      - name: Build restored application against recovery backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a; source "$RUNNER_TEMP/gdi-recovery.env"; set +a
+          echo "::add-mask::$ANON_KEY"
+          echo "::add-mask::$SERVICE_ROLE_KEY"
+          bash tests/integration/start-recovery-app.sh
+      - name: Restore exported storage and validate recovered application
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a; source "$RUNNER_TEMP/gdi-recovery.env"; set +a
+          echo "::add-mask::$ANON_KEY"; echo "::add-mask::$SERVICE_ROLE_KEY"
+          export GDI_RECOVERY_LOCAL_ONLY=1 API_URL=http://127.0.0.1:55321
+          node tests/integration/hosted-recovery.mjs restore-storage
+          node tests/integration/hosted-recovery.mjs verify
+      - name: Clean registered local-only recovery fixture
+        if: ${{ always() && steps.local_recovery_fixture.outcome != 'skipped' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a; source "$RUNNER_TEMP/gdi-local.env"; set +a
+          export GDI_RECOVERY_LOCAL_ONLY=1 API_URL=http://127.0.0.1:54321
+          node tests/integration/hosted-recovery.mjs cleanup
+      - name: Rehearse isolated synthetic database backup and restore
+        if: ${{ !cancelled() && steps.local_stack.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          db=supabase_db_gdi-synthetic-ci
+          docker exec "$db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "create table public.gdi_backup_probe (id integer primary key, label text not null); insert into public.gdi_backup_probe values (1,'synthetic-only');"
+          docker exec "$db" pg_dump -U postgres -d postgres -Fc -t public.gdi_backup_probe > "$RUNNER_TEMP/gdi-synthetic-probe.dump"
+          docker exec "$db" createdb -U postgres gdi_restore_probe
+          docker exec -i "$db" pg_restore -U postgres -d gdi_restore_probe --no-owner --no-privileges --exit-on-error < "$RUNNER_TEMP/gdi-synthetic-probe.dump"
+          test "$(docker exec "$db" psql -U postgres -d gdi_restore_probe -Atc 'select label from public.gdi_backup_probe where id=1')" = synthetic-only
+          echo 'PASS synthetic table backup restored into separate disposable database (not a full recovery).'
+      - name: Rehearse full synthetic database dump and restore
+        if: ${{ !cancelled() && steps.local_stack.outcome == 'success' && steps.core_api.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          db=supabase_db_gdi-synthetic-ci
+          dump="$RUNNER_TEMP/gdi-full-synthetic.dump"
+          err="$RUNNER_TEMP/gdi-full-restore.err"
+          docker exec "$db" pg_dump -U postgres -d postgres -Fc > "$dump" 2> "$err" || { echo '::error title=Full synthetic backup::pg_dump failed; details withheld'; exit 1; }
+          docker exec "$db" createdb -U postgres --template=template0 gdi_full_restore
+          # Platform GraphQL ACL references a missing wrapper on template0.
+          # Exclude only that platform-owned ACL: this is partial platform recovery.
+          docker cp "$dump" "$db:/tmp/gdi-full-synthetic.dump"
+          docker exec "$db" sh -c "pg_restore -l /tmp/gdi-full-synthetic.dump | grep -v 'ACL graphql_public FUNCTION graphql' > /tmp/gdi-restore.list"
+          if ! docker exec -e PGPASSWORD=postgres "$db" pg_restore -h 127.0.0.1 -U supabase_admin -d gdi_full_restore --exit-on-error -L /tmp/gdi-restore.list /tmp/gdi-full-synthetic.dump 2> "$err"; then
+            python3 - "$err" <<'PYERR'
+          import re, sys
+          for line in open(sys.argv[1]):
+              if 'error:' in line.lower():
+                  line = re.sub(r'[^A-Za-z0-9 _.:/-]', '', line.strip())[:180]
+                  print('::error title=Full synthetic restore::' + line)
+                  break
+          else:
+              print('::error title=Full synthetic restore::restore failed; details withheld')
+          PYERR
+            exit 1
+          fi
+          result=$(docker exec "$db" psql -U postgres -d gdi_full_restore -Atc "select count(*) from public.courses where title = 'Synthetic integration course'")
+          test "$result" = 1
+          # Compare selected owners, ACLs, policies and synthetic Auth/storage metadata.
+          # Both databases are in this disposable local cluster; no application
+          # cutover or independent second Supabase stack is asserted here.
+          sql="select md5(string_agg(x, '|' order by x)) from (select c.oid::regclass::text || ':' || pg_get_userbyid(c.relowner) || ':' || coalesce(c.relacl::text,'') x from pg_class c join pg_namespace n on n.oid=c.relnamespace where (n.nspname,c.relname) in (('public','profiles'),('public','students'),('public','courses'),('public','enrollments'),('storage','objects')) union all select p.polname || ':' || coalesce(pg_get_expr(p.polqual,p.polrelid),'') || ':' || coalesce(pg_get_expr(p.polwithcheck,p.polrelid),'') from pg_policy p where p.polrelid in ('public.profiles'::regclass,'public.students'::regclass,'public.courses'::regclass,'public.enrollments'::regclass,'storage.objects'::regclass) union all select 'synthetic_users:'||count(*) from auth.users where email like '%@example.invalid' union all select 'synthetic_objects:'||count(*) from storage.objects where name like '%synthetic%' or name like '%restored%') checks"
+          before=$(docker exec "$db" psql -U postgres -d postgres -Atc "$sql")
+          after=$(docker exec "$db" psql -U postgres -d gdi_full_restore -Atc "$sql")
+          test -n "$before" && test "$before" = "$after"
+          echo 'PASS selected synthetic ownership, grants, RLS, Auth users and storage metadata match after restore.'
+
+  image-recovery:
+    needs: installer-only-classifier
+    if: github.head_ref == 'arena/1e99fc5d-gdigemsjewlry' && needs.installer-only-classifier.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build isolated staging candidate image
+        shell: bash
+        run: |
+          set -euo pipefail
+          url=https://example.supabase.co
+          key=ci-public-placeholder-not-a-secret
+          sha=$(printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_ANON_KEY=%s' "$url" "$key" | sha256sum | cut -d' ' -f1)
+          docker build -f deploy/backend-staging/Dockerfile -t gdi-core-synthetic:${GITHUB_SHA} --build-arg NEXT_PUBLIC_SUPABASE_URL="$url" --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="$key" --build-arg GDI_STAGING_CONFIG_SHA="$sha" .
+          image_id=$(docker image inspect gdi-core-synthetic:${GITHUB_SHA} --format '{{.Id}}')
+          echo "::notice title=Isolated image ID::${image_id}"
+      - name: Start, check and restart candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name gdi-core-ci -p 127.0.0.1:13247:3001 --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --tmpfs /app/apps/master-os/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000 --cap-drop ALL --security-opt no-new-privileges gdi-core-synthetic:${GITHUB_SHA}
+          for attempt in {1..60}; do if curl -fsS http://127.0.0.1:13247/api/health/live >/dev/null; then break; fi; sleep 2; done
+          bash deploy/backend-staging/check.sh 13247
+          docker restart gdi-core-ci >/dev/null
+          for attempt in {1..60}; do if curl -fsS http://127.0.0.1:13247/api/health/live >/dev/null; then break; fi; sleep 2; done
+          bash deploy/backend-staging/check.sh 13247
+          echo 'PASS isolated image start, health and same-container restart; not an application/data recovery.'
+
+  private-https-rehearsal:
+    needs: installer-only-classifier
+    if: github.head_ref == 'arena/1e99fc5d-gdigemsjewlry' && needs.installer-only-classifier.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check private HTTPS client authentication and routing
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$RUNNER_TEMP/gdi-tls"
+          mkdir -m 700 "$tmp"
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout "$tmp/ca.key" -out "$tmp/client-ca.crt" -days 1 -subj '/CN=synthetic-client-ca' >/dev/null 2>&1
+          openssl req -new -newkey rsa:2048 -nodes -keyout "$tmp/client.key" -out "$tmp/client.csr" -subj '/CN=synthetic-client' >/dev/null 2>&1
+          openssl x509 -req -in "$tmp/client.csr" -CA "$tmp/client-ca.crt" -CAkey "$tmp/ca.key" -CAcreateserial -out "$tmp/client.crt" -days 1 >/dev/null 2>&1
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout "$tmp/server.key" -out "$tmp/server.crt" -days 1 -subj '/CN=gdi-staging.ceyteq.online' -addext 'subjectAltName=DNS:gdi-staging.ceyteq.online' >/dev/null 2>&1
+          chmod 644 "$tmp/server.crt" "$tmp/server.key" "$tmp/client-ca.crt"
+          docker network create gdi-private-ci >/dev/null
+          docker run -d --name gdi-dummy-ci --network gdi-private-ci --network-alias master-os node:22.22.3-bookworm-slim node -e "require('http').createServer((q,r)=>r.end('synthetic-private-backend')).listen(3001,'0.0.0.0')" >/dev/null
+          docker run -d --name gdi-https-ci --network gdi-private-ci -p 127.0.0.1:18443:8443 -v "$PWD/deploy/private-https/Caddyfile:/etc/caddy/Caddyfile:ro" -v "$tmp:/run/gdi-tls:ro" caddy:2.10.2 >/dev/null
+          for i in {1..30}; do
+            if curl --noproxy '*' -fsS --resolve gdi-staging.ceyteq.online:18443:127.0.0.1 --cacert "$tmp/server.crt" --cert "$tmp/client.crt" --key "$tmp/client.key" https://gdi-staging.ceyteq.online:18443/ > "$tmp/out" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          test "$(cat "$tmp/out")" = synthetic-private-backend
+          if curl --noproxy '*' -fsS --resolve gdi-staging.ceyteq.online:18443:127.0.0.1 --cacert "$tmp/server.crt" https://gdi-staging.ceyteq.online:18443/ >/dev/null 2>&1; then
+            echo '::error::TLS client without a certificate was unexpectedly accepted'; exit 1
+          fi
+          echo 'PASS verified client certificate required and synthetic upstream reached.'
+
+  installer-candidate-rehearsal:
+    needs: installer-only-classifier
+    if: github.head_ref == 'arena/1e99fc5d-gdigemsjewlry' && needs.installer-only-classifier.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Rehearse verified staging image installation and exact rollback
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Uses the existing immutable archive only; never builds or publishes it.
+          pwsh -NoProfile -File deploy/gdi-staging/Invoke-GdiStaging.ps1 -Action Install
+          pwsh -NoProfile -File deploy/gdi-staging/Invoke-GdiStaging.ps1 -Action Rollback
+          if docker container inspect gdi-master-os-staging-release-50599564629-2 >/dev/null 2>&1; then
+            echo '::error::Recorded staging container remains after rollback.'; exit 1
+          fi
+          echo 'PASS isolated installer and exact-container rollback; no shared host changed.'
