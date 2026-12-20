@@ -11,7 +11,9 @@ import { RecoveryOperationError } from './recovery-diagnostics.mjs';
 const mode = process.argv[2];
 assert.ok(['create','backup-storage','restore-storage','verify','cleanup'].includes(mode));
 const source = ['create','backup-storage','cleanup'].includes(mode);
-const expected = source ? 'https://qxzraecsywjqefjzsmca.supabase.co' : 'http://127.0.0.1:55321';
+// Rehearsal mode is local-only and cannot connect to the hosted source.
+const localOnly = process.env.GDI_RECOVERY_LOCAL_ONLY === '1';
+const expected = source ? (localOnly ? 'http://127.0.0.1:54321' : 'https://qxzraecsywjqefjzsmca.supabase.co') : 'http://127.0.0.1:55321';
 assert.equal(new URL(process.env.API_URL).origin, expected);
 const u = new URL(process.env.API_URL); assert.equal(u.pathname, '/'); assert.equal(u.search, ''); assert.equal(u.hash, '');
 const root = process.env.RUNNER_TEMP; assert.ok(root?.startsWith('/'));
@@ -120,6 +122,8 @@ try {
   const factors=await operation('mfa.restored_list',()=>client.auth.mfa.listFactors()); const factor=factors.totp.find(x=>x.status==='verified'); assert.ok(factor);
   const challenge=await operation('mfa.restored_challenge',()=>client.auth.mfa.challenge({factorId:factor.id}));
   await operation('mfa.restored_verify',()=>client.auth.mfa.verify({factorId:factor.id,challengeId:challenge.id,code:totp(f.totp)}));
+  const assurance=await operation('mfa.restored_assurance',()=>client.auth.mfa.getAuthenticatorAssuranceLevel());
+  if(assurance.currentLevel!=='aal2')throw new RecoveryOperationError('mfa.restored_assurance',{});
   const course=await operation('course.restored_read',()=>client.from('courses').select('title').eq('id',f.courseId).single()); assert.equal(course.title,`Recovery synthetic ${f.runId}`);
   stage='verify local recovery application';
   browser=await chromium.launch({channel:'chrome',args:['--no-sandbox']}); const page=await browser.newPage(); page.setDefaultTimeout(30000);

@@ -47,6 +47,8 @@ jobs:
           python3 tests/integration/hosted-recovery-db-env.test.py
           python3 tests/integration/hosted-recovery-ca.test.py
           python3 tests/integration/hosted-recovery-dump.test.py
+          python3 tests/integration/recovery-restore-error.test.py
+          python3 tests/integration/restore-selected-recovery.test.py
           node --check tests/integration/hosted-recovery.mjs
           node --test tests/integration/recovery-diagnostics.test.mjs
           cp tests/integration/hosted-recovery.mjs tests/integration/recovery-diagnostics.mjs accepted/tests/integration/
@@ -147,18 +149,7 @@ jobs:
       - name: Restore application and selected Auth data to the disposable stack
         run: |
           set -euo pipefail
-          db=supabase_db_gdi-hosted-recovery-ci
-          dump="$RUNNER_TEMP/gdi-hosted-staging.dump"
-          # Local migrations supply schema, RLS and grants. Restore only public
-          # application data plus users, identities and MFA factors, not the
-          # hosted platform schemas or configuration. Trigger suppression is
-          # limited to this one disposable restore session.
-          if ! { printf 'SET session_replication_role=replica;\n';
-            docker exec -i "$db" pg_restore --data-only --no-owner --no-acl --schema=public < "$dump" || exit 1;
-            docker exec -i "$db" pg_restore --data-only --no-owner --no-acl --schema=auth --table=users --table=identities --table=mfa_factors < "$dump" || exit 1;
-          } 2> "$RUNNER_TEMP/gdi-restore-dump.log" | docker exec -i -e PGPASSWORD=postgres "$db" psql -h 127.0.0.1 -U supabase_admin -d postgres -v ON_ERROR_STOP=1 > "$RUNNER_TEMP/gdi-restore.log" 2>&1; then
-            echo '::error::Selected data restore failed; details withheld.'; exit 1
-          fi
+          bash tests/integration/restore-selected-recovery.sh supabase_db_gdi-hosted-recovery-ci
       - name: Restore and verify object bytes on disposable stack
         run: |
           set -euo pipefail
@@ -171,13 +162,7 @@ jobs:
           set -euo pipefail
           set -a; source "$RUNNER_TEMP/gdi-recovery.env"; set +a
           echo "::add-mask::$ANON_KEY"; echo "::add-mask::$SERVICE_ROLE_KEY"
-          export NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:55321 NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
-          export NEXT_PUBLIC_ENABLE_ROLE_MANAGEMENT=false NEXT_PUBLIC_ENABLE_ATTENDANCE_SCANNER=false NEXT_PUBLIC_ENABLE_STUDENT_QR=false NEXT_PUBLIC_ENABLE_LIBRARY_STORAGE=false NEXT_PUBLIC_ENABLE_STUDENT_REGISTRATION=false NEXT_PUBLIC_ENABLE_COURSE_SELF_ENROLLMENT=false NEXT_PUBLIC_ENABLE_STUDENT_ONLINE_CLASSES=false GDI_ENABLE_ATTENDANCE_SCANNER=false
-          cd accepted
-          npm run build --workspace=@gdi/master-os > "$RUNNER_TEMP/gdi-recovery-build.log" 2>&1 || { echo '::error::Recovery-only application build failed; output withheld.'; exit 1; }
-          node node_modules/next/dist/bin/next start apps/master-os --hostname 127.0.0.1 --port 13248 > "$RUNNER_TEMP/gdi-recovery-app.log" 2>&1 &
-          for attempt in {1..60}; do if curl -fsS http://127.0.0.1:13248/api/health/live >/dev/null 2>&1; then exit 0; fi; sleep 2; done
-          echo '::error::Recovery-only application did not become healthy.'; exit 1
+          cd accepted && bash ../tests/integration/start-recovery-app.sh
       - name: Verify recovered Auth, MFA, RLS, Storage and application
         run: |
           set -euo pipefail

@@ -22,6 +22,10 @@ jobs:
         with:
           version: 2.75.0
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Validate restore guard and diagnostics
+        run: |
+          python3 tests/integration/recovery-restore-error.test.py
+          python3 tests/integration/restore-selected-recovery.test.py
       - name: Create disposable local-only Supabase project
         id: local_stack
         shell: bash
@@ -142,13 +146,16 @@ jobs:
           )
           test -z "$result" || { echo "::error::Unexpected effective privilege: $result"; exit 1; }
           echo 'PASS effective ordinary-role table and profile column privileges.'
-      - name: Build independent synthetic recovery fixture
+      - name: Build local-only synthetic recovery fixture and export storage
+        id: local_recovery_fixture
         shell: bash
         run: |
           set -euo pipefail
           set -a; source "$RUNNER_TEMP/gdi-local.env"; set +a
-          export GDI_RECOVERY_FIXTURE="$RUNNER_TEMP/gdi-recovery-fixture.json"
-          node tests/integration/recovery-independent.mjs create
+          echo "::add-mask::$ANON_KEY"; echo "::add-mask::$SERVICE_ROLE_KEY"
+          export GDI_RECOVERY_LOCAL_ONLY=1 API_URL=http://127.0.0.1:54321
+          node tests/integration/hosted-recovery.mjs create
+          node tests/integration/hosted-recovery.mjs backup-storage
       - name: Start separate recovery Supabase stack
         shell: bash
         run: |
@@ -204,18 +211,40 @@ jobs:
         run: |
           set -euo pipefail
           source_db=supabase_db_gdi-synthetic-ci
-          recovery_db=supabase_db_gdi-recovery-ci
-          dump="$RUNNER_TEMP/gdi-recovery-data.sql"
-          # Only selected synthetic application and Auth tables; no production data.
-          docker exec "$source_db" pg_dump -U postgres -d postgres --data-only --column-inserts \
-            -t auth.users -t auth.identities -t auth.mfa_factors \
-            -t public.profiles -t public.students -t public.courses -t public.enrollments -t public.library_items > "$dump"
-          # The fresh disposable target already has its own platform schema and
-          # buckets. Suppress triggers only inside this one restore session.
-          { printf 'set session_replication_role=replica;\n'; cat "$dump"; } | \
-            docker exec -i -e PGPASSWORD=postgres "$recovery_db" psql -h 127.0.0.1 -U supabase_admin -d postgres -v ON_ERROR_STOP=1 > "$RUNNER_TEMP/gdi-recovery-restore.log" 2>&1 || {
-              echo '::error title=Independent recovery::Synthetic data restore failed; details withheld.'; exit 1;
-            }
+          dump="$RUNNER_TEMP/gdi-hosted-staging.dump"
+          umask 077
+          # Same custom-archive selection and restoration used by hosted recovery.
+          docker exec "$source_db" pg_dump -U postgres -d postgres --format=custom > "$dump" 2> "$RUNNER_TEMP/gdi-local-dump-error.log" || { echo '::error::Synthetic dump failed; details withheld.'; exit 1; }
+          # A truncated archive must fail without applying any data.
+          cp "$dump" "$RUNNER_TEMP/gdi-local-intact.dump"
+          truncate -s 12 "$dump"
+          if bash tests/integration/restore-selected-recovery.sh supabase_db_gdi-recovery-ci > "$RUNNER_TEMP/gdi-corrupt-retry.log" 2>&1; then echo '::error::Corrupt archive was accepted.'; exit 1; fi
+          grep -q 'stage=archive_list' "$RUNNER_TEMP/gdi-corrupt-retry.log" || { echo '::error::Unexpected corruption-test result.'; exit 1; }
+          mv "$RUNNER_TEMP/gdi-local-intact.dump" "$dump"
+          # An intentionally orphaned local fixture must fail FK validation.
+          if bash tests/integration/restore-selected-recovery.sh supabase_db_gdi-recovery-ci --test-orphan > "$RUNNER_TEMP/gdi-orphan-test.log" 2>&1; then echo '::error::Orphan FK was accepted.'; exit 1; fi
+          grep -q 'category=foreign_key' "$RUNNER_TEMP/gdi-orphan-test.log" || { echo '::error::Unexpected orphan-test result.'; exit 1; }
+          # Force failure after the COPYs and FK checks; table rows must roll back.
+          if bash tests/integration/restore-selected-recovery.sh supabase_db_gdi-recovery-ci --test-rollback > "$RUNNER_TEMP/gdi-rollback-test.log" 2>&1; then echo '::error::Injected transaction failure was accepted.'; exit 1; fi
+          grep -q 'category=expected_test_rollback' "$RUNNER_TEMP/gdi-rollback-test.log" || { echo '::error::Unexpected rollback-test result.'; exit 1; }
+          rows=$(docker exec supabase_db_gdi-recovery-ci psql -U postgres -d postgres -At -v ON_ERROR_STOP=1 -c 'select (select count(*) from auth.users)+(select count(*) from public.profiles)')
+          test "$rows" = 0 || { echo '::error::Local restore transaction left partial rows.'; exit 1; }
+          # Sequence setval is not transactional; this is a disposable stack.
+          bash tests/integration/restore-selected-recovery.sh supabase_db_gdi-recovery-ci
+          # Verify app/Auth columns and the restored application sequence against
+          # the local synthetic source; do not claim hosted schema equivalence.
+          sql="select n.nspname,c.relname,a.attnum,a.attname,format_type(a.atttypid,a.atttypmod),a.attnotnull from pg_attribute a join pg_class c on c.oid=a.attrelid join pg_namespace n on n.oid=c.relnamespace where a.attnum>0 and not a.attisdropped and c.relkind in ('r','p') and (n.nspname='public' or (n.nspname='auth' and c.relname in ('users','identities','mfa_factors'))) order by 1,2,3"
+          docker exec "$source_db" psql -U postgres -d postgres -At -v ON_ERROR_STOP=1 -c "$sql" > "$RUNNER_TEMP/gdi-local-source-schema"
+          docker exec supabase_db_gdi-recovery-ci psql -U postgres -d postgres -At -v ON_ERROR_STOP=1 -c "$sql" > "$RUNNER_TEMP/gdi-local-target-schema"
+          cmp -s "$RUNNER_TEMP/gdi-local-source-schema" "$RUNNER_TEMP/gdi-local-target-schema" || { echo '::error::Local recovery schema differs; details withheld.'; exit 1; }
+          source_seq=$(docker exec "$source_db" psql -U postgres -d postgres -At -c 'select last_value,is_called from public.student_number_seq')
+          target_seq=$(docker exec supabase_db_gdi-recovery-ci psql -U postgres -d postgres -At -c 'select last_value,is_called from public.student_number_seq')
+          test "$source_seq" = "$target_seq" || { echo '::error::Local recovery sequence differs.'; exit 1; }
+          # Refuse to overwrite restored data, including after an accidental retry.
+          if bash tests/integration/restore-selected-recovery.sh supabase_db_gdi-recovery-ci > "$RUNNER_TEMP/gdi-local-retry.log" 2>&1; then
+            echo '::error::A nonempty target was accepted.'; exit 1
+          fi
+          grep -q 'category=target_not_empty' "$RUNNER_TEMP/gdi-local-retry.log" || { echo '::error::Retry failed for an unexpected reason.'; exit 1; }
       - name: Build restored application against recovery backend
         shell: bash
         run: |
@@ -223,18 +252,24 @@ jobs:
           set -a; source "$RUNNER_TEMP/gdi-recovery.env"; set +a
           echo "::add-mask::$ANON_KEY"
           echo "::add-mask::$SERVICE_ROLE_KEY"
-          url=http://127.0.0.1:55321
-          sha=$(printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_ANON_KEY=%s' "$url" "$ANON_KEY" | sha256sum | cut -d' ' -f1)
-          docker build -f deploy/backend-staging/Dockerfile -t gdi-recovery-ci --build-arg NEXT_PUBLIC_SUPABASE_URL="$url" --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY" --build-arg GDI_STAGING_CONFIG_SHA="$sha" .
-          docker run -d --name gdi-recovery-app-ci --network host -e PORT=13248 --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --tmpfs /app/apps/master-os/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000 --cap-drop ALL --security-opt no-new-privileges gdi-recovery-ci
-          for attempt in {1..60}; do if curl -fsS http://127.0.0.1:13248/api/health/live >/dev/null; then break; fi; sleep 2; done
-      - name: Validate restored Auth, MFA, RLS, Storage and application
+          bash tests/integration/start-recovery-app.sh
+      - name: Restore exported storage and validate recovered application
         shell: bash
         run: |
           set -euo pipefail
           set -a; source "$RUNNER_TEMP/gdi-recovery.env"; set +a
-          export GDI_RECOVERY_FIXTURE="$RUNNER_TEMP/gdi-recovery-fixture.json"
-          node tests/integration/recovery-independent.mjs restore
+          echo "::add-mask::$ANON_KEY"; echo "::add-mask::$SERVICE_ROLE_KEY"
+          export GDI_RECOVERY_LOCAL_ONLY=1 API_URL=http://127.0.0.1:55321
+          node tests/integration/hosted-recovery.mjs restore-storage
+          node tests/integration/hosted-recovery.mjs verify
+      - name: Clean registered local-only recovery fixture
+        if: ${{ always() && steps.local_recovery_fixture.outcome != 'skipped' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a; source "$RUNNER_TEMP/gdi-local.env"; set +a
+          export GDI_RECOVERY_LOCAL_ONLY=1 API_URL=http://127.0.0.1:54321
+          node tests/integration/hosted-recovery.mjs cleanup
       - name: Rehearse isolated synthetic database backup and restore
         if: ${{ !cancelled() && steps.local_stack.outcome == 'success' }}
         shell: bash
@@ -346,3 +381,28 @@ jobs:
             echo '::error::TLS client without a certificate was unexpectedly accepted'; exit 1
           fi
           echo 'PASS verified client certificate required and synthetic upstream reached.'
+
+  installer-candidate-rehearsal:
+    if: github.head_ref == 'arena/1e99fc5d-gdigemsjewlry'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Rehearse verified staging image installation and exact rollback
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Uses the existing immutable archive only; never builds or publishes it.
+          pwsh -NoProfile -File deploy/gdi-staging/Invoke-GdiStaging.ps1 -Action Install
+          pwsh -NoProfile -File deploy/gdi-staging/Invoke-GdiStaging.ps1 -Action Rollback
+          if docker container inspect gdi-master-os-staging-release-50599564629-2 >/dev/null 2>&1; then
+            echo '::error::Recorded staging container remains after rollback.'; exit 1
+          fi
+          echo 'PASS isolated installer and exact-container rollback; no shared host changed.'
