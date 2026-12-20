@@ -76,12 +76,12 @@ jobs:
           cd "$RUNNER_TEMP/gdi-artifact"
           gh attestation verify gdi-master-os-staging.tar --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/core-staging-artifact.yml" >/dev/null
           tag="gdi-staging-d5a81c4-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          gh release create "$tag" --target d5a81c4d29e505d9b4263f9e6dccb9bc769b6d67 --draft --prerelease --title "GDI staging image candidate (not production)" --notes 'Synthetic staging candidate only. Not production approved. Review provenance, configuration, recovery and installation gates before use.'
-          gh release upload "$tag" gdi-master-os-staging.tar SHA256SUMS IMAGE_ID SOURCE_COMMIT PUBLIC_CONFIG_SHA256
-          gh release edit "$tag" --draft=false --prerelease --latest=false
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target d5a81c4d29e505d9b4263f9e6dccb9bc769b6d67 --draft --prerelease --title "GDI staging image candidate (not production)" --notes 'Synthetic staging candidate only. Not production approved. Review provenance, configuration, recovery and installation gates before use.'
+          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" gdi-master-os-staging.tar SHA256SUMS IMAGE_ID SOURCE_COMMIT PUBLIC_CONFIG_SHA256
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --latest=false
           test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .immutable)" = true || { echo '::error::Published prerelease is mutable; DO NOT install it'; exit 1; }
           mkdir verify && cd verify
-          gh release download "$tag" --pattern gdi-master-os-staging.tar --pattern SHA256SUMS
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern gdi-master-os-staging.tar --pattern SHA256SUMS
           sha256sum --check SHA256SUMS
           gh attestation verify gdi-master-os-staging.tar --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/core-staging-artifact.yml" >/dev/null
           echo "Immutable staging prerelease verified: $tag"
