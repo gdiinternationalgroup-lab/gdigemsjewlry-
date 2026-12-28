@@ -1,10 +1,17 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["scripts/check-public-env.mjs", "scripts/check-public-env.d.mts"],
   "globalEnv": [
     "NEXT_PUBLIC_SUPABASE_URL",
+    "GDI_CONNECTED_RELEASE",
+    "NEXT_PUBLIC_GDI_EXPECTED_SUPABASE_PROJECT_REF",
     "NEXT_PUBLIC_SUPABASE_ANON_KEY",
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
     "NEXT_PUBLIC_COMPANION_APK_URL",
+    "NEXT_PUBLIC_STUDENT_STAGING_ENABLED",
+    "NEXT_PUBLIC_STUDENT_SIGNUP_ENABLED",
+    "NEXT_PUBLIC_ACADEMY_WEBSITE_URL",
+    "NEXT_PUBLIC_STUDENT_APP_URL",
     "NODE_ENV"
   ],
   "tasks": {

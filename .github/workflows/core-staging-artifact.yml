@@ -1,0 +1,87 @@
+name: GDI immutable staging image candidate
+# Public, non-production artifact only. No job runs unless the owner pins this
+# workflow's PR head and configures the staging environment. The image source is
+# the commit that passed hosted acceptance, not the workflow's newer PR head.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+jobs:
+  staging-release:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'arena/1e99fc5d-gdigemsjewlry' &&
+      vars.GDI_STAGING_ARTIFACT_APPROVED_SHA != '' &&
+      vars.GDI_STAGING_IMMUTABLES_CONFIRMED == 'true' &&
+      github.event.pull_request.head.sha == vars.GDI_STAGING_ARTIFACT_APPROVED_SHA
+    environment: gdi-synthetic-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check public repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = false
+          # GITHUB_TOKEN cannot query the admin-only immutability setting. The
+          # owner must enable it before setting the confirmation variable; the
+          # published release's actual immutable field is checked below.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: d5a81c4d29e505d9b4263f9e6dccb9bc769b6d67
+          persist-credentials: false
+      - name: Build, export and smoke-test the accepted staging source
+        env:
+          ANON_KEY: ${{ secrets.GDI_STAGING_ANON_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_sha=d5a81c4d29e505d9b4263f9e6dccb9bc769b6d67
+          test "$(git rev-parse HEAD)" = "$source_sha"
+          test -n "$ANON_KEY" || { echo '::error::Missing staging publishable key'; exit 1; }
+          # Fail closed before constructing a public image if the environment
+          # accidentally contains a privileged or unrecognised credential.
+          node -e 'const k=process.env.ANON_KEY; if(k.startsWith("sb_publishable_")) process.exit(0); try { const p=JSON.parse(Buffer.from(k.split(".")[1],"base64url")); if(k.split(".").length===3 && p.role==="anon" && p.ref==="qxzraecsywjqefjzsmca") process.exit(0); } catch {} console.error("Unrecognised or non-anon staging key; refusing public build"); process.exit(1)'
+          url=https://qxzraecsywjqefjzsmca.supabase.co
+          config_sha=$(printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_ANON_KEY=%s' "$url" "$ANON_KEY" | sha256sum | cut -d' ' -f1)
+          docker build -f deploy/backend-staging/Dockerfile -t gdi-staging-accepted:ci --build-arg NEXT_PUBLIC_SUPABASE_URL="$url" --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY" --build-arg GDI_STAGING_CONFIG_SHA="$config_sha" .
+          mkdir -p "$RUNNER_TEMP/gdi-artifact"
+          docker image save gdi-staging-accepted:ci -o "$RUNNER_TEMP/gdi-artifact/gdi-master-os-staging.tar"
+          cd "$RUNNER_TEMP/gdi-artifact"
+          sha256sum gdi-master-os-staging.tar > SHA256SUMS
+          docker image load -i gdi-master-os-staging.tar >/dev/null
+          docker image inspect gdi-staging-accepted:ci --format '{{.Id}}' > IMAGE_ID
+          printf '%s\n' "$source_sha" > SOURCE_COMMIT
+          printf '%s\n' "$config_sha" > PUBLIC_CONFIG_SHA256
+          docker run -d --name gdi-staging-artifact-ci -p 127.0.0.1:13247:3001 --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --tmpfs /app/apps/master-os/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000 --cap-drop ALL --security-opt no-new-privileges gdi-staging-accepted:ci >/dev/null
+          for n in {1..60}; do if curl -fsS http://127.0.0.1:13247/api/health/live >/dev/null; then break; fi; sleep 2; done
+          curl -fsS http://127.0.0.1:13247/api/health/live >/dev/null
+          sha256sum --check SHA256SUMS
+      - name: Attest image archive provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: ${{ runner.temp }}/gdi-artifact/gdi-master-os-staging.tar
+      - name: Verify attestation and publish immutable staging prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/gdi-artifact"
+          gh attestation verify gdi-master-os-staging.tar --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/core-staging-artifact.yml" >/dev/null
+          tag="gdi-staging-d5a81c4-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target d5a81c4d29e505d9b4263f9e6dccb9bc769b6d67 --draft --prerelease --title "GDI staging image candidate (not production)" --notes 'Synthetic staging candidate only. Not production approved. Review provenance, configuration, recovery and installation gates before use.'
+          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" gdi-master-os-staging.tar SHA256SUMS IMAGE_ID SOURCE_COMMIT PUBLIC_CONFIG_SHA256
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --latest=false
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .immutable)" = true || { echo '::error::Published prerelease is mutable; DO NOT install it'; exit 1; }
+          mkdir verify && cd verify
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern gdi-master-os-staging.tar --pattern SHA256SUMS
+          sha256sum --check SHA256SUMS
+          gh attestation verify gdi-master-os-staging.tar --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/core-staging-artifact.yml" >/dev/null
+          echo "Immutable staging prerelease verified: $tag"

@@ -1,0 +1,187 @@
+name: GDI hosted synthetic staging recovery
+# Owner must approve this exact PR head and configure a separate restricted
+# environment. No scheduled, push, production, or default-branch execution.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  hosted-recovery:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'arena/1e99fc5d-gdigemsjewlry' &&
+      vars.GDI_STAGING_RECOVERY_APPROVED_SHA != '' &&
+      github.event.pull_request.head.sha == vars.GDI_STAGING_RECOVERY_APPROVED_SHA
+    environment: gdi-synthetic-staging-recovery
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: gdi-synthetic-hosted
+      cancel-in-progress: false
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout approved workflow tools
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Checkout previously accepted application and migrations
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: d5a81c4d29e505d9b4263f9e6dccb9bc769b6d67
+          path: accepted
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13
+        with:
+          version: 2.75.0
+      - name: Validate database connection guard and install dependencies
+        run: |
+          set -euo pipefail
+          python3 tests/integration/hosted-recovery-db-env.test.py
+          python3 tests/integration/hosted-recovery-ca.test.py
+          python3 tests/integration/hosted-recovery-dump.test.py
+          python3 tests/integration/recovery-restore-error.test.py
+          python3 tests/integration/restore-selected-recovery.test.py
+          node --check tests/integration/hosted-recovery.mjs
+          node --test tests/integration/recovery-diagnostics.test.mjs
+          cp tests/integration/hosted-recovery.mjs tests/integration/recovery-diagnostics.mjs accepted/tests/integration/
+          cd accepted
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Validate restricted staging database connection
+        env:
+          GDI_STAGING_DATABASE_URL: ${{ secrets.GDI_STAGING_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$GDI_STAGING_DATABASE_URL" || { echo '::error::Missing staging database connection'; exit 1; }
+          python3 tests/integration/hosted-recovery-db-env.py
+      - name: Start isolated recovery stack with accepted staging migrations
+        run: |
+          set -euo pipefail
+          tmp="$RUNNER_TEMP/gdi-hosted-recovery-stack"
+          mkdir -p "$tmp/supabase/migrations"
+          cp accepted/supabase/migrations/*.sql "$tmp/supabase/migrations/"
+          cp accepted/supabase/drafts/20261219_core_security_candidate.sql "$tmp/supabase/migrations/20261219000000_core_candidate.sql"
+          cp accepted/supabase/drafts/20261219_core_maintenance_privileges.sql "$tmp/supabase/migrations/20261219000100_core_maintenance.sql"
+          cp accepted/supabase/drafts/20261219_core_staging_observed_grants.sql "$tmp/supabase/migrations/20261219000200_core_staging_grants.sql"
+          cat > "$tmp/supabase/config.toml" <<'CONFIG'
+          project_id = "gdi-hosted-recovery-ci"
+          [api]
+          port = 55321
+          [db]
+          port = 55322
+          shadow_port = 55320
+          major_version = 17
+          [db.pooler]
+          enabled = false
+          port = 55329
+          [db.seed]
+          enabled = false
+          [studio]
+          enabled = false
+          port = 55323
+          [inbucket]
+          enabled = false
+          port = 55324
+          [analytics]
+          enabled = false
+          port = 55327
+          vector_port = 55328
+          [edge_runtime]
+          enabled = false
+          inspector_port = 55383
+          [auth]
+          enabled = true
+          site_url = "http://127.0.0.1:3000"
+          enable_signup = false
+          [auth.mfa.totp]
+          enroll_enabled = true
+          verify_enabled = true
+          CONFIG
+          cd "$tmp"
+          if ! supabase start > "$RUNNER_TEMP/gdi-recovery-start.log" 2>&1; then
+            echo '::error::Disposable recovery stack failed to start; details withheld.'; exit 1
+          fi
+          supabase status -o env > "$RUNNER_TEMP/gdi-recovery.env"
+          chmod 600 "$RUNNER_TEMP/gdi-recovery.env"
+      - name: Verify and install pinned Supabase database CA
+        run: |
+          set -euo pipefail
+          ca=tests/integration/certs/supabase-prod-ca-2021.crt
+          expected=700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7
+          printf '%s  %s\n' "$expected" "$ca" | sha256sum --check --status
+          openssl x509 -in "$ca" -noout -checkend 0 >/dev/null
+          openssl verify -CAfile "$ca" "$ca" >/dev/null
+          db=supabase_db_gdi-hosted-recovery-ci
+          docker cp "$ca" "$db:/tmp/gdi-supabase-prod-ca-2021.crt"
+          actual=$(docker exec "$db" sha256sum /tmp/gdi-supabase-prod-ca-2021.crt)
+          test "${actual%% *}" = "$expected"
+          echo 'PASS pinned Supabase CA verified and installed in disposable client container.'
+      - name: Create uniquely scoped hosted synthetic fixture
+        id: fixture
+        env:
+          API_URL: https://qxzraecsywjqefjzsmca.supabase.co
+          ANON_KEY: ${{ secrets.GDI_STAGING_ANON_KEY }}
+          SERVICE_ROLE_KEY: ${{ secrets.GDI_STAGING_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$ANON_KEY" && test -n "$SERVICE_ROLE_KEY" || { echo '::error::Missing staging API keys'; exit 1; }
+          cd accepted && node tests/integration/hosted-recovery.mjs create
+      - name: Export hosted staging database and private object bytes
+        env:
+          API_URL: https://qxzraecsywjqefjzsmca.supabase.co
+          ANON_KEY: ${{ secrets.GDI_STAGING_ANON_KEY }}
+          SERVICE_ROLE_KEY: ${{ secrets.GDI_STAGING_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          # Probe env-file fidelity, trust bundle, verified TLS, authentication,
+          # server/client versions and the dump. Only fixed error categories are
+          # logged; the archive stays private and is not uploaded.
+          python3 tests/integration/hosted-recovery-dump.py
+          cd accepted && node tests/integration/hosted-recovery.mjs backup-storage
+      - name: Restore application and selected Auth data to the disposable stack
+        run: |
+          set -euo pipefail
+          bash tests/integration/restore-selected-recovery.sh supabase_db_gdi-hosted-recovery-ci
+      - name: Restore and verify object bytes on disposable stack
+        run: |
+          set -euo pipefail
+          set -a; source "$RUNNER_TEMP/gdi-recovery.env"; set +a
+          echo "::add-mask::$ANON_KEY"; echo "::add-mask::$SERVICE_ROLE_KEY"
+          export API_URL=http://127.0.0.1:55321
+          cd accepted && node tests/integration/hosted-recovery.mjs restore-storage
+      - name: Build recovery-only application from accepted source
+        run: |
+          set -euo pipefail
+          set -a; source "$RUNNER_TEMP/gdi-recovery.env"; set +a
+          echo "::add-mask::$ANON_KEY"; echo "::add-mask::$SERVICE_ROLE_KEY"
+          cd accepted && bash ../tests/integration/start-recovery-app.sh
+      - name: Verify recovered Auth, MFA, RLS, Storage and application
+        run: |
+          set -euo pipefail
+          set -a; source "$RUNNER_TEMP/gdi-recovery.env"; set +a
+          echo "::add-mask::$ANON_KEY"; echo "::add-mask::$SERVICE_ROLE_KEY"
+          export API_URL=http://127.0.0.1:55321
+          cd accepted && node tests/integration/hosted-recovery.mjs verify
+          echo '::notice::Selected recovery passed; this is not a full Supabase platform/configuration restore or atomic cross-service snapshot.'
+      - name: Cleanup exactly registered hosted synthetic fixture resources
+        if: ${{ always() && steps.fixture.outcome != 'skipped' }}
+        env:
+          API_URL: https://qxzraecsywjqefjzsmca.supabase.co
+          ANON_KEY: ${{ secrets.GDI_STAGING_ANON_KEY }}
+          SERVICE_ROLE_KEY: ${{ secrets.GDI_STAGING_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+          cd accepted && node tests/integration/hosted-recovery.mjs cleanup
+      - name: Remove sensitive runner files
+        if: ${{ always() }}
+        run: |
+          rm -f "$RUNNER_TEMP/gdi-hosted-pg.env" "$RUNNER_TEMP/gdi-hosted-staging.dump" "$RUNNER_TEMP/gdi-hosted-recovery-fixture.json" "$RUNNER_TEMP/gdi-hosted-storage.json" "$RUNNER_TEMP/gdi-recovery.env" "$RUNNER_TEMP/gdi-dump-errors.log" "$RUNNER_TEMP/gdi-restore.log" "$RUNNER_TEMP/gdi-restore-dump.log" "$RUNNER_TEMP/gdi-recovery-start.log" "$RUNNER_TEMP/gdi-recovery-build.log" "$RUNNER_TEMP/gdi-recovery-app.log"
+          rm -rf "$RUNNER_TEMP/gdi-hosted-storage"

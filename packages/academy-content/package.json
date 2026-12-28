@@ -1,0 +1,8 @@
+{
+  "name": "@gdi/academy-content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { "./courses": "./src/courses.ts", "./leadership": "./src/leadership.ts" },
+  "scripts": { "typecheck": "tsc --noEmit", "lint": "eslint src" }
+}

@@ -4,6 +4,7 @@ WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY apps ./apps
 COPY packages ./packages
+COPY scripts/check-public-env.mjs scripts/check-public-env.d.mts ./scripts/
 COPY turbo.json tsconfig.base.json ./
 RUN npm ci --no-audit --no-fund
 
@@ -29,7 +30,9 @@ ENV NEXT_PUBLIC_COMPANION_APK_URL=${NEXT_PUBLIC_COMPANION_APK_URL} \
     NEXT_PUBLIC_ENABLE_ROLE_MANAGEMENT=${NEXT_PUBLIC_ENABLE_ROLE_MANAGEMENT} \
     NEXT_PUBLIC_ENABLE_ATTENDANCE_SCANNER=${NEXT_PUBLIC_ENABLE_ATTENDANCE_SCANNER}
 ENV NODE_ENV=production
-RUN npm run build --workspace=${APP_PACKAGE}
+# This is exclusively the existing disconnected/public-only deployment path.
+# Connected artifacts must use the separate guarded connected-release pipeline.
+RUN test "${GDI_PUBLIC_SITE_ONLY}" = "true" && npm run build --workspace=${APP_PACKAGE}
 RUN test -f "${APP_DIR}/.next/standalone/${APP_DIR}/server.js"
 
 FROM node:22.22.3-bookworm-slim AS runner
