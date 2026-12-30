@@ -1,0 +1,24 @@
+# Unified content development — not staging-ready
+
+## Existing inventory (repository evidence only)
+
+- `feedback_posts` has only author name, origin, short content, type, creator, created time and live flag. Initial policies allowed authenticated users to insert; later phase-one SQL replaces this with admin/marketing management. The Core security candidate revokes all direct access. Effective hosted grants/policies may differ and were not inspected in this phase. Existing wall subscribes to this table and cannot supply the requested CMS, moderation or safe sharing. Do not relax its permissions or reuse it as a drop-in CMS.
+- Baseline `events` and `event_bookings` are minimal Service Hub booking tables, not an editorial event catalogue or inquiry system. Core candidate revokes direct access. Do not enable them or conflate an inquiry with a confirmed booking.
+- Existing Master OS content routes and public Academy events/partnership pages are not a shared content management backend. Public event page intentionally has no unverified event announcements. The student app Live Feed remains explicitly unavailable.
+- Hosted schema, authentication settings, social platform permissions and deployed code were not inspected in this work. No hosted resources were accessed or changed.
+
+## Isolated candidate
+
+`supabase/drafts/20261220_unified_content_candidate.sql` is a **partial, review-only** design for centrally stored public editorial content. It is outside migrations and is not wired to website, app or Master OS. It defines one authoritative post, drafts, publication timing, distribution visibility, an explicit public projection, staff AAL2 checks, immutable slugs and an append-only audit accessible only to staff. Website/mobile visibility controls distribution, **not confidentiality**: either public endpoint can be queried directly. Do not use it for restricted or staff-only material. Public projection output must be rendered as text or through a reviewed HTML sanitization pipeline, never trusted as raw HTML.
+
+`tests/unit/content/unified-content.test.ts` runs synthetic SQL in an ephemeral PGlite PostgreSQL-compatible engine with mock Auth claims and roles. It tests a shared record through website/mobile filter queries, edit/unpublish, future publication, author spoofing, ordinary-user and AAL1 denial, protected audit and slug immutability. This is useful database-level development evidence but is **not a Supabase integration test**: it does not exercise PostgREST, the real `auth.jwt()`/`current_user_role()` implementation, network caching, website/mobile rendering or Master OS.
+
+## Remaining requirements and gates
+
+1. Independently reconcile actual isolated GDI staging catalog, roles, grants, RLS, function definitions and effective JWT claims. Verify that admin/marketing role and AAL2 checks cannot be bypassed through other policies, service roles, view ownership or inherited grants. Review operational rollout, backup and exact rollback before any staging changes.
+2. Implement and test real website/app public read routes with visibility filters, stable public article URLs, safe metadata and preview images. Website-only/mobile-only are distribution preferences, not private security. Define cache revalidation and immediate unpublish handling across CDN and clients. Fail closed on unavailable backend; no demo engagement.
+3. Implement Master OS AAL2-protected editorial CRUD, preview, scheduling, pinning, media validation, source attribution and audit history, then test unauthorized users against the database and direct API. The candidate doesn't implement media or image URLs.
+4. Design verified-account interactions and server-enforced limits, unique reactions, comment moderation/replies, reports and shared counts; add abuse/concurrency tests and explicit privacy/retention rules. No like/comment persistence is implemented.
+5. Design events and partnership inquiries with separately authorized private storage, consent, validation, upload scanning/limits, server-enforced rate limits, staff workflow/history and safe notification queue. No inquiry form sends data; no bookings or partnerships are implied.
+6. Social connections require owner-approved platform apps/scopes, server-side token encryption/rotation, official API capability review, revocation and idempotent import/publish handling. No social authorization or sharing currently works. Never put tokens in browser bundles or logs.
+7. Synthetic end-to-end tests must exercise authorized staff create/edit/unpublish, both actual apps, cross-platform persistence and shares, unprivileged direct API requests, inquiry delivery and negative permissions. Browser tests, screenshots and device validation are still required. Staging deployment needs explicit exact-change approval; never apply this draft to production.

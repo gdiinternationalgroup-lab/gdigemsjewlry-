@@ -1,0 +1,43 @@
+# COMMAND 09 — GDI backend module status
+
+**IN PROGRESS — not a release approval or a complete system audit.** Target project is `qxzraecsywjqefjzsmca`. “Source connection” below means code refers to a table or API, not proof the deployed module uses this project or has working privileges. Existing working-tree changes are not all committed or deployed. No production data or configuration was changed for this inventory.
+
+## Module-by-module matrix
+
+| Module | Connected / source evidence | Tested | Missing / fixed / blockers |
+|---|---|---|---|
+| Master OS identity, RBAC and MFA | Existing source uses Auth, `profiles`, TOTP and a fail-closed server route/AAL guard. Owner reports existing staging targets retained project. | Synthetic UI and route unit tests; previous local-stack CI at an older SHA. | New MFA AAL confirmation and factor-selection fixes are local only. Updated real QR/TOTP/AAL2/browser session E2E, controlled recovery and deployed login remain unverified. Do not remove the existing factor without separate approval. |
+| Website / Academy | Source has Supabase clients and registration/student routes. | Public synthetic browser and local tests, not live integration. | Actual live backend and end-to-end data flow unverified; no production routing change. |
+| Registration / admissions / student activation | Source queries `courses`, `students` and `profiles`; Master OS admission view reads students and updates status. | Synthetic status-confirmation and RBAC tests; local preview browser tests. | Real signup remains gated pending retained-backend trigger security remediation, recovery, independent review, approved migration and isolated end-to-end test. No student activation flow is verified live. |
+| Student management | Master OS source reads `students`/`profiles` and changes status. | Local admission confirmation/RBAC tests; earlier synthetic CI used an older source SHA. | Live RLS/grants and current deployed data flow unverified; UI filters only loaded records. |
+| Lecturer / staff management | Employee directory reads `profiles`; teacher role exists. | Role unit tests only. | Dedicated lecturer lifecycle, invitations, permission review and integration are not verified; no assumption that staff management is complete. |
+| Courses / enrollment | Master OS reads/writes `courses`; Mobile reads courses/enrollments. Public retained metadata includes `enroll_current_student(uuid)`. | Earlier synthetic local-stack CI at older SHA; current source unit tests do not establish deployed workflow. | End-to-end current release, enrollment approval and authorization remain unverified. |
+| Payments | Shop and Service Hub explicitly say purchase/payment unavailable. | No actual payment tests. | No payment provider, settlement or reconciliation verified; do not enable or promise processing without requirements, security review and approval. |
+| Finance / reporting | Current allowlisted Master OS routes do not contain a dedicated finance or reporting module; dashboard source counts students/courses. | Dashboard unit/route coverage only. | The 17 observed public tables include `orders` and `order_items`, not a dedicated finance ledger; this metadata alone cannot prove total absence of other financial systems. Recording, reconciliation, reports and authorization are unverified. |
+| Mobile | `apps/student-app/src/lib/config.ts` permits the retained URL when explicitly enabled; reads `profiles`, `students`, `enrollments`, `courses`. | 21/21 local Playwright cases with synthetic/disabled backend; 132 unit tests overall before this report. | Actual deployed image, backend identity, real sign-in and mobile-to-Master flow not established. Previous deployment attempt's host state unresolved. |
+| Store | Public concept preview; layout has Supabase configuration references. | No connected commerce E2E. | Product, checkout, order, payment, shipping and returns workflows unavailable; deployed backend unknown. |
+| Service Hub | Public information preview; layout references Supabase configuration. | No connected service workflow E2E. | Requests, booking, quotations, payment and tracking unavailable; deployed backend unknown. |
+| Library / storage | Retained project metadata lists private `library-content` and `student-qrs` buckets. Library source references `library_items`. | No current deployed storage access or authorization test. | Bucket visibility and RLS flags alone do not establish secure object access; review exact policies and test with synthetic users before enabling. |
+| Student QR / attendance / classes / jobs / feedback | Source contains corresponding routes, but current Master OS allowlist intentionally excludes several and QR is feature-gated. | Existing route guard tests; no live E2E. | Retained connector listed no Edge Functions. Do not enable QR or blocked routes until reviewed and separately authorized. |
+| Premium entitlement | Source endpoint calls `gdi_has_premium_access` only when separately enabled and otherwise returns 503. | Four synthetic endpoint cases, including missing/error fail-closed behavior. | Read-only public-function inventory did not list that RPC; keep flag off. No provider/entitlement functionality asserted. |
+
+## Retained backend metadata observed read-only
+
+Public tables: `attendance`, `courses`, `employees`, `enrollments`, `event_bookings`, `events`, `feedback_posts`, `jobs`, `library_items`, `online_classes`, `order_items`, `orders`, `products`, `profiles`, `service_requests`, `students`, `vouchers`. All 17 have `relrowsecurity=true`; this does not verify policies, grants, effective access, FORCE RLS or application correctness. Two buckets, `library-content` and `student-qrs`, reported `public=false`. The connector listed no Edge Functions. Public routine names returned: `admin_set_profile_role`, `current_user_role`, `enroll_current_student`, `handle_new_user`, `library_storage_path`, `prevent_role_self_escalation`. Routine names do not verify their body, security or grants.
+
+This is an inventory of returned public metadata and sampled repository use, not exhaustive review of every column, API, storage policy, function body, environment or deployed container. No records, keys or MFA factors were retrieved or changed in this inventory.
+
+## CI, deployment and recovery gates
+
+- PR #28 is draft; current remote head is `28383ccd8a04b7ee3224b3be98cd48dcf51cbcc5`. Local work includes a later commit and substantial uncommitted/untracked changes. No push performed.
+- Owner says do not use Netlify for future GDI deployments. Historical Academy and Master OS deploy-preview checks exist; disconnection and remaining production dependencies are **not verified**. Do not remove or modify the integrations, DNS or shared services without exact dependency evidence and authorization. GitHub hooks and Actions permission queries previously returned 403. See `COMMAND-08A-CI-RELEASE.md` for known trigger inventory.
+- Updated MFA E2E requires an isolated Docker + browser runner; no Docker socket is available in this workspace. Existing earlier green local-stack CI predates the current changes. Latest local tests include 132 unit tests, 21 synthetic Mobile browser tests, plus 24 focused cases on this pass; they do not establish live authentication, payments or data flow.
+- No verified current backup/restore is evidenced. Signup security and other policy gaps require review and separate approval before any hosted migration. Existing Master OS image match and retained project are owner-reported; keep that running release intact.
+- A staging artifact for these changes has not been built or attested. No update/rollback command should be executed until the exact source, isolated test evidence, artifact digest, current deployment configuration and owner approval are available. No safe exact production or staging deployment PowerShell command can yet be supplied.
+
+## Next actions
+
+1. Verify external build/deploy integrations without changing them; maintain the no-push gate.
+2. Run updated, isolated Supabase/Chrome MFA and RBAC E2E on an approved disposable runner; correct any actual failures, preserve secrets and do not target hosted data.
+3. Prepare an independently reviewed Master-only staging artifact and exact rollback, followed by explicit staging approval and verification. Only then seek separate authorization for precise admin factor recovery.
+4. Address signup and each missing workflow in priority order with explicit security requirements, synthetic tests and change approval; do not implement imaginary financial functionality or bypass existing restrictions.

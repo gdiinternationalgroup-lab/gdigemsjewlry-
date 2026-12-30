@@ -1,0 +1,118 @@
+name: GDI connected release image candidates
+# Manual build only; never deploys or changes running services. Requires an
+# owner-protected GitHub Environment and a separate deployment approval.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gdi-connected-candidate-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/arena/1e99fc5d-gdigemsjewlry'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_PUBLIC_STUDENT_STAGING_ENABLED: 'false'
+      NEXT_PUBLIC_STUDENT_SIGNUP_ENABLED: 'false'
+      GDI_PREMIUM_ENTITLEMENT_ENABLED: 'false'
+      NEXT_PUBLIC_SUPABASE_URL: ''
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ''
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ''
+      NEXT_PUBLIC_GDI_EXPECTED_SUPABASE_PROJECT_REF: ''
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Smoke-test local public-only Mobile standalone packaging
+        run: |
+          set -euo pipefail
+          npm run build --workspace=@gdi/student-app
+          node tests/integration/student-standalone-smoke.mjs
+      - run: google-chrome --version
+      - run: npx --no-install playwright test --config=apps/student-app/playwright.config.ts --workers=2
+  build:
+    needs: verify
+    if: github.ref == 'refs/heads/arena/1e99fc5d-gdigemsjewlry'
+    runs-on: ubuntu-latest
+    environment: gdi-connected-candidate
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: academy
+            port: 3000
+            health: /api/health/live
+          - app: master-os
+            port: 3001
+            health: /api/health/live
+          - app: student-app
+            port: 3002
+            health: /manifest.webmanifest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate approval and public release configuration
+        env:
+          RELEASE_ENABLED: ${{ vars.GDI_CONNECTED_CANDIDATE_APPROVED }}
+          GDI_CONNECTED_RELEASE: 'true'
+          NEXT_PUBLIC_GDI_EXPECTED_SUPABASE_PROJECT_REF: ${{ vars.GDI_RELEASE_PROJECT_REF }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.GDI_RELEASE_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.GDI_RELEASE_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_ENABLED" == 'true' ]] || { echo '::error::Candidate build not approved'; exit 1; }
+          node --input-type=module -e 'import {assertConnectedReleaseEnv} from "./scripts/check-public-env.mjs"; assertConnectedReleaseEnv(process.env)'
+      - name: Build and smoke-test exact candidate image
+        env:
+          APP: ${{ matrix.app }}
+          APP_PORT: ${{ matrix.port }}
+          HEALTH: ${{ matrix.health }}
+          NEXT_PUBLIC_GDI_EXPECTED_SUPABASE_PROJECT_REF: ${{ vars.GDI_RELEASE_PROJECT_REF }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.GDI_RELEASE_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.GDI_RELEASE_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          image="gdi-${APP}-candidate:${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          container="gdi-${APP}-candidate-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          docker build --file deploy/docker/connected-app.Dockerfile --tag "$image" \
+            --build-arg "APP_DIR=apps/${APP}" --build-arg "APP_PACKAGE=@gdi/${APP}" \
+            --build-arg "APP_PORT=${APP_PORT}" \
+            --build-arg "NEXT_PUBLIC_GDI_EXPECTED_SUPABASE_PROJECT_REF=${NEXT_PUBLIC_GDI_EXPECTED_SUPABASE_PROJECT_REF}" \
+            --build-arg "NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}" \
+            --build-arg "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}" .
+          docker run -d --name "$container" --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --tmpfs "/app/apps/${APP}/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000" \
+            --cap-drop ALL --security-opt no-new-privileges "$image" >/dev/null
+          healthy=false
+          for n in {1..30}; do
+            if docker exec "$container" node -e 'fetch(`http://127.0.0.1:${process.env.PORT}${process.argv[1]}`).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))' "$HEALTH"; then healthy=true; break; fi
+            sleep 2
+          done
+          [[ "$healthy" == true ]] || { echo '::error::Candidate local health check failed'; exit 1; }
+          mkdir -p delivery
+          docker save "$image" | gzip -1 > "delivery/${APP}.tar.gz"
+          printf '%s\n' "$GITHUB_SHA" > delivery/SOURCE_COMMIT
+          printf '%s\n' "$image" > delivery/IMAGE_TAG
+          (cd delivery && sha256sum "${APP}.tar.gz" SOURCE_COMMIT IMAGE_TAG > SHA256SUMS)
+          echo "Candidate built and local health checked; not deployed. App: ${APP}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload versioned candidate for controlled review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: connected-${{ matrix.app }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: delivery/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error

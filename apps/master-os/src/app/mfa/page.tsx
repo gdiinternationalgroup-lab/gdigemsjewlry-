@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createBrowserSupabaseClient } from "@gdi/supabase/client";
 import { safeLocalRedirect } from "@gdi/supabase";
-
-interface TotpFactor { id: string; status: string; }
+import { confirmAal2 } from "../../lib/mfa-assurance";
+import { selectTotpFactor, type TotpFactor } from "../../lib/mfa-factor";
 
 export default function MasterOsMfaPage() {
   const router = useRouter();
@@ -28,7 +28,8 @@ export default function MasterOsMfaPage() {
         if (userError || !user) throw new Error("Sign in first to continue.");
         const { data, error: factorsError } = await supabase.auth.mfa.listFactors();
         if (factorsError) throw factorsError;
-        const existing = data.totp.find((item) => item.status === "verified") ?? data.totp[0];
+        const existing = selectTotpFactor(data.totp);
+        if (!existing && data.totp.length > 0) throw new Error("Unsupported factor state.");
         if (existing) {
           if (!active) return;
           setFactor({ id: existing.id, status: existing.status });
@@ -102,7 +103,16 @@ export default function MasterOsMfaPage() {
         code,
       });
       if (verifyError) throw verifyError;
+      // The enrollment material is sensitive and must not remain visible after
+      // verification, even if the assurance check fails or the session expires.
       setSecret(null);
+      setQrCode(null);
+      setCode("");
+      setChallengeId(null);
+      if (!await confirmAal2(() => supabase.auth.mfa.getAuthenticatorAssuranceLevel())) {
+        setError("Verification completed, but a secure session could not be confirmed. Sign in again.");
+        return;
+      }
       router.replace(safeLocalRedirect(new URLSearchParams(window.location.search).get("next"), "/dashboard"));
       router.refresh();
     } catch {

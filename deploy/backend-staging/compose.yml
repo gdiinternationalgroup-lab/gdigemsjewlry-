@@ -1,0 +1,38 @@
+# Local/owner-approved isolated staging only; never combine with production Compose.
+# The installer always supplies a fresh project and image name; never use this
+# file directly against an existing Compose project.
+services:
+  master-os:
+    image: ${GDI_STAGING_IMAGE:?unique isolated staging image required}
+    build:
+      context: ../..
+      dockerfile: deploy/backend-staging/Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?staging URL required}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?staging publishable key required}
+        GDI_STAGING_CONFIG_SHA: ${GDI_STAGING_CONFIG_SHA:?staging config fingerprint required}
+    environment:
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?staging URL required}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?staging publishable key required}
+      GDI_ENABLE_ATTENDANCE_SCANNER: 'false'
+    ports:
+      - '127.0.0.1:${MASTER_OS_STAGING_PORT:?owner-approved free port required}:3001'
+    read_only: true
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 256
+    mem_limit: 768m
+    cpus: 1.0
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+      - /app/apps/master-os/.next/cache:rw,noexec,nosuid,size=128m,uid=1000,gid=1000
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3001/api/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
+    networks: [isolated]
+networks:
+  isolated: {}

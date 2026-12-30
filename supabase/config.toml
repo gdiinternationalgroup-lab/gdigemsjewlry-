@@ -1,4 +1,6 @@
-project_id = "arrfwadhuzzpqveuqyvw"
+# Local Supabase stack identifier only; this does not link a hosted project.
+# Existing local stacks using the former ID are not migrated or cleaned up.
+project_id = "gdi-local"
 
 [api]
 enabled = true
