@@ -1,7 +1,8 @@
 name: GDI immutable staging image candidate
 # Public, non-production artifact only. No job runs unless the owner pins this
 # workflow's PR head and configures the staging environment. The image source is
-# the commit that passed hosted acceptance, not the workflow's newer PR head.
+# the exact commit that passed isolated CI, not the workflow's newer PR head.
+# Hosted acceptance and a retained-backend backup are not established by this build.
 on:
   pull_request:
     branches: [main]
@@ -34,15 +35,15 @@ jobs:
           # published release's actual immutable field is checked below.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: d5a81c4d29e505d9b4263f9e6dccb9bc769b6d67
+          ref: fce8dfeede6796412431053ba093293af0e1ff56
           persist-credentials: false
-      - name: Build, export and smoke-test the accepted staging source
+      - name: Build, export and smoke-test the isolated-CI-verified source
         env:
           ANON_KEY: ${{ secrets.GDI_STAGING_ANON_KEY }}
         shell: bash
         run: |
           set -euo pipefail
-          source_sha=d5a81c4d29e505d9b4263f9e6dccb9bc769b6d67
+          source_sha=fce8dfeede6796412431053ba093293af0e1ff56
           test "$(git rev-parse HEAD)" = "$source_sha"
           test -n "$ANON_KEY" || { echo '::error::Missing staging publishable key'; exit 1; }
           # Fail closed before constructing a public image if the environment
@@ -75,8 +76,8 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/gdi-artifact"
           gh attestation verify gdi-master-os-staging.tar --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/core-staging-artifact.yml" >/dev/null
-          tag="gdi-staging-d5a81c4-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target d5a81c4d29e505d9b4263f9e6dccb9bc769b6d67 --draft --prerelease --title "GDI staging image candidate (not production)" --notes 'Synthetic staging candidate only. Not production approved. Review provenance, configuration, recovery and installation gates before use.'
+          tag="gdi-staging-fce8dfe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target fce8dfeede6796412431053ba093293af0e1ff56 --draft --prerelease --title "GDI staging image candidate (not production)" --notes 'Synthetic staging candidate only. Not production approved. Review provenance, configuration, recovery and installation gates before use.'
           gh release upload "$tag" --repo "$GITHUB_REPOSITORY" gdi-master-os-staging.tar SHA256SUMS IMAGE_ID SOURCE_COMMIT PUBLIC_CONFIG_SHA256
           gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --latest=false
           test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .immutable)" = true || { echo '::error::Published prerelease is mutable; DO NOT install it'; exit 1; }
